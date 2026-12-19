@@ -24,3 +24,4 @@ __pycache__/
 kaggle.json
 access_token
 *.key
+models/
