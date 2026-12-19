@@ -387,11 +387,11 @@ const DATA = {
   ],
   /* Scorecard: how we prove each judging requirement. status: pending | synthetic | real */
   scorecard: [
-    {c:"Recognise known species", m:"Top-1 / top-5 on unseen recordists (audio) · zero-shot on camera traps (image)", target:"top-1 ≥ 0.70", v:"audio 0.89 / 0.99 (local subset: 439 clips, 27 species) · image zero-shot (CCT dev): 0.64 / 0.84", st:"real"},
-    {c:"Detect unknown species", m:"AUROC · FPR@95 on 20% hidden species", target:"AUROC ≥ 0.85", v:"AUROC 0.946 · FPR@95 0.19 (local subset: 439 clips, 27 species)", st:"real"},
-    {c:"Reject noise", m:"Noise AUROC on unseen ESC-50 (rain, chainsaw…)", target:"AUROC ≥ 0.95", v:"AUROC 0.9998 on held-out ESC-50 half · 99.3% of noise routed to noise", st:"real"},
-    {c:"Honest uncertainty", m:"Conformal coverage at 90% target · mean set size", target:"0.87–0.93", v:"coverage 0.89 at 90% target · set size 1.0", st:"real"},
-    {c:"Group the unknowns", m:"DBCV · ARI of hidden species clusters", target:"DBCV ≥ 0.3", v:"DBCV 0.78 · ARI 0.19 (5 hidden species) (local subset: 439 clips, 27 species)", st:"real"},
+    {c:"Recognise known species", m:"Top-1 / top-5 on unseen recordists (audio) · zero-shot on camera traps (image)", target:"top-1 ≥ 0.70", v:"audio 0.87 / 0.96 on unseen recordists, 146 trained species (full BirdCLEF 2024: 24,459 clips, 182 species) · image zero-shot (CCT dev): 0.64 / 0.84", st:"real"},
+    {c:"Detect unknown species", m:"AUROC · FPR@95 on 20% hidden species", target:"AUROC ≥ 0.85", v:"AUROC 0.906 · FPR@95 0.35 on 36 hidden species (full BirdCLEF 2024: 24,459 clips, 182 species) · 50% of hidden-species clips flagged possibly new, 25% uncertain", st:"real"},
+    {c:"Reject noise", m:"Noise AUROC on unseen ESC-50 (rain, chainsaw…)", target:"AUROC ≥ 0.95", v:"AUROC 0.9999 on held-out ESC-50 half · 98.8% of noise routed to noise", st:"real"},
+    {c:"Honest uncertainty", m:"Conformal coverage at 90% target · mean set size", target:"0.87–0.93", v:"coverage 0.896 at 90% target · mean set size 1.06", st:"real"},
+    {c:"Group the unknowns", m:"DBCV · ARI of hidden species clusters", target:"DBCV ≥ 0.3", v:"DBCV 0.70 · ARI 0.73 on 36 hidden species · 2,273 candidates in 45 clusters, 91% clustered (full BirdCLEF 2024: 24,459 clips, 182 species)", st:"real"},
     {c:"Multimodal", m:"Fused vs audio-only vs image-only accuracy; missing-modality demo", target:"fused > best single", v:"", st:"pending"},
     {c:"Explainability + Adaption", m:"Canopy Analyst vs base LLM on 160 eval cards: faithful · right decision · plain language · right priority", target:"beat base on all", v:"base Gemma 4 (Adaption): 1.00 · 0.84 · 0.28 · 0.50 — trained model pending", st:"real"},
     {c:"Innovation", m:"Ecology 'unusual' score · investigate-first queue · one-click relabel", target:"live in demo", v:"dashboard live on real outputs (1,008 obs, audio + image + stress)", st:"real"},

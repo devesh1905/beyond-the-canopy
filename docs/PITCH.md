@@ -20,9 +20,10 @@ Beyond the Canopy listens and looks, and is honest about what it doesn't know:
 
 **3. Proof, measured on data it never saw (45 s).**
 We held out 20% of species entirely, and held out recordists for the known ones.
-- Known species top-1 ⟨audio⟩ · camera-trap zero-shot top-1 0.64 / top-5 0.84
-- Unknown-species detection AUROC ⟨…⟩ · noise rejection AUROC ⟨…⟩
-- 90% prediction sets actually cover ⟨≈0.9⟩ of the time
+- Known species top-1 0.87 / top-5 0.96 on recordists it never heard (24,459 BirdCLEF clips, 182 species) · camera-trap zero-shot top-1 0.64 / top-5 0.84
+- Unknown-species detection AUROC 0.91 on 36 species it was never trained on · noise rejection AUROC 0.9999 (rain, chainsaw, engines)
+- Hidden species regroup on their own: 45 clusters, ARI 0.73 against the true species
+- 90% prediction sets actually cover 89.6% of the time, with 1.06 species per set on average
 - Stress tests (rain at 0 dB, chainsaw at −5 dB, IR night, motion blur, half-cropped animal): degraded inputs route to *uncertain*, never to a confident wrong answer.
 
 **4. Adaption Labs: the Canopy Analyst (40 s).**
