@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-ml = ["scikit-learn>=1.5", "umap-learn>=0.5", "hdbscan>=0.8", "faiss-cpu>=1.8"]
+ml = ["scikit-learn>=1.5", "umap-learn>=0.5"]   # HDBSCAN is in sklearn; kNN done in numpy
 app = ["streamlit>=1.40", "plotly>=5.24"]
 
 [build-system]

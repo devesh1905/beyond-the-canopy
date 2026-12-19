@@ -131,7 +131,7 @@ const DATA = {
       {t:"A3 · Adaption Invent/Expand: species text descriptions", s:"todo", needs:["adkey","adref","adapi"], adaption:true},
       {t:"BioCLIP 2 zero-shot on Nilgiris checklist + descriptions", s:"todo", needs:["kagglecli","adapi"]},
       {t:"Optional: DINOv3 ViT-L/16 (timm) embeddings — keep only if DBCV improves", s:"todo", needs:["kagglecli"], optional:true},
-      {t:"Multi-label heads: cosine/prototype + logit-adjusted LR/MLP, GroupKFold", s:"todo"},
+      {t:"Multi-label heads: cosine/prototype + logit-adjusted LR/MLP, GroupKFold", s:"doing"},
       {t:"Noise reject cascade (noise → known → unknown)", s:"todo"},
       {t:"Silero-VAD human-speech stripping", s:"todo"},
       {t:"Temporal smoothing [0.1,0.2,0.4,0.2,0.1] + camera burst pooling", s:"todo"},
@@ -140,7 +140,7 @@ const DATA = {
       {t:"One pseudo-label round on soundscapes (keep only if BirdNET & Perch agree)", s:"todo", needs:["kagglecli","birdclef"]},
     ]},
     {name:"Phase 2 — Open-set & calibration", tasks:[
-      {t:"OOD score: kNN + PCA-Mahalanobis/residual + energy (z-scored)", s:"todo"},
+      {t:"OOD score: kNN + PCA-Mahalanobis/residual + energy (z-scored)", s:"doing"},
       {t:"Hold out 20% species (near / far / noise OOD splits) → AUROC / FPR@95", s:"todo"},
       {t:"3–5 head mini-ensemble for disagreement signal", s:"todo"},
       {t:"Per-model Platt/temperature scaling", s:"todo"},
