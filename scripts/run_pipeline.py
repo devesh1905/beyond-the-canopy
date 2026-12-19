@@ -120,6 +120,18 @@ def main():
     cat = pd.read_parquet(a.catalog).drop_duplicates("obs_id").set_index("obs_id")
     names = common_names(cat.reset_index())
     eco = ecology.Ecology.load(checklist=a.checklist)
+    # common names: catalog first, then species table, then GBIF vernaculars
+    if not eco.facts.empty and "common_name" in eco.facts:
+        for k, v in eco.facts["common_name"].dropna().items():
+            names.setdefault(k, v)
+    if Path(a.checklist).exists():
+        ck = pd.read_csv(a.checklist, usecols=["label", "vernacular"]).dropna()
+        for k, v in zip(ck["label"], ck["vernacular"]):
+            names.setdefault(k, v)
+    for k, v in {"Procyon lotor": "Raccoon", "Canis latrans": "Coyote", "Lynx rufus": "Bobcat",
+                 "Puma concolor": "Mountain lion", "Felis catus": "Domestic cat", "Bos taurus": "Cattle",
+                 "Canis lupus familiaris": "Dog", "Philander opossum": "Opossum", "Sus scrofa": "Wild boar"}.items():
+        names.setdefault(k, v)
     log(f"ecology: {len(eco.facts)} species facts, {len(eco.gbif_prior)} GBIF priors, {len(eco.birdnet_max)} BirdNET priors")
 
     # ---------------------------------------------------------------- labelled data + species hold-out
