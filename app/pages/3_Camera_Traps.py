@@ -110,7 +110,7 @@ new_burst = dt_diff.isna() | (dt_diff > burst_window)
 cam_df["burst_id"] = (
     cam_df["site_id"].fillna("UNK")
     + "-B"
-    + new_burst.groupby(cam_df["site_id"]).cumsum().astype(int).astype(str).str.zfill(3)
+    + new_burst.groupby(cam_df["site_id"].fillna("unknown")).cumsum().fillna(0).astype(int).astype(str).str.zfill(3)
 )
 
 # Filter after computing bursts so IDs remain stable

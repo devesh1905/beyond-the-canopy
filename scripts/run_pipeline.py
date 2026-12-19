@@ -292,7 +292,7 @@ def main():
         "timestamp": meta["timestamp"].to_numpy(), "lat": meta["lat"].to_numpy(), "lon": meta["lon"].to_numpy(),
         "site_id": meta["site_id"].to_numpy(), "media_path": None, "spectrogram_path": None,
         "bucket": bucket, "pred_label": np.where(bucket == "noise", None, pred),
-        "pred_common": [None if b == "noise" else names.get(p) for b, p in zip(bucket, pred)],
+        "pred_common": [None if b == "noise" else (names.get(p) or p) for b, p in zip(bucket, pred)],
         "confidence": pconf.round(4), "conformal_set": [list(classes[s]) for s in sets],
         "ood_score": oz.round(3), "noise_score": ns.round(3),
         "audio_label": pred if a.modality == "audio" else None, "audio_conf": pconf if a.modality == "audio" else None,

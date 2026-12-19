@@ -70,6 +70,9 @@ def apply_theme() -> None:
             background-color: #eef2ec;
             border-right: 1px solid {BORDER_COLOR};
         }}
+        section[data-testid="stSidebar"] * {{
+            color: {TEXT_PRIMARY};
+        }}
         section[data-testid="stSidebar"] .stRadio label {{
             font-size: 0.88rem;
         }}

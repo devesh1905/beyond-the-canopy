@@ -69,6 +69,27 @@ def main():
             rel.append(f"cct/{src.name}" if src.exists() else None)
         R.loc[img, "media_path"] = rel
 
+    # MegaDetector boxes for camera frames: [x, y, w, h] -> list of [x1, y1, x2, y2] (normalised)
+    boxes = {}
+    import pyarrow.parquet as pq
+    for bp in Path(OUT).glob("bioclip_*.parquet"):
+        if "bbox" not in pq.read_schema(bp).names:
+            continue
+        b = pd.read_parquet(bp, columns=["obs_id", "bbox", "crop_idx"])
+        b = b[(b["crop_idx"] >= 0) & b["bbox"].map(lambda v: v is not None and len(v) == 4)]
+        for oid, g in b.groupby("obs_id"):
+            boxes[oid] = [[float(x), float(y), float(x + w), float(y + h)] for x, y, w, h in g["bbox"]]
+    if boxes:
+        R["bboxes"] = R["obs_id"].map(lambda o: json.dumps(boxes[o]) if o in boxes else None)
+    # stress-test media (manifest written by scripts/make_stress_tests.py)
+    man = out / "media/stress/manifest.csv"
+    if man.exists():
+        mf = pd.read_csv(man)
+        by_stem = {Path(f).stem: f for f in mf["file"]}
+        st_ = R["obs_id"].str.startswith("stress:")
+        R.loc[st_, "media_path"] = R.loc[st_, "obs_id"].map(lambda o: by_stem.get(Path(o[7:]).stem))
+        R.loc[st_, "site_id"] = "stress-test"
+        R.loc[st_, "timestamp"] = "2026-12-19T12:00:00"
     R.to_parquet(out / "results.parquet", index=False)
     pd.concat(clu, ignore_index=True).to_parquet(out / "clusters.parquet", index=False)
     pd.concat(ump, ignore_index=True).to_parquet(out / "umap.parquet", index=False)
