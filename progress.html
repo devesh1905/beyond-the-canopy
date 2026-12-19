@@ -167,6 +167,12 @@
   .thead .r{text-align:right}
 
   .connlist{padding:4px 0}
+  #scorecard table{width:100%;border-collapse:collapse;font-size:14px}
+  #scorecard th,#scorecard td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  #scorecard th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+  #scorecard .v{font-variant-numeric:tabular-nums;font-weight:600}
+  .s-pending{background:#eef0ee;color:var(--muted)} .s-synthetic{background:var(--amber-bg);color:var(--amber)} .s-real{background:#e3f4e8;color:#1f7a3d}
+  @media (max-width:700px){#scorecard td:nth-child(3),#scorecard th:nth-child(3){display:none}}
   .crow{display:grid;grid-template-columns:96px 1fr 90px;gap:12px;padding:8px 16px;border-top:1px solid var(--line);align-items:center;font-size:13px}
   .crow:first-child{border-top:none}
   .crow .note{color:var(--muted);font-size:12px}
@@ -267,6 +273,11 @@
     <div class="card connlist" id="connectors"></div>
   </section>
 
+  <section>
+    <h2>Scorecard — how we'll be judged</h2>
+    <div class="card" id="scorecard"></div>
+  </section>
+
   <footer>
     A task shows <b>blocked</b> automatically while any connector it needs isn't ready. Clicking a blocked pill cycles its underlying status.
     Edit defaults in the <code>DATA</code> block of this file. <button class="btn" id="reset" title="Clear saved changes and restore defaults">Reset saved changes</button>
@@ -336,6 +347,9 @@ const DATA = {
       {t:"Per-model Platt/temperature scaling", s:"done", est:0.5, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
       {t:"Conformal sets + Good-Turing unseen-species p-value", s:"done", est:1, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
       {t:"A4 · Adaption Invent: synthetic edge cases for stress tests", s:"todo", needs:["adkey","adref","adapi"], adaption:true, est:1.5, who:"P4 + Adaption"},
+      {t:"End-to-end runner → dashboard files (scripts/run_pipeline.py)", s:"done", est:1.5, who:"Claude", eta:"tested on synthetic data"},
+      {t:"Eval loop on real Perch embeddings → metrics.json", s:"todo", est:0.5, who:"Claude", eta:"when Perch run finishes"},
+      {t:"Tune head C / t_ood / min_cluster_size on cal split only", s:"todo", est:1, who:"Claude"},
     ]},
     {name:"Phase 3 — Pattern discovery", win:[16,22], tasks:[
       {t:"PCA 50 → UMAP 15–20d → HDBSCAN on OOD-flagged samples", s:"done", est:0.5, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
@@ -370,6 +384,17 @@ const DATA = {
       {t:"Stress-test demos: rain/chainsaw, dawn chorus, missing modality, IR blur, held-out endemic, audio-image conflict", s:"todo", est:2, who:"Team"},
       {t:"Demo script + rehearsal", s:"todo", est:1.5, who:"Team"},
     ]},
+  ],
+  /* Scorecard: how we prove each judging requirement. status: pending | synthetic | real */
+  scorecard: [
+    {c:"Recognise known species", m:"Top-1 / top-5 on unseen recordists", target:"top-1 ≥ 0.70", v:"", st:"pending"},
+    {c:"Detect unknown species", m:"AUROC · FPR@95 on 20% hidden species", target:"AUROC ≥ 0.85", v:"", st:"pending"},
+    {c:"Reject noise", m:"Noise AUROC on unseen ESC-50 (rain, chainsaw…)", target:"AUROC ≥ 0.95", v:"", st:"pending"},
+    {c:"Honest uncertainty", m:"Conformal coverage at 90% target · mean set size", target:"0.87–0.93", v:"", st:"pending"},
+    {c:"Group the unknowns", m:"DBCV · ARI of hidden species clusters", target:"DBCV ≥ 0.3", v:"", st:"pending"},
+    {c:"Multimodal", m:"Fused vs audio-only vs image-only accuracy; missing-modality demo", target:"fused > best single", v:"", st:"pending"},
+    {c:"Explainability + Adaption", m:"Canopy Analyst faithfulness vs base LLM (Adaption eval)", target:"win rate > 0.5", v:"", st:"pending"},
+    {c:"Innovation", m:"Ecology 'unusual' score · investigate-first queue · one-click relabel", target:"live in demo", v:"dashboard on mock data", st:"synthetic"},
   ]
 };
 /* ===== END DATA ===== */
@@ -629,9 +654,16 @@ function renderConnectors(M){
   }).join("");
 }
 
+function renderScorecard(){
+  const rows = (DATA.scorecard||[]).map(r=>`<tr><td><b>${esc(r.c)}</b></td><td>${esc(r.m)}</td><td>${esc(r.target)}</td>
+    <td class="v">${esc(r.v||"—")}</td><td><span class="pill s-${r.st}">${r.st}</span></td></tr>`).join("");
+  $("scorecard").innerHTML = `<table><tr><th>Requirement</th><th>Evidence / metric</th><th>Target</th><th>Current</th><th>Status</th></tr>${rows}</table>
+    <div class="note" style="padding:10px 14px">Numbers come from <code>outputs/metrics.json</code> (scripts/run_pipeline.py); "synthetic" = code verified on fake data only. Targets are our own bar — official rubric not published.</div>`;
+}
+
 function render(){
   const M = buildModel();
-  renderGlance(M); renderAttention(M); renderNowNext(M); renderTimeline(M); renderPhases(M); renderConnectors(M);
+  renderGlance(M); renderAttention(M); renderNowNext(M); renderTimeline(M); renderPhases(M); renderConnectors(M); renderScorecard();
 }
 
 /* ---------- wiring ---------- */
