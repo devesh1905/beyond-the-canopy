@@ -100,91 +100,95 @@ const DATA = {
     {id:"xc",       name:"Xeno-canto API key",       status:"optional", owner:"You",  note:"Optional extra India recordings; XENOCANTO_API_KEY"},
   ],
   phases: [
-    {name:"Setup & research", tasks:[
-      {t:"Explain PS + plan phases", s:"done"},
-      {t:"Model research report (research_report.md)", s:"done"},
-      {t:"Research prompts for other AI (research_prompts.md)", s:"done"},
-      {t:"Merge both research reports into PLAN.md", s:"done"},
-      {t:"Verify SpeciesNet version + Nilgiris endemic coverage", s:"todo"},
-      {t:"Verify MegaDetector v1000 cedar vs redwood on sample images", s:"todo", needs:["kagglecli"]},
-      {t:"Save Kaggle token", s:"done"},
-      {t:"Save Adaption API key", s:"done"},
-      {t:"Install Kaggle CLI + smoke test", s:"done", needs:["kaggle"]},
-      {t:"Create GitHub repo + project structure (devesh1905/beyond-the-canopy, private)", s:"done", needs:["github"]},
+    {name:"Setup & research", win:[0,1], tasks:[
+      {t:"Explain PS + plan phases", s:"done", est:0.3, who:"Claude"},
+      {t:"Model research report (research_report.md)", s:"done", est:0.5, who:"Claude"},
+      {t:"Research prompts for other AI (research_prompts.md)", s:"done", est:0.3, who:"Claude"},
+      {t:"Merge both research reports into PLAN.md", s:"done", est:0.5, who:"Claude"},
+      {t:"Verify SpeciesNet version + Nilgiris endemic coverage", s:"todo", est:0.3, who:"Claude"},
+      {t:"Verify MegaDetector v1000 cedar vs redwood on sample images", s:"todo", needs:["kagglecli"], est:0.5, who:"Sonnet-A"},
+      {t:"Save Kaggle token", s:"done", est:0.1, who:"You"},
+      {t:"Save Adaption API key", s:"done", est:0.1, who:"You"},
+      {t:"Install Kaggle CLI + smoke test", s:"done", needs:["kaggle"], est:0.2, who:"Claude"},
+      {t:"Create GitHub repo + project structure (devesh1905/beyond-the-canopy, private)", s:"done", needs:["github"], est:0.3, who:"Claude"},
     ]},
-    {name:"Phase 0 — Data layer", tasks:[
-      {t:"Common record schema + loaders (audio / image / tabular)", s:"done"},
-      {t:"BirdCLEF 2024 metadata in catalog (24,459 clips, 182 species)", s:"done", needs:["kagglecli","birdclef"]},
-      {t:"ESC-50 non-animal classes (1,520 clips) + mined local background", s:"doing"},
-      {t:"LILA camera-trap subset (201-image dev sample; full set on Kaggle)", s:"done"},
-      {t:"GBIF Nilgiris checklist (1,830 species + monthly counts)", s:"done", needs:["gbif"]},
-      {t:"Xeno-canto India extras", s:"todo", needs:["xc"], optional:true},
-      {t:"Dedupe (hash + embedding) + GBIF name normalisation", s:"done"},
-      {t:"A1 · Adaption Improve: clean metadata & annotations", s:"todo", needs:["adkey","adref","adapi"], adaption:true},
-      {t:"A2 · Adaption Forge: Nilgiris species knowledge table", s:"todo", needs:["adkey","adref","adapi"], adaption:true},
+    {name:"Phase 0 — Data layer", win:[0,4], tasks:[
+      {t:"Common record schema + loaders (audio / image / tabular)", s:"done", est:1, who:"Claude"},
+      {t:"BirdCLEF 2024 metadata in catalog (24,459 clips, 182 species)", s:"done", needs:["kagglecli","birdclef"], est:0.3, who:"Claude"},
+      {t:"ESC-50 non-animal classes (1,520 clips) + mined local background", s:"doing", est:0.5, who:"Claude"},
+      {t:"LILA camera-trap subset (201-image dev sample; full set on Kaggle)", s:"done", est:0.3, who:"Claude"},
+      {t:"GBIF Nilgiris checklist (1,830 species + monthly counts)", s:"done", needs:["gbif"], est:0.5, who:"Claude"},
+      {t:"Xeno-canto India extras", s:"todo", needs:["xc"], optional:true, est:1, who:"Claude"},
+      {t:"Dedupe (hash + embedding) + GBIF name normalisation", s:"done", est:1, who:"Claude"},
+      {t:"A1 · Adaption Improve: clean metadata & annotations", s:"todo", needs:["adkey","adref","adapi"], adaption:true, est:1.5, who:"P1 + Adaption"},
+      {t:"A2 · Adaption Forge: Nilgiris species knowledge table", s:"todo", needs:["adkey","adref","adapi"], adaption:true, est:2, who:"P1 + Adaption"},
     ]},
-    {name:"Phase 1 — Known-species recognition", tasks:[
-      {t:"Kaggle notebook: Perch 2.0 audio embeddings (running)", s:"doing", needs:["kagglecli","birdclef"]},
-      {t:"BirdNET+ V3 embeddings + non-animal scores", s:"todo", needs:["kagglecli"]},
-      {t:"MegaDetector v1000 crops + tiling on empty/borderline frames", s:"todo", needs:["kagglecli"]},
-      {t:"SpeciesNet --country IND baseline", s:"todo", needs:["kagglecli"]},
-      {t:"A3 · Adaption Invent/Expand: species text descriptions", s:"todo", needs:["adkey","adref","adapi"], adaption:true},
-      {t:"BioCLIP 2 zero-shot on Nilgiris checklist + descriptions", s:"todo", needs:["kagglecli","adapi"]},
-      {t:"Optional: DINOv3 ViT-L/16 (timm) embeddings — keep only if DBCV improves", s:"todo", needs:["kagglecli"], optional:true},
-      {t:"Multi-label heads: cosine/prototype + logit-adjusted LR/MLP, GroupKFold", s:"doing"},
-      {t:"Noise reject cascade (noise → known → unknown)", s:"todo"},
-      {t:"Silero-VAD human-speech stripping", s:"todo"},
-      {t:"Temporal smoothing [0.1,0.2,0.4,0.2,0.1] + camera burst pooling", s:"todo"},
-      {t:"Mixup/Sumix + non-animal noise augmentation for heads", s:"todo"},
-      {t:"Cleanlab label-noise filtering", s:"todo"},
-      {t:"One pseudo-label round on soundscapes (keep only if BirdNET & Perch agree)", s:"todo", needs:["kagglecli","birdclef"]},
+    {name:"Phase 1 — Known-species recognition", win:[2,10], tasks:[
+      {t:"Kaggle notebook: Perch 2.0 audio embeddings (running)", s:"doing", needs:["kagglecli","birdclef"], est:2, who:"Claude (Kaggle)", eta:"run 1–2 h once Kaggle starts (else local GPU)"},
+      {t:"BirdNET+ V3 embeddings + non-animal scores", s:"todo", needs:["kagglecli"], est:2, who:"Claude"},
+      {t:"MegaDetector v1000 crops + tiling on empty/borderline frames", s:"doing", needs:["kagglecli"], est:1, who:"Sonnet-A", eta:"~30–60 min (Sonnet-A)"},
+      {t:"SpeciesNet --country IND baseline", s:"todo", needs:["kagglecli"], est:1, who:"Claude"},
+      {t:"A3 · Adaption Invent/Expand: species text descriptions", s:"todo", needs:["adkey","adref","adapi"], adaption:true, est:1.5, who:"P3 + Adaption"},
+      {t:"BioCLIP 2 zero-shot on Nilgiris checklist + descriptions", s:"doing", needs:["kagglecli","adapi"], est:1.5, who:"Sonnet-A", eta:"~30–60 min (Sonnet-A)"},
+      {t:"Optional: DINOv3 ViT-L/16 (timm) embeddings — keep only if DBCV improves", s:"todo", needs:["kagglecli"], optional:true, est:1, who:"Claude"},
+      {t:"Multi-label heads: cosine/prototype + logit-adjusted LR/MLP, GroupKFold", s:"doing", est:1, who:"Claude", eta:"after embeddings arrive"},
+      {t:"Noise reject cascade (noise → known → unknown)", s:"todo", est:1, who:"Claude"},
+      {t:"Silero-VAD human-speech stripping", s:"todo", est:0.5, who:"Claude"},
+      {t:"Temporal smoothing [0.1,0.2,0.4,0.2,0.1] + camera burst pooling", s:"todo", est:0.5, who:"Claude"},
+      {t:"Mixup/Sumix + non-animal noise augmentation for heads", s:"todo", est:1, who:"Claude"},
+      {t:"Cleanlab label-noise filtering", s:"todo", est:0.5, who:"Claude"},
+      {t:"One pseudo-label round on soundscapes (keep only if BirdNET & Perch agree)", s:"todo", needs:["kagglecli","birdclef"], est:2, who:"Claude"},
     ]},
-    {name:"Phase 2 — Open-set & calibration", tasks:[
-      {t:"OOD score: kNN + PCA-Mahalanobis/residual + energy (z-scored)", s:"doing"},
-      {t:"Hold out 20% species (near / far / noise OOD splits) → AUROC / FPR@95", s:"todo"},
-      {t:"3–5 head mini-ensemble for disagreement signal", s:"todo"},
-      {t:"Per-model Platt/temperature scaling", s:"todo"},
-      {t:"Conformal sets + Good-Turing unseen-species p-value", s:"todo"},
-      {t:"A4 · Adaption Invent: synthetic edge cases for stress tests", s:"todo", needs:["adkey","adref","adapi"], adaption:true},
+    {name:"Phase 2 — Open-set & calibration", win:[10,18], tasks:[
+      {t:"OOD score: kNN + PCA-Mahalanobis/residual + energy (z-scored)", s:"doing", est:1, who:"Claude", eta:"after embeddings arrive"},
+      {t:"Hold out 20% species (near / far / noise OOD splits) → AUROC / FPR@95", s:"todo", est:1, who:"Claude"},
+      {t:"3–5 head mini-ensemble for disagreement signal", s:"todo", est:0.5, who:"Claude"},
+      {t:"Per-model Platt/temperature scaling", s:"doing", est:0.5, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
+      {t:"Conformal sets + Good-Turing unseen-species p-value", s:"doing", est:1, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
+      {t:"A4 · Adaption Invent: synthetic edge cases for stress tests", s:"todo", needs:["adkey","adref","adapi"], adaption:true, est:1.5, who:"P4 + Adaption"},
     ]},
-    {name:"Phase 3 — Pattern discovery", tasks:[
-      {t:"PCA 50 → UMAP 15–20d → HDBSCAN on OOD-flagged samples", s:"todo"},
-      {t:"Cluster medoids + artefact flag (single site/time burst = suspect)", s:"todo"},
-      {t:"DBCV + silhouette cluster scoring", s:"todo"},
-      {t:"2-D UMAP map for dashboard", s:"todo"},
+    {name:"Phase 3 — Pattern discovery", win:[16,22], tasks:[
+      {t:"PCA 50 → UMAP 15–20d → HDBSCAN on OOD-flagged samples", s:"doing", est:0.5, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
+      {t:"Cluster medoids + artefact flag (single site/time burst = suspect)", s:"doing", est:0.5, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
+      {t:"DBCV + silhouette cluster scoring", s:"doing", est:0.5, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
+      {t:"2-D UMAP map for dashboard", s:"todo", est:0.3, who:"Sonnet-B"},
     ]},
-    {name:"Phase 4 — Fusion & ecology", tasks:[
-      {t:"Calibrated log-linear late fusion (missing modality drops out)", s:"todo"},
-      {t:"Evidential conflict score → review flag", s:"todo"},
-      {t:"Space-time matching of audio ↔ camera events", s:"todo"},
-      {t:"Geomodel V4 + GBIF soft prior: max(0.05, p)^0.4", s:"todo", needs:["gbif"]},
-      {t:"Habitat/elevation rules from species knowledge table", s:"todo", needs:["adapi"]},
-      {t:"Prior-vs-evidence 'ecologically unusual' score", s:"todo"},
-      {t:"Plausibility badges + mask endangered-species coordinates", s:"todo"},
+    {name:"Phase 4 — Fusion & ecology", win:[18,26], tasks:[
+      {t:"Calibrated log-linear late fusion (missing modality drops out)", s:"doing", est:0.5, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
+      {t:"Evidential conflict score → review flag", s:"doing", est:0.5, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
+      {t:"Space-time matching of audio ↔ camera events", s:"todo", est:1, who:"Claude"},
+      {t:"Geomodel V4 + GBIF soft prior: max(0.05, p)^0.4", s:"doing", needs:["gbif"], est:1, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
+      {t:"Habitat/elevation rules from species knowledge table", s:"todo", needs:["adapi"], est:1, who:"P1"},
+      {t:"Prior-vs-evidence 'ecologically unusual' score", s:"doing", est:0.3, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
+      {t:"Plausibility badges + mask endangered-species coordinates", s:"doing", est:0.5, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
     ]},
-    {name:"Phase 5 — Explainability & priority", tasks:[
-      {t:"Nearest-neighbour exemplars (top-3)", s:"todo"},
-      {t:"Occlusion maps (audio) + Grad-CAM (image crops)", s:"todo", needs:["kagglecli"]},
-      {t:"SHAP on tabular features only", s:"todo"},
-      {t:"A5 · Adaption AutoScientist: train 'Canopy Analyst' explainer", s:"todo", needs:["adkey","adref","adapi"], adaption:true},
-      {t:"A6 · Adaption model evaluation (faithfulness vs base LLM)", s:"todo", needs:["adkey","adref","adapi"], adaption:true},
-      {t:"Investigation priority ranking", s:"todo"},
+    {name:"Phase 5 — Explainability & priority", win:[24,34], tasks:[
+      {t:"Nearest-neighbour exemplars (top-3)", s:"todo", est:0.5, who:"Claude"},
+      {t:"Occlusion maps (audio) + Grad-CAM (image crops)", s:"todo", needs:["kagglecli"], est:1.5, who:"Claude"},
+      {t:"SHAP on tabular features only", s:"todo", est:0.5, who:"Claude"},
+      {t:"A5 · Adaption AutoScientist: train 'Canopy Analyst' explainer", s:"todo", needs:["adkey","adref","adapi"], adaption:true, est:4, who:"P4 + Adaption"},
+      {t:"A6 · Adaption model evaluation (faithfulness vs base LLM)", s:"todo", needs:["adkey","adref","adapi"], adaption:true, est:1.5, who:"P4 + Adaption"},
+      {t:"Investigation priority ranking", s:"doing", est:0.5, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
     ]},
-    {name:"Phase 6 — Dashboard & pitch", tasks:[
-      {t:"Streamlit: species results page", s:"todo"},
-      {t:"Spectrogram player + camera-trap gallery", s:"todo"},
-      {t:"Unknown-cluster map + trends page", s:"todo"},
-      {t:"Confidence + 'investigate first' queue", s:"todo"},
-      {t:"Pitch: Adaption flow (clean → enrich → detect → explain)", s:"todo", adaption:true},
-      {t:"One-click relabel → retrain head (human-in-the-loop)", s:"todo"},
-      {t:"Stress-test demos: rain/chainsaw, dawn chorus, missing modality, IR blur, held-out endemic, audio-image conflict", s:"todo"},
-      {t:"Demo script + rehearsal", s:"todo"},
+    {name:"Phase 6 — Dashboard & pitch", win:[28,48], tasks:[
+      {t:"Streamlit: species results page", s:"todo", est:1.5, who:"Antigravity"},
+      {t:"Spectrogram player + camera-trap gallery", s:"todo", est:1.5, who:"Antigravity"},
+      {t:"Unknown-cluster map + trends page", s:"todo", est:1.5, who:"Antigravity"},
+      {t:"Confidence + 'investigate first' queue", s:"todo", est:1, who:"Antigravity"},
+      {t:"Pitch: Adaption flow (clean → enrich → detect → explain)", s:"todo", adaption:true, est:1, who:"Team"},
+      {t:"One-click relabel → retrain head (human-in-the-loop)", s:"todo", est:1, who:"Antigravity"},
+      {t:"Stress-test demos: rain/chainsaw, dawn chorus, missing modality, IR blur, held-out endemic, audio-image conflict", s:"todo", est:2, who:"Team"},
+      {t:"Demo script + rehearsal", s:"todo", est:1.5, who:"Team"},
     ]},
   ]
 };
 /* ===== END DATA ===== */
 
 const KEY = "canopy-tracker-v1";
+const T0 = new Date("2026-12-19T17:00:00+05:30");   // project clock start (Phase 0)
+const STREAMS = 4;                                  // parallel workers (Claude, Sonnet x2, Antigravity/team)
+const fmt = d => d.toLocaleString("en-IN",{weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false});
+const addH = (d,h) => new Date(d.getTime()+h*3600e3);
 const TASK_CYCLE = ["todo","doing","done"];
 const CONN_CYCLE = ["pending","ready","decision","optional"];
 let saved = JSON.parse(localStorage.getItem(KEY) || "{}");
@@ -224,9 +228,10 @@ function render(){
   const filter = document.getElementById("filter").value;
   let total=0, done=0, blocked=0, doing=0;
   const html = DATA.phases.map((p,pi)=>{
-    let pd=0;
+    let pd=0, left=0;
     const rows = p.tasks.map((t,ti)=>{
       const e = effTask(t,pi,ti); total++;
+      if (e.s!=="done" && !t.optional){ left += (t.est||1) * (e.s==="doing"?0.5:1); }
       if (e.s==="done"){done++;pd++;} if(e.s==="blocked")blocked++; if(e.s==="doing")doing++;
       if (filter==="blocked" && e.s!=="blocked") return "";
       if (filter==="open" && e.s==="done") return "";
@@ -234,6 +239,9 @@ function render(){
       const needs = (t.needs||[]).map(id=>`<span class="tag ${connOk(id)?"ok":"bad"}">${esc(connById[id].name)}</span>`).join("");
       return `<tr class="${t.adaption?"adaption":""}">
         <td>${esc(t.t)}${t.optional?' <span class="tag">optional</span>':""}</td>
+        <td class="owner">${esc(t.who||"")}</td>
+        <td class="owner">${t.est!=null?t.est+" h":""}</td>
+        <td class="note">${e.s==="done"?"✓":esc(t.eta|| (e.s==="blocked"?"waiting on connector":""))}</td>
         <td><span class="pill s-${e.s}" data-task="${pi}:${ti}" title="${e.s==="blocked"?"Blocked by connector — click cycles underlying status":"Click to change"}">${e.s}</span></td>
         <td>${needs || '<span class="note">—</span>'}</td></tr>`;
     }).join("");
@@ -241,11 +249,17 @@ function render(){
     const open = saved["open:"+pi] !== false;
     return `<div class="card ${open?"":"collapsed"}" data-phase="${pi}">
       <div class="phase-head" data-toggle="${pi}"><h3>${esc(p.name)}</h3>
+        <span class="meta">${left.toFixed(1)} h left · plan ${p.win?fmt(addH(T0,p.win[0]))+" → "+fmt(addH(T0,p.win[1])):""}</span>
         <span class="meta">${pd}/${p.tasks.length}</span><div class="bar"><i style="width:${pct}%"></i></div></div>
-      <table><tr><th style="width:60%">Task</th><th>Status</th><th>Needs</th></tr>${rows || '<tr><td colspan="3" class="note">No tasks match filter</td></tr>'}</table></div>`;
+      <table><tr><th style="width:40%">Task</th><th>Owner</th><th>Est.</th><th>ETA</th><th>Status</th><th>Needs</th></tr>${rows || '<tr><td colspan="6" class="note">No tasks match filter</td></tr>'}</table></div>`;
   }).join("");
   document.getElementById("phases").innerHTML = html;
 
+  let workLeft = 0;
+  DATA.phases.forEach((p,pi)=>p.tasks.forEach((t,ti)=>{const e=effTask(t,pi,ti);
+    if(e.s!=="done" && !t.optional) workLeft += (t.est||1)*(e.s==="doing"?0.5:1);}));
+  const finish = addH(new Date(), workLeft/STREAMS);
+  const deadline = addH(T0,48);
   const pending = DATA.connectors.filter(c=>["pending","decision"].includes(connStatus(c))).length;
   const pct = Math.round(done/total*100);
   document.getElementById("stats").innerHTML = `
@@ -253,6 +267,8 @@ function render(){
     <div class="stat"><span>Done</span><b>${done}/${total}</b></div>
     <div class="stat"><span>In progress</span><b>${doing}</b></div>
     <div class="stat"><span>Blocked</span><b style="color:var(--red)">${blocked}</b></div>
+    <div class="stat"><span>Work left</span><b>${workLeft.toFixed(0)} h</b><span>÷ ${STREAMS} parallel</span></div>
+    <div class="stat"><span>Projected finish</span><b style="font-size:18px">${fmt(finish)}</b><span style="color:${finish<=deadline?"var(--green)":"var(--red)"}">deadline ${fmt(deadline)}</span></div>
     <div class="stat"><span>Connectors pending</span><b style="color:var(--amber)">${pending}</b></div>`;
 }
 
