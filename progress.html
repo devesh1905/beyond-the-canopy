@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beyond the Canopy — Progress Tracker</title>
+<style>
+  :root{
+    --bg:#f6f7f4; --card:#fff; --ink:#1d2a24; --muted:#66746c; --line:#e2e6e0;
+    --green:#1f7a4d; --green-bg:#e3f3ea; --amber:#a86300; --amber-bg:#fdf1dc;
+    --red:#b3322c; --red-bg:#fbe6e4; --blue:#2759a8; --blue-bg:#e5edfa; --grey-bg:#eef0ed;
+    --brand:#143d2d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--brand);color:#fff;padding:22px 32px}
+  header h1{margin:0;font-size:22px}
+  header p{margin:4px 0 0;color:#b9d4c6;font-size:13px}
+  main{max-width:1200px;margin:0 auto;padding:24px 32px 60px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:24px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .stat b{display:block;font-size:24px}
+  .stat span{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  .bar{height:8px;background:var(--grey-bg);border-radius:4px;overflow:hidden;margin-top:8px}
+  .bar i{display:block;height:100%;background:var(--green)}
+  h2{font-size:16px;margin:28px 0 10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:14px}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:9px 14px;border-top:1px solid var(--line);vertical-align:top}
+  th{background:#fafbf9;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;border-top:none}
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;user-select:none;border:1px solid transparent}
+  .pill:hover{border-color:currentColor}
+  .s-done,.s-ready{background:var(--green-bg);color:var(--green)}
+  .s-doing{background:var(--blue-bg);color:var(--blue)}
+  .s-todo{background:var(--grey-bg);color:var(--muted)}
+  .s-blocked,.s-pending{background:var(--red-bg);color:var(--red)}
+  .s-decision,.s-optional{background:var(--amber-bg);color:var(--amber)}
+  .tag{display:inline-block;margin:1px 4px 1px 0;padding:1px 7px;border-radius:5px;font-size:11px;background:var(--grey-bg);color:var(--muted)}
+  .tag.bad{background:var(--red-bg);color:var(--red)}
+  .tag.ok{background:var(--green-bg);color:var(--green)}
+  .phase-head{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}
+  .phase-head h3{margin:0;font-size:15px;flex:1}
+  .phase-head .meta{color:var(--muted);font-size:12px}
+  .phase-head .bar{width:140px;margin:0}
+  .collapsed table{display:none}
+  .owner{color:var(--muted);font-size:12px}
+  .adaption{border-left:3px solid #7a4bd1}
+  .note{color:var(--muted);font-size:12px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+  button,select{font:inherit;padding:5px 10px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer}
+  .legend .pill{cursor:default}
+</style>
+</head>
+<body>
+<header>
+  <h1>Beyond the Canopy — Progress Tracker</h1>
+  <p>Ooty Hacks 2026 · Mission 02 · Team HackHere · click any status pill to change it (saved in this browser) · plan: PLAN.md</p>
+</header>
+<main>
+  <div class="stats" id="stats"></div>
+
+  <h2>Connectors &amp; access</h2>
+  <div class="card"><table id="connectors"></table></div>
+
+  <h2>Phases &amp; tasks</h2>
+  <div class="toolbar">
+    <label>Show: <select id="filter">
+      <option value="all">All tasks</option>
+      <option value="blocked">Blocked only</option>
+      <option value="open">Not done</option>
+      <option value="adaption">Adaption tasks</option>
+    </select></label>
+    <button id="expand">Expand all</button>
+    <button id="collapse">Collapse all</button>
+    <button id="reset" title="Clear saved changes and restore defaults">Reset</button>
+    <span class="legend note">
+      <span class="pill s-done">done</span> <span class="pill s-doing">doing</span>
+      <span class="pill s-todo">todo</span> <span class="pill s-blocked">blocked</span>
+      · purple edge = Adaption task (mandatory, judged)
+    </span>
+  </div>
+  <div id="phases"></div>
+  <p class="note">A task shows <b>blocked</b> automatically while any connector it needs isn't ready. Edit defaults in the <code>DATA</code> block of this file.</p>
+</main>
+
+<script>
+/* ===== DATA (edit here) ===== */
+const DATA = {
+  connectors: [
+    {id:"kaggle",   name:"Kaggle API token",        status:"ready",    owner:"You",  note:"Saved in ~/.kaggle/access_token + KAGGLE_API_TOKEN"},
+    {id:"kagglecli",name:"Kaggle CLI installed",    status:"pending",  owner:"Claude", note:"Install via uv (few MB) — next step"},
+    {id:"birdclef", name:"BirdCLEF 2024 rules accepted", status:"pending", owner:"You", note:"kaggle.com/competitions/birdclef-2024 → Join Competition"},
+    {id:"adkey",    name:"Adaption API key",         status:"ready",    owner:"You",  note:"ADAPTION_API_KEY user env var (restart app to load)"},
+    {id:"adref",    name:"Adaption referral registration (all members)", status:"pending", owner:"Team", note:"Pasted link had empty ref= — get full link; 1,250 credits each"},
+    {id:"adapi",    name:"Adaption API docs / access method", status:"pending", owner:"You", note:"No public docs found; else use web app via your Brave tab"},
+    {id:"hf",       name:"Hugging Face login + DINOv3 approval", status:"pending", owner:"You", note:"Approval pending on dinov3-vitl16; then `hf auth login`"},
+    {id:"colab",    name:"Colab route",              status:"decision", owner:"You", note:"Colab CLI is Linux/macOS only. Kaggle-only, or install WSL Ubuntu (~1–2 GB)?"},
+    {id:"github",   name:"GitHub (gh CLI)",          status:"ready",    owner:"—",    note:"Logged in"},
+    {id:"gbif",     name:"GBIF API",                 status:"ready",    owner:"—",    note:"No key needed"},
+    {id:"xc",       name:"Xeno-canto API key",       status:"optional", owner:"You",  note:"Optional extra India recordings; XENOCANTO_API_KEY"},
+  ],
+  phases: [
+    {name:"Setup & research", tasks:[
+      {t:"Explain PS + plan phases", s:"done"},
+      {t:"Model research report (research_report.md)", s:"done"},
+      {t:"Research prompts for other AI (research_prompts.md)", s:"done"},
+      {t:"Merge both research reports into PLAN.md", s:"done"},
+      {t:"Verify SpeciesNet version + Nilgiris endemic coverage", s:"todo"},
+      {t:"Verify MegaDetector v1000 cedar vs redwood on sample images", s:"todo", needs:["kagglecli"]},
+      {t:"Save Kaggle token", s:"done"},
+      {t:"Save Adaption API key", s:"done"},
+      {t:"Install Kaggle CLI + smoke test", s:"todo", needs:["kaggle"]},
+      {t:"Create GitHub repo + project structure", s:"todo", needs:["github"]},
+    ]},
+    {name:"Phase 0 — Data layer", tasks:[
+      {t:"Common record schema + loaders (audio / image / tabular)", s:"todo"},
+      {t:"BirdCLEF 2024 Western Ghats subset (on Kaggle)", s:"todo", needs:["kagglecli","birdclef"]},
+      {t:"ESC-50 non-animal classes + mined local background", s:"todo"},
+      {t:"LILA camera-trap subset (metadata first)", s:"todo"},
+      {t:"GBIF Nilgiris checklist + occurrences", s:"todo", needs:["gbif"]},
+      {t:"Xeno-canto India extras", s:"todo", needs:["xc"], optional:true},
+      {t:"Dedupe (hash + embedding) + GBIF name normalisation", s:"todo"},
+      {t:"A1 · Adaption Improve: clean metadata & annotations", s:"todo", needs:["adkey","adref","adapi"], adaption:true},
+      {t:"A2 · Adaption Forge: Nilgiris species knowledge table", s:"todo", needs:["adkey","adref","adapi"], adaption:true},
+    ]},
+    {name:"Phase 1 — Known-species recognition", tasks:[
+      {t:"Kaggle notebook: Perch 2.0 audio embeddings", s:"todo", needs:["kagglecli","birdclef"]},
+      {t:"BirdNET+ V3 embeddings + non-animal scores", s:"todo", needs:["kagglecli"]},
+      {t:"MegaDetector v1000 crops + tiling on empty/borderline frames", s:"todo", needs:["kagglecli"]},
+      {t:"SpeciesNet --country IND baseline", s:"todo", needs:["kagglecli"]},
+      {t:"A3 · Adaption Invent/Expand: species text descriptions", s:"todo", needs:["adkey","adref","adapi"], adaption:true},
+      {t:"BioCLIP 2 zero-shot on Nilgiris checklist + descriptions", s:"todo", needs:["kagglecli","adapi"]},
+      {t:"DINOv3 ViT-L/16 crop embeddings", s:"todo", needs:["kagglecli","hf"]},
+      {t:"Multi-label heads: cosine/prototype + logit-adjusted LR/MLP, GroupKFold", s:"todo"},
+      {t:"Noise reject cascade (noise → known → unknown)", s:"todo"},
+      {t:"Silero-VAD human-speech stripping", s:"todo"},
+      {t:"Temporal smoothing [0.1,0.2,0.4,0.2,0.1] + camera burst pooling", s:"todo"},
+      {t:"Mixup/Sumix + non-animal noise augmentation for heads", s:"todo"},
+      {t:"Cleanlab label-noise filtering", s:"todo"},
+      {t:"One pseudo-label round on soundscapes (keep only if BirdNET & Perch agree)", s:"todo", needs:["kagglecli","birdclef"]},
+    ]},
+    {name:"Phase 2 — Open-set & calibration", tasks:[
+      {t:"OOD score: kNN + PCA-Mahalanobis/residual + energy (z-scored)", s:"todo"},
+      {t:"Hold out 20% species (near / far / noise OOD splits) → AUROC / FPR@95", s:"todo"},
+      {t:"3–5 head mini-ensemble for disagreement signal", s:"todo"},
+      {t:"Per-model Platt/temperature scaling", s:"todo"},
+      {t:"Conformal sets + Good-Turing unseen-species p-value", s:"todo"},
+      {t:"A4 · Adaption Invent: synthetic edge cases for stress tests", s:"todo", needs:["adkey","adref","adapi"], adaption:true},
+    ]},
+    {name:"Phase 3 — Pattern discovery", tasks:[
+      {t:"PCA 50 → UMAP 15–20d → HDBSCAN on OOD-flagged samples", s:"todo"},
+      {t:"Cluster medoids + artefact flag (single site/time burst = suspect)", s:"todo"},
+      {t:"DBCV + silhouette cluster scoring", s:"todo"},
+      {t:"2-D UMAP map for dashboard", s:"todo"},
+    ]},
+    {name:"Phase 4 — Fusion & ecology", tasks:[
+      {t:"Calibrated log-linear late fusion (missing modality drops out)", s:"todo"},
+      {t:"Evidential conflict score → review flag", s:"todo"},
+      {t:"Space-time matching of audio ↔ camera events", s:"todo"},
+      {t:"Geomodel V4 + GBIF soft prior: max(0.05, p)^0.4", s:"todo", needs:["gbif"]},
+      {t:"Habitat/elevation rules from species knowledge table", s:"todo", needs:["adapi"]},
+      {t:"Prior-vs-evidence 'ecologically unusual' score", s:"todo"},
+      {t:"Plausibility badges + mask endangered-species coordinates", s:"todo"},
+    ]},
+    {name:"Phase 5 — Explainability & priority", tasks:[
+      {t:"Nearest-neighbour exemplars (top-3)", s:"todo"},
+      {t:"Occlusion maps (audio) + Grad-CAM (image crops)", s:"todo", needs:["kagglecli"]},
+      {t:"SHAP on tabular features only", s:"todo"},
+      {t:"A5 · Adaption AutoScientist: train 'Canopy Analyst' explainer", s:"todo", needs:["adkey","adref","adapi"], adaption:true},
+      {t:"A6 · Adaption model evaluation (faithfulness vs base LLM)", s:"todo", needs:["adkey","adref","adapi"], adaption:true},
+      {t:"Investigation priority ranking", s:"todo"},
+    ]},
+    {name:"Phase 6 — Dashboard & pitch", tasks:[
+      {t:"Streamlit: species results page", s:"todo"},
+      {t:"Spectrogram player + camera-trap gallery", s:"todo"},
+      {t:"Unknown-cluster map + trends page", s:"todo"},
+      {t:"Confidence + 'investigate first' queue", s:"todo"},
+      {t:"Pitch: Adaption flow (clean → enrich → detect → explain)", s:"todo", adaption:true},
+      {t:"One-click relabel → retrain head (human-in-the-loop)", s:"todo"},
+      {t:"Stress-test demos: rain/chainsaw, dawn chorus, missing modality, IR blur, held-out endemic, audio-image conflict", s:"todo"},
+      {t:"Demo script + rehearsal", s:"todo"},
+    ]},
+  ]
+};
+/* ===== END DATA ===== */
+
+const KEY = "canopy-tracker-v1";
+const TASK_CYCLE = ["todo","doing","done"];
+const CONN_CYCLE = ["pending","ready","decision","optional"];
+let saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(saved));
+const connStatus = c => saved["c:"+c.id] || c.status;
+const connById = Object.fromEntries(DATA.connectors.map(c=>[c.id,c]));
+const connOk = id => ["ready"].includes(connStatus(connById[id]));
+const taskKey = (pi,ti) => `t:${pi}:${ti}`;
+const rawTask = (t,pi,ti) => saved[taskKey(pi,ti)] || t.s;
+function effTask(t,pi,ti){
+  const s = rawTask(t,pi,ti);
+  if (s === "done") return {s, missing:[]};
+  const missing = (t.needs||[]).filter(id => !connOk(id));
+  if (missing.length && !t.optional) return {s:"blocked", missing};
+  return {s, missing};
+}
+const esc = s => String(s).replace(/[&<>"]/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+
+function render(){
+  // connectors
+  const blockedBy = {};
+  DATA.phases.forEach((p,pi)=>p.tasks.forEach((t,ti)=>{
+    const e = effTask(t,pi,ti);
+    e.missing.forEach(id => (blockedBy[id] ||= []).push(t.t));
+  }));
+  document.getElementById("connectors").innerHTML =
+    `<tr><th>Connector</th><th>Status</th><th>Owner</th><th>Note</th><th>Blocking</th></tr>` +
+    DATA.connectors.map(c=>{
+      const s = connStatus(c), b = blockedBy[c.id]||[];
+      return `<tr><td><b>${esc(c.name)}</b></td>
+        <td><span class="pill s-${s}" data-conn="${c.id}" title="Click to change">${s}</span></td>
+        <td class="owner">${esc(c.owner)}</td><td class="note">${esc(c.note)}</td>
+        <td>${b.length ? `<span class="tag bad">${b.length} task${b.length>1?"s":""}</span> <span class="note">${b.slice(0,3).map(esc).join(" · ")}${b.length>3?" …":""}</span>` : `<span class="tag ok">none</span>`}</td></tr>`;
+    }).join("");
+
+  // phases
+  const filter = document.getElementById("filter").value;
+  let total=0, done=0, blocked=0, doing=0;
+  const html = DATA.phases.map((p,pi)=>{
+    let pd=0;
+    const rows = p.tasks.map((t,ti)=>{
+      const e = effTask(t,pi,ti); total++;
+      if (e.s==="done"){done++;pd++;} if(e.s==="blocked")blocked++; if(e.s==="doing")doing++;
+      if (filter==="blocked" && e.s!=="blocked") return "";
+      if (filter==="open" && e.s==="done") return "";
+      if (filter==="adaption" && !t.adaption) return "";
+      const needs = (t.needs||[]).map(id=>`<span class="tag ${connOk(id)?"ok":"bad"}">${esc(connById[id].name)}</span>`).join("");
+      return `<tr class="${t.adaption?"adaption":""}">
+        <td>${esc(t.t)}${t.optional?' <span class="tag">optional</span>':""}</td>
+        <td><span class="pill s-${e.s}" data-task="${pi}:${ti}" title="${e.s==="blocked"?"Blocked by connector — click cycles underlying status":"Click to change"}">${e.s}</span></td>
+        <td>${needs || '<span class="note">—</span>'}</td></tr>`;
+    }).join("");
+    const pct = Math.round(pd/p.tasks.length*100);
+    const open = saved["open:"+pi] !== false;
+    return `<div class="card ${open?"":"collapsed"}" data-phase="${pi}">
+      <div class="phase-head" data-toggle="${pi}"><h3>${esc(p.name)}</h3>
+        <span class="meta">${pd}/${p.tasks.length}</span><div class="bar"><i style="width:${pct}%"></i></div></div>
+      <table><tr><th style="width:60%">Task</th><th>Status</th><th>Needs</th></tr>${rows || '<tr><td colspan="3" class="note">No tasks match filter</td></tr>'}</table></div>`;
+  }).join("");
+  document.getElementById("phases").innerHTML = html;
+
+  const pending = DATA.connectors.filter(c=>["pending","decision"].includes(connStatus(c))).length;
+  const pct = Math.round(done/total*100);
+  document.getElementById("stats").innerHTML = `
+    <div class="stat"><span>Overall</span><b>${pct}%</b><div class="bar"><i style="width:${pct}%"></i></div></div>
+    <div class="stat"><span>Done</span><b>${done}/${total}</b></div>
+    <div class="stat"><span>In progress</span><b>${doing}</b></div>
+    <div class="stat"><span>Blocked</span><b style="color:var(--red)">${blocked}</b></div>
+    <div class="stat"><span>Connectors pending</span><b style="color:var(--amber)">${pending}</b></div>`;
+}
+
+document.addEventListener("click", e=>{
+  const c = e.target.closest("[data-conn]");
+  if (c){ const id=c.dataset.conn, cur=connStatus(connById[id]);
+    saved["c:"+id]=CONN_CYCLE[(CONN_CYCLE.indexOf(cur)+1)%CONN_CYCLE.length]; save(); return render(); }
+  const t = e.target.closest("[data-task]");
+  if (t){ const [pi,ti]=t.dataset.task.split(":").map(Number), task=DATA.phases[pi].tasks[ti];
+    const cur=rawTask(task,pi,ti); saved[taskKey(pi,ti)]=TASK_CYCLE[(TASK_CYCLE.indexOf(cur)+1)%TASK_CYCLE.length]; save(); return render(); }
+  const h = e.target.closest("[data-toggle]");
+  if (h){ const pi=h.dataset.toggle; saved["open:"+pi] = saved["open:"+pi]===false; save(); return render(); }
+});
+document.getElementById("filter").onchange = render;
+document.getElementById("expand").onclick = ()=>{DATA.phases.forEach((_,i)=>saved["open:"+i]=true);save();render();};
+document.getElementById("collapse").onclick = ()=>{DATA.phases.forEach((_,i)=>saved["open:"+i]=false);save();render();};
+document.getElementById("reset").onclick = ()=>{ if(confirm("Reset all saved statuses to defaults?")){saved={};save();render();} };
+render();
+</script>
+</body>

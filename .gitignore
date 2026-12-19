@@ -1,0 +1,25 @@
+# data & outputs (live on Kaggle, never in git)
+data/
+outputs/
+*.ogg
+*.wav
+*.mp3
+*.flac
+*.npy
+*.parquet
+*.jpg
+*.jpeg
+*.png
+!docs/**/*.png
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# secrets
+.env
+kaggle.json
+access_token
+*.key
