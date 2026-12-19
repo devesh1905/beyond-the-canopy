@@ -102,12 +102,16 @@ class RelMahalanobisOOD:
         return self
 
     def score(self, Q):
+        # (d @ P * d).sum(1) == d P d^T per row, via BLAS (einsum over d x d is ~100x slower)
         Q = l2n(Q)
-        d0 = np.einsum("ij,jk,ik->i", Q - self.mu0, self.P0, Q - self.mu0)
-        best = np.full(len(Q), np.inf)
-        for m in self.mu:
-            d = Q - m
-            best = np.minimum(best, np.einsum("ij,jk,ik->i", d, self.P, d))
+        d = Q - self.mu0
+        d0 = ((d @ self.P0) * d).sum(1)
+        QP = Q @ self.P
+        qPq = (QP * Q).sum(1)
+        mP = self.mu @ self.P
+        mPm = (mP * self.mu).sum(1)
+        # (q-m) P (q-m) = qPq - 2 qPm + mPm, minimised over classes
+        best = (qPq[:, None] - 2 * QP @ self.mu.T + mPm[None, :]).min(1)
         return best - d0
 
 
