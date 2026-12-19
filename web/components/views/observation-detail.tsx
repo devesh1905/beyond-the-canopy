@@ -5,20 +5,26 @@ import { ObservationMedia } from "@/components/media";
 import { SpecimenTag } from "@/components/specimen-tag";
 import { HoverTraceBarChart } from "@/components/ui/hover-trace-bar-chart";
 import { BUCKET_VAR } from "@/lib/buckets";
-import { fixed, pct, plain, sigma, when } from "@/lib/format";
+import { fixed, inStudyArea, pct, plain, sigma, when } from "@/lib/format";
 import type { Observation } from "@/lib/types";
 
 const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
 export function PlausibilityChip({ obs }: { obs: Observation }) {
   const p = obs.plausibility;
-  if (!p) return null;
+  if (!p || !inStudyArea(obs)) return null;
   const text = p === "plausible" ? "Plausible here" : p === "rare_edge" ? "Edge of range" : "Unusual here";
   return (
     <Chip tone={p === "implausible" ? "alert" : "neutral"} title={`Ecological prior for this place and month: ${fixed(obs.geo_prior)}`}>
       {text} ({fixed(obs.geo_prior)})
     </Chip>
   );
+}
+
+/** Shown on specimen tags instead of the geo chip when the Nilgiris prior does not apply. */
+export function GeoSkipped({ obs }: { obs: Observation }) {
+  if (inStudyArea(obs)) return null;
+  return <Chip title="Recorded outside the Nilgiris, so the place-and-season prior is not used.">Outside study area: geo check skipped</Chip>;
 }
 
 export function ObservationDetail({
@@ -35,7 +41,7 @@ export function ObservationDetail({
     { label: "Calibrated confidence", short: "Conf", value: n(obs.confidence), color: BUCKET_VAR[obs.bucket] },
     { label: "Audio model", short: "Audio", value: n(obs.audio_conf), note: obs.audio_label ?? undefined },
     { label: "Image model", short: "Image", value: n(obs.image_conf), note: obs.image_label ?? undefined },
-    { label: "Geo prior", short: "Geo", value: n(obs.geo_prior) },
+    { label: "Geo prior", short: "Geo", value: inStudyArea(obs) ? n(obs.geo_prior) : null, note: inStudyArea(obs) ? undefined : "skipped, outside study area" },
     { label: "Noise score", short: "Noise", value: n(obs.noise_score) },
   ];
   const set = obs.conformal_set ?? [];
@@ -49,7 +55,7 @@ export function ObservationDetail({
         aside={<span className="shrink-0 text-sm text-muted">Priority <span className="font-medium text-ink">{fixed(obs.priority)}</span></span>}
         fields={[
           { label: "Site", value: obs.site_id ?? "-" },
-          { label: "Captured", value: when(obs.timestamp) },
+          ...(obs.timestamp ? [{ label: "Captured", value: when(obs.timestamp) }] : []),
           { label: "Modality", value: obs.modality ? obs.modality[0].toUpperCase() + obs.modality.slice(1) : "-" },
           { label: "Unfamiliarity", value: sigma(obs.ood_score) },
           { label: "Cluster", value: n(obs.cluster_id) !== null && (obs.cluster_id as number) >= 0 ? `C${obs.cluster_id}` : "None" },
@@ -59,6 +65,7 @@ export function ObservationDetail({
           <>
             <BucketChip bucket={obs.bucket} />
             <PlausibilityChip obs={obs} />
+            <GeoSkipped obs={obs} />
             {obs.conflict ? <Chip tone="alert" title="Audio and image models are both confident but disagree.">Audio and image disagree</Chip> : null}
             {obs.eval_set ? <Chip title="Which evaluation split this row belongs to.">Eval set: {obs.eval_set.replace(/_/g, " ")}</Chip> : null}
           </>

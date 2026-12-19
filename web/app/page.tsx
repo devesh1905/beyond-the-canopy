@@ -4,6 +4,7 @@ import { CanopySpectrum } from "@/components/ui/canopy-spectrum";
 import { HoverTraceBarChart } from "@/components/ui/hover-trace-bar-chart";
 import { BucketRing, LocationMap, type MapPoint } from "@/components/views/home-charts";
 import { BUCKET_LABEL, BUCKETS } from "@/lib/buckets";
+import type { AnalystRun } from "@/lib/types";
 import { getAnalyst, getClusters, getMetrics, loadPage } from "@/lib/data";
 import { fixed, pct } from "@/lib/format";
 import type { Bucket, Metrics } from "@/lib/types";
@@ -104,44 +105,91 @@ export default async function Home({ searchParams }: Props) {
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <ScoreTable metrics={metrics} />
         <Panel>
-          {analyst.runs.length ? (
-            <AnalystPanel run={analyst.runs[0]} borrowed={analyst.borrowed} />
-          ) : (
-            <Empty>No Canopy Analyst evaluation has been exported yet.</Empty>
-          )}
+          <AnalystPanel runs={analyst.runs} borrowed={analyst.borrowed} />
         </Panel>
       </div>
     </>
   );
 }
 
-function AnalystPanel({ run, borrowed }: { run: NonNullable<ReturnType<typeof getAnalyst>["runs"][number]>; borrowed: boolean }) {
-  const checks: [string, string, number | undefined][] = [
-    ["Faithful to evidence", "Faithful", run.faithfulness],
-    ["Every claim supported", "Fully", run.fully_faithful],
-    ["Follows the format", "Format", run.format],
-    ["Right decision", "Decision", run.decision],
-    ["Plain language", "Plain", run.plain_language],
-    ["Agrees on priority", "Priority", run.priority_agrees],
-  ];
+const ANALYST_CHECKS: [string, string, keyof AnalystRun][] = [
+  ["Faithful to evidence", "Faithful", "faithfulness"],
+  ["Every claim supported", "Fully", "fully_faithful"],
+  ["Follows the format", "Format", "format"],
+  ["Right decision", "Decision", "decision"],
+  ["Plain language", "Plain", "plain_language"],
+  ["Agrees on priority", "Priority", "priority_agrees"],
+];
+
+/**
+ * Reads every run in analyst.json (a copy of data/adaption/a6_scores.json).
+ * The fine-tuned run is the newest whose name mentions canopy-analyst; the base
+ * is the newest other run, preferring an untrained base of the same family.
+ * Re-running scripts/export_web_data.py after a new eval fills this in.
+ */
+function pickRuns(runs: AnalystRun[]) {
+  const isTuned = (r: AnalystRun) => /canopy[\s_-]?analyst/i.test(r.model);
+  const tuned = [...runs].reverse().find(isTuned) ?? null;
+  const others = runs.filter((r) => !isTuned(r));
+  const base = [...others].reverse().find((r) => /untrained|base/i.test(r.model)) ?? others.at(-1) ?? null;
+  return { base, tuned };
+}
+
+const score = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+
+function AnalystPanel({ runs, borrowed }: { runs: AnalystRun[]; borrowed: boolean }) {
+  const { base, tuned } = pickRuns(runs);
+  const shown = tuned ?? base;
+  if (!shown) return <Empty>No Canopy Analyst evaluation has been exported yet.</Empty>;
   return (
     <>
       <HoverTraceBarChart
         title="Base model vs Canopy Analyst"
-        caption={`${run.model}, ${run.n} explanations scored`}
-        data={checks.map(([label, short, v]) => ({ label, short, value: v ?? null, color: "var(--color-muted)" }))}
+        caption={`${shown.model}, ${shown.n} explanations scored`}
+        data={ANALYST_CHECKS.map(([label, short, k]) => {
+          const b = base && tuned ? score(base[k]) : null;
+          return {
+            label,
+            short,
+            value: score(shown[k]),
+            note: b !== null ? `base ${Math.round(b * 100)}%` : undefined,
+            color: tuned ? "var(--color-accent)" : "var(--color-muted)",
+          };
+        })}
         restIndex={4}
         height={200}
       />
-      <div className="mt-4 grid grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-2 border-t border-rule pt-3 text-sm">
-        <span className="text-muted">Base model</span>
-        <span className="text-ink">Scored above. Weakest on plain language and on agreeing with the priority.</span>
-        <span className="text-muted">Canopy Analyst</span>
-        <span className="text-ink">
-          <span className="rounded-tag border border-edge px-1.5 py-px text-[13px]">Pending</span> The fine-tuned model is not
-          trained yet, so it has no scores to show.
-        </span>
+      <div className="mt-4 overflow-x-auto border-t border-rule pt-3" tabIndex={0} role="region" aria-label="Analyst scores by model">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-left text-[13px] text-muted">
+              <th scope="col" className="py-1.5 pr-3 font-normal">Check</th>
+              <th scope="col" className="py-1.5 pr-3 text-right font-normal">Base model</th>
+              <th scope="col" className="py-1.5 text-right font-normal">Canopy Analyst</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ANALYST_CHECKS.map(([label, , k]) => (
+              <tr key={k} className="border-t border-rule/70">
+                <th scope="row" className="py-1.5 pr-3 text-left font-normal text-ink">{label}</th>
+                <td className="py-1.5 pr-3 text-right text-muted">{base && score(base[k]) !== null ? `${Math.round(score(base[k])! * 100)}%` : "-"}</td>
+                <td className="py-1.5 text-right text-ink">
+                  {tuned && score(tuned[k]) !== null ? (
+                    `${Math.round(score(tuned[k])! * 100)}%`
+                  ) : (
+                    <span className="rounded-tag border border-edge px-1.5 py-px text-[13px] text-muted">Pending</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
+      <p className="mt-3 text-[13px] text-muted">
+        {tuned
+          ? `Base: ${base?.model ?? "none"}. Canopy Analyst: ${tuned.model}.`
+          : `Base: ${base?.model ?? "none"}. The fine-tuned Canopy Analyst has no eval in analyst.json yet; re-export after it runs.`}
+      </p>
       {borrowed ? <div className="mt-3"><Note>Scores come from the live run; mock data has no analyst evaluation.</Note></div> : null}
     </>
   );

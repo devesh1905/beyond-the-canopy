@@ -92,3 +92,18 @@ export function speciesGroup(label: string | null | undefined): string {
   if (/troides|insect|cicada|moth/.test(low)) return "Insect";
   return "Other";
 }
+
+/** The Nilgiris study area, generously boxed (lat 10.8 to 12.0 N, lon 76.0 to 77.4 E). */
+const STUDY = { latMin: 10.8, latMax: 12.0, lonMin: 76.0, lonMax: 77.4 };
+
+/**
+ * Whether the Nilgiris geo prior means anything for this observation. Rows with
+ * coordinates must fall inside the study area; rows without them count unless
+ * they come from a dataset recorded elsewhere (Caltech Camera Traps, California).
+ */
+export function inStudyArea(o: { obs_id: string; lat?: number | null; lon?: number | null }): boolean {
+  if (typeof o.lat === "number" && typeof o.lon === "number" && Number.isFinite(o.lat) && Number.isFinite(o.lon)) {
+    return o.lat >= STUDY.latMin && o.lat <= STUDY.latMax && o.lon >= STUDY.lonMin && o.lon <= STUDY.lonMax;
+  }
+  return !/^cct:/i.test(o.obs_id);
+}

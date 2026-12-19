@@ -85,6 +85,7 @@ export function SpeciesExplorer({ rows }: { rows: Observation[] }) {
       .sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0));
   }, [rows, buckets, species, site, from, to, minConf]);
 
+  const anyTime = filtered.some((r) => !!r.timestamp);
   const current = (selected && byId.get(selected)) || filtered[0] || null;
 
   const choose = (id: string) => {
@@ -172,7 +173,7 @@ export function SpeciesExplorer({ rows }: { rows: Observation[] }) {
                     <th scope="col" className="px-2 font-normal">Confidence</th>
                     <th scope="col" className="hidden px-2 text-right font-normal 2xl:table-cell">Geo</th>
                     <th scope="col" className="px-2 pr-4 text-right font-normal">Priority</th>
-                    <th scope="col" className="hidden pl-2 pr-4 font-normal 2xl:table-cell">Captured</th>
+                    {anyTime ? <th scope="col" className="hidden pl-2 pr-4 font-normal 2xl:table-cell">Captured</th> : null}
                   </tr>
                 </thead>
                 <tbody>
@@ -215,7 +216,11 @@ export function SpeciesExplorer({ rows }: { rows: Observation[] }) {
                         </td>
                         <td className="hidden px-2 text-right text-[13px] text-muted 2xl:table-cell">{fixed(r.geo_prior)}</td>
                         <td className="px-2 text-right text-[13px] text-ink">{fixed(r.priority)}</td>
-                        <td className="hidden whitespace-nowrap pl-2 pr-4 text-[13px] text-muted 2xl:table-cell">{when(r.timestamp, false)}</td>
+                        {anyTime ? (
+                          <td className="hidden whitespace-nowrap pl-2 pr-4 text-[13px] text-muted 2xl:table-cell">
+                            {r.timestamp ? when(r.timestamp, false) : <span className="sr-only">No capture time recorded</span>}
+                          </td>
+                        ) : null}
                       </tr>
                     );
                   })}

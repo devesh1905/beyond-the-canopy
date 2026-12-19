@@ -6,16 +6,16 @@ import { Chip, Empty, StatStrip } from "@/components/kit";
 import { isAudio, isImage, ObservationMedia } from "@/components/media";
 import { SpecimenTag } from "@/components/specimen-tag";
 import { Toaster, usePromiseToast } from "@/components/ui/promise-toast";
-import { fixed, pct, plain, sigma, when } from "@/lib/format";
+import { fixed, inStudyArea, pct, plain, sigma, when } from "@/lib/format";
 import type { FeedbackRow, Observation } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { PlausibilityChip } from "./observation-detail";
+import { GeoSkipped, PlausibilityChip } from "./observation-detail";
 
 type Reason = "conflict" | "ood" | "unusual" | "cluster";
 const REASONS: { key: Reason; label: string; test: (o: Observation) => boolean }[] = [
   { key: "conflict", label: "Audio and image disagree", test: (o) => !!o.conflict },
   { key: "ood", label: "Very unfamiliar", test: (o) => (o.ood_score ?? 0) >= 1.5 },
-  { key: "unusual", label: "Unusual for place or season", test: (o) => (o.unusual_score ?? 0) >= 0.5 },
+  { key: "unusual", label: "Unusual for place or season", test: (o) => inStudyArea(o) && (o.unusual_score ?? 0) >= 0.5 },
   { key: "cluster", label: "In a candidate cluster", test: (o) => typeof o.cluster_id === "number" && o.cluster_id >= 0 },
 ];
 
@@ -174,9 +174,9 @@ export function InvestigateView({ queue }: { queue: Observation[] }) {
                     fields={[
                       { label: "Confidence", value: pct(o.confidence) },
                       { label: "Unfamiliarity", value: sigma(o.ood_score) },
-                      { label: "Unusual score", value: fixed(o.unusual_score) },
+                      { label: "Unusual score", value: inStudyArea(o) ? fixed(o.unusual_score) : "Skipped" },
                       { label: "Site", value: o.site_id ?? "-" },
-                      { label: "Captured", value: when(o.timestamp) },
+                      ...(o.timestamp ? [{ label: "Captured", value: when(o.timestamp) }] : []),
                       { label: "Cluster", value: newLabel.startsWith("cluster_") ? `C${o.cluster_id}` : "None" },
                     ]}
                     chips={
@@ -187,6 +187,7 @@ export function InvestigateView({ queue }: { queue: Observation[] }) {
                           </Chip>
                         ))}
                         <PlausibilityChip obs={o} />
+                        <GeoSkipped obs={o} />
                       </>
                     }
                     note={plain(o.explanation)}

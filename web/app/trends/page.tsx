@@ -4,7 +4,7 @@ import ActivityTerrain from "@/components/ui/activity-terrain";
 import MetricCard, { type MetricPoint } from "@/components/ui/metric-card";
 import { PlausibilityChip } from "@/components/views/observation-detail";
 import { getTrends, loadPage } from "@/lib/data";
-import { fixed, pct, speciesGroup } from "@/lib/format";
+import { fixed, inStudyArea, pct, speciesGroup } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Trends and ecology" };
 
@@ -19,7 +19,7 @@ export default async function TrendsPage({ searchParams }: Props) {
   const trends = getTrends(source).filter((t) => /^\d{4}-\d{2}-\d{2}/.test(t.date));
 
   const unusual = results
-    .filter((r) => r.bucket !== "noise" && (r.confidence ?? 0) >= 0.7 && (r.geo_prior ?? 1) <= 0.25)
+    .filter((r) => r.bucket !== "noise" && inStudyArea(r) && (r.confidence ?? 0) >= 0.7 && (r.geo_prior ?? 1) <= 0.25)
     .sort((a, b) => (b.unusual_score ?? 0) - (a.unusual_score ?? 0));
 
   if (!trends.length) {
