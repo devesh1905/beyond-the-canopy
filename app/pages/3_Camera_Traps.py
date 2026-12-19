@@ -1,27 +1,27 @@
-"""Camera traps — image grid with optional bounding-box overlay and burst grouping."""
+"""Camera traps: image grid with optional bounding-box overlay, burst grouping and the image stress test."""
 
 from __future__ import annotations
 
 import json
+
 import pandas as pd
 import streamlit as st
 from PIL import Image, ImageDraw
 
+from components import hover_bar_chart, metric_cards
 from data import load_bundle, render_sidebar_controls, resolve_media, source_badge
 from theme import (
     BUCKET_COLORS,
     BUCKET_LABELS,
     BUCKET_ORDER,
-    HEADER_GREEN,
     apply_theme,
     bucket_chip,
     plausibility_chip,
     render_header,
-    render_kpi,
 )
 
 st.set_page_config(
-    page_title="Camera Traps — Beyond the Canopy",
+    page_title="Camera traps | Beyond the Canopy",
     page_icon=":material/photo_camera:",
     layout="wide",
 )
@@ -35,7 +35,7 @@ cam_df = df[df["modality"].isin(["image", "fused"])].copy()
 
 render_header(
     "Camera traps",
-    "Image gallery with bounding-box overlay (when provided) and burst grouping by site and time",
+    "Camera-trap frames, grouped into bursts by site and time, with boxes drawn when the detector provides them",
     badge=source_badge(bundle),
 )
 
@@ -81,6 +81,10 @@ def _draw_bboxes(img_path, bboxes: list[tuple[float, float, float, float]], colo
     return img
 
 
+def _alt(row: pd.Series) -> str:
+    return f"Camera frame, site {row['site_id']}, {row['pred_common'] or row['pred_label'] or 'no animal'}"
+
+
 # ── Burst grouping by site + time window ──────────────────────────────────────
 c1, c2, c3, c4 = st.columns([1.2, 1.3, 1.1, 1.0])
 with c1:
@@ -102,7 +106,7 @@ with c3:
     site_opts = ["All"] + sorted(cam_df["site_id"].dropna().unique().tolist())
     sel_site = st.selectbox("Site", site_opts)
 with c4:
-    show_bbox = st.toggle("BBox overlay", value=True, help="Draws bounding boxes when `bbox`/`bboxes` is present in results.parquet.")
+    show_bbox = st.toggle("Box overlay", value=True, help="Draws bounding boxes when results.parquet has a bbox or bboxes column.")
 
 cam_df = cam_df.sort_values(["site_id", "timestamp_dt"]).reset_index(drop=True)
 dt_diff = cam_df.groupby("site_id")["timestamp_dt"].diff().dt.total_seconds().div(60.0)
@@ -122,21 +126,19 @@ burst_sizes = cam_df.groupby("burst_id")["obs_id"].count()
 n_multi_bursts = int((burst_sizes > 1).sum())
 has_bbox_col = any(col in cam_df.columns for col in ("bbox", "bboxes"))
 
-k1, k2, k3, k4 = st.columns(4)
-with k1:
-    render_kpi("Camera frames", f"{len(filt)}", "Images matching current filters.", HEADER_GREEN)
-with k2:
-    render_kpi("Total bursts", f"{filt['burst_id'].nunique()}", f"Events grouped within {burst_window} min at the same site.", BUCKET_COLORS["known"])
-with k3:
-    render_kpi("Multi-frame bursts", f"{n_multi_bursts}", "Bursts with 2 or more rapid-fire captures.", BUCKET_COLORS["uncertain"])
-with k4:
-    render_kpi("BBox column", "Present" if has_bbox_col else "Not in schema", "Bounding boxes are overlaid automatically when included in results.parquet.", BUCKET_COLORS["noise"])
-
-st.write("")
+metric_cards(
+    [
+        {"label": "Camera frames", "value": f"{len(filt):,}", "sub": "matching the filters", "tip": "Images matching the current filters."},
+        {"label": "Bursts", "value": f"{filt['burst_id'].nunique():,}", "sub": f"within {burst_window} min at one site",
+         "tip": "Frames at the same site within the burst window count as one event."},
+        {"label": "Multi-frame bursts", "value": f"{n_multi_bursts:,}", "sub": "two or more rapid captures",
+         "tip": "Bursts with two or more rapid-fire captures."},
+    ]
+)
 if not has_bbox_col:
     st.caption(
-        "ℹ️ `results.parquet` in the current data contract does not include bounding-box coordinates (`bbox`/`bboxes`). "
-        "Overlays will appear automatically once provided by the camera detector pipeline."
+        "Bounding boxes are not in this data yet. They are drawn automatically once the detector writes "
+        "a bbox or bboxes column to results.parquet."
     )
 
 # View mode: Grid vs Grouped by Burst
@@ -157,15 +159,15 @@ if view_mode == "Image grid":
             if img_fp and img_fp.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
                 boxes = _extract_bboxes(row) if show_bbox else []
                 img = _draw_bboxes(img_fp, boxes, BUCKET_COLORS.get(row["bucket"], "#2b8a6e"))
-                st.image(img, width="stretch")
+                st.image(img, width="stretch", alt=_alt(row))
             else:
-                st.info(f"Fused / no image file ({row['obs_id']})")
-            title = row["pred_common"] or "Empty / noise"
-            ts_str = row["timestamp_dt"].strftime("%Y-%m-%d %H:%M") if pd.notna(row["timestamp_dt"]) else "—"
+                st.caption(f"No image file for {row['obs_id']}")
+            title = row["pred_common"] or "No animal"
+            ts_str = row["timestamp_dt"].strftime("%d %b %Y, %H:%M") if pd.notna(row["timestamp_dt"]) else "time unknown"
             st.markdown(
-                f"<div style='font-size:0.8rem;line-height:1.25;margin-bottom:0.55rem;'>"
-                f"<b>{title}</b> ({row['confidence']:.0%})<br>"
-                f"<span style='color:#9fb3a8;'>{row['burst_id']} · {ts_str}</span><br>"
+                f"<div class='btc-clip'>"
+                f"<div class='btc-clip-name' style='font-size:1.05rem'>{title}, {row['confidence']:.0%}</div>"
+                f"<div class='btc-clip-meta'>Burst {row['burst_id']}<br>{ts_str}</div>"
                 f"{bucket_chip(row['bucket'])}{plausibility_chip(row['plausibility'])}"
                 f"</div>",
                 unsafe_allow_html=True,
@@ -176,15 +178,16 @@ else:
         .agg(
             frames=("obs_id", "count"),
             start=("timestamp_dt", "min"),
-            top_species=("pred_common", lambda s: s.dropna().mode().iloc[0] if not s.dropna().empty else "Noise"),
+            top_species=("pred_common", lambda s: s.dropna().mode().iloc[0] if not s.dropna().empty else "No animal"),
             max_conf=("confidence", "max"),
         )
         .sort_values(["frames", "start"], ascending=[False, False])
     )
     for _, b in burst_summary.head(10).iterrows():
-        t_str = b["start"].strftime("%Y-%m-%d %H:%M") if pd.notna(b["start"]) else "—"
+        t_str = b["start"].strftime("%d %b %Y, %H:%M") if pd.notna(b["start"]) else "time unknown"
+        frames_txt = f"{b['frames']} frame{'s' if b['frames'] != 1 else ''}"
         with st.expander(
-            f"{b['burst_id']} — {b['site_id']} · {b['frames']} frame(s) · {b['top_species']} · {t_str}",
+            f"{b['top_species']}: {frames_txt} at {b['site_id']}, {t_str}",
             expanded=(b["frames"] > 1),
         ):
             sub = filt[filt["burst_id"] == b["burst_id"]]
@@ -195,5 +198,24 @@ else:
                     if img_fp and img_fp.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
                         boxes = _extract_bboxes(row) if show_bbox else []
                         img = _draw_bboxes(img_fp, boxes, BUCKET_COLORS.get(row["bucket"], "#2b8a6e"))
-                        st.image(img, width="stretch")
-                    st.caption(f"{row['obs_id']} · {row['pred_common'] or 'Noise'} ({row['confidence']:.0%})")
+                        st.image(img, width="stretch", alt=_alt(row))
+                    st.caption(f"{row['pred_common'] or 'No animal'}, {row['confidence']:.0%}")
+
+# ── Image stress test (real runs write stress_report.json) ───────────────────
+stress_fp = bundle.data_dir / "stress_report.json"
+if stress_fp.exists():
+    try:
+        stress = json.loads(stress_fp.read_text(encoding="utf-8").replace("NaN", "null")).get("image") or []
+    except (OSError, ValueError):
+        stress = []
+    case_names = {"blank": "Blank", "blur": "Blur", "crop_edge": "Edge crop", "dark": "Dark", "ir_night": "Infrared night"}
+    items = [(case_names.get(c["case"], c["case"]), float(c.get("correct") or 0.0)) for c in stress if c.get("n")]
+    if items:
+        st.markdown('<div class="btc-section-title">Stress test</div>', unsafe_allow_html=True)
+        hover_bar_chart(
+            items,
+            "Share routed to the expected bucket",
+            fmt="pct",
+            max_value=1.0,
+            note=f"{sum(int(c['n']) for c in stress)} frames degraded with blur, darkness, infrared and edge crops. Small sample.",
+        )

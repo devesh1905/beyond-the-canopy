@@ -1,8 +1,9 @@
-"""Species results — filterable table with rich observation detail panel."""
+"""Species results: filterable table with an observation detail panel."""
 
 from __future__ import annotations
 
-import plotly.graph_objects as go
+import re
+
 import pandas as pd
 import streamlit as st
 
@@ -11,7 +12,6 @@ from theme import (
     BUCKET_COLORS,
     BUCKET_LABELS,
     BUCKET_ORDER,
-    HEADER_GREEN,
     apply_theme,
     bucket_chip,
     chip_html,
@@ -20,11 +20,10 @@ from theme import (
     specimen_html,
     ALERT,
     LICHEN,
-    style_plotly,
 )
 
 st.set_page_config(
-    page_title="Species Results — Beyond the Canopy",
+    page_title="Species results | Beyond the Canopy",
     page_icon=":material/table_rows:",
     layout="wide",
 )
@@ -36,13 +35,13 @@ df = bundle.results.copy()
 
 render_header(
     "Species results",
-    "Filter observations and click any row to inspect media, conformal set, audio vs image, and explanation",
+    "Filter observations, then pick a row to see its media, its 90% set, audio against image, and the explanation",
     badge=source_badge(bundle),
 )
 
 # ── Filters ───────────────────────────────────────────────────────────────────
 with st.container():
-    f1, f2, f3, f4, f5 = st.columns([1.2, 1.4, 1.1, 1.2, 1.2])
+    f1, f2, f3, f4, f5 = st.columns([1.2, 1.3, 1.0, 1.55, 1.05])
     with f1:
         sel_buckets = st.multiselect(
             "Bucket",
@@ -103,54 +102,63 @@ if date_range and len(date_range) == 2:
 filt = filt[filt["confidence"].between(conf_range[0], conf_range[1])]
 filt = filt.sort_values("priority", ascending=False).reset_index(drop=True)
 
-st.caption(f"Showing **{len(filt)}** of {len(df)} observations. Click a row to open its detail panel.")
+st.caption(f"Showing {len(filt):,} of {len(df):,} observations, highest priority first. Pick a row to read it on the right.")
 
 # ── Interactive table (left) + Detail panel (right) ───────────────────────────
-col_tbl, col_det = st.columns([1.22, 1.0], gap="medium")
+col_tbl, col_det = st.columns([2.2, 1.0], gap="medium")
+
+
+def _short_id(obs_id: str) -> str:
+    """The distinguishing tail of an ID: birdclef2024:ashdro1/XC210505.ogg reads
+    as XC210505, stress:rain_0db__XC49755.wav as rain_0db XC49755."""
+    tail = re.split(r"[:/\\]", str(obs_id))[-1]
+    tail = tail.rsplit(".", 1)[0] if "." in tail else tail
+    tail = tail.replace("__", " ")
+    return tail if len(tail) <= 18 else tail[:17] + "\u2026"
+
+
+def _source(row) -> str:
+    mod = str(row["modality"]).capitalize() if row["modality"] else ""
+    site = row["site_id"] if row["site_id"] not in (None, "", "nan") else ""
+    return ", ".join(x for x in (mod, str(site)) if x) or "n/a"
+
 
 with col_tbl:
-    table_df = filt[
-        [
-            "obs_id",
-            "bucket",
-            "pred_common",
-            "pred_label",
-            "modality",
-            "site_id",
-            "confidence",
-            "geo_prior",
-            "conflict",
-            "priority",
-        ]
-    ].copy()
-    for c in ("pred_common", "pred_label", "site_id"):
-        table_df[c] = table_df[c].astype(object).where(table_df[c].notna(), "—").astype(str).replace({"None": "—", "nan": "—"})
-    table_df["timestamp"] = filt["timestamp_dt"].dt.strftime("%Y-%m-%d %H:%M").fillna("—")
+    table_df = pd.DataFrame(
+        {
+            "id": filt["obs_id"].map(_short_id),
+            "bucket": filt["bucket"].map(BUCKET_LABELS),
+            "species": filt["pred_common"].where(filt["pred_common"].notna(), filt["pred_label"])
+            .astype(object)
+            .where(lambda s: s.notna(), "Noise or unlabelled"),
+            "source": filt.apply(_source, axis=1),
+            "confidence": filt["confidence"],
+            "priority": filt["priority"],
+        }
+    )
     event = st.dataframe(
         table_df,
         width="stretch",
-        height=490,
+        height=560,
         hide_index=True,
         on_select="rerun",
         selection_mode="single-row",
         column_config={
-            "obs_id": st.column_config.TextColumn("ID", width="small"),
-            "bucket": st.column_config.TextColumn("Bucket", width="small"),
-            "pred_common": st.column_config.TextColumn("Common name", width="medium"),
-            "pred_label": st.column_config.TextColumn("Scientific name", width="medium"),
-            "modality": st.column_config.TextColumn("Mod", width="small"),
-            "site_id": st.column_config.TextColumn("Site", width="small"),
+            "id": st.column_config.TextColumn(
+                "ID", width=125, help="Short form of the observation ID. The full ID is on the tag to the right."
+            ),
+            "bucket": st.column_config.TextColumn("Bucket", width=105),
+            "species": st.column_config.TextColumn("Species", width=155, help="Common name, or the scientific name when there is none."),
+            "source": st.column_config.TextColumn("Source", width=125, help="Modality and recording site."),
             "confidence": st.column_config.ProgressColumn(
-                "Conf",
+                "Confidence",
                 min_value=0.0,
                 max_value=1.0,
                 format="percent",
+                width=105,
                 help="Calibrated confidence of the top prediction.",
             ),
-            "geo_prior": st.column_config.NumberColumn("Geo", format="%.2f", width="small"),
-            "conflict": st.column_config.CheckboxColumn("Conflict", width="small"),
-            "priority": st.column_config.NumberColumn("Prio", format="%.2f", width="small"),
-            "timestamp": st.column_config.TextColumn("Captured", width="medium"),
+            "priority": st.column_config.NumberColumn("Priority", format="%.2f", width=72, help="Investigation priority, 0 to 1."),
         },
     )
 
@@ -162,15 +170,16 @@ with col_det:
         row_idx = sel_rows[0] if sel_rows else 0
         row = filt.iloc[min(row_idx, len(filt) - 1)]
 
-        common = row.get("pred_common") or "Noise / unlabelled"
-        sci = row.get("pred_label") or "—"
+        common = row.get("pred_common") or row.get("pred_label") or "Noise or unlabelled"
+        sci = row.get("pred_label") or ""
         ts_txt = row["timestamp_dt"].strftime("%d %b %Y, %H:%M") if pd.notna(row.get("timestamp_dt")) else "time unknown"
         st.markdown(
             specimen_html(
                 catalogue=row["obs_id"],
                 common=common,
                 sci=sci,
-                meta=f"Site {row['site_id']} &nbsp;/&nbsp; {ts_txt} &nbsp;/&nbsp; {str(row['modality']).capitalize()}",
+                meta=f"{str(row['modality']).capitalize()} at site {row['site_id']}, {ts_txt}<br>"
+                f"Confidence {float(row['confidence']):.0%}, unfamiliarity {float(row['ood_score']):.2f}σ",
                 chips=(
                     f"{bucket_chip(row['bucket'])}"
                     f"{plausibility_chip(row['plausibility'], float(row['geo_prior']))}"
@@ -191,35 +200,15 @@ with col_det:
                 st.audio(str(media_fp))
             elif media_fp:
                 st.caption("Camera-trap frame")
-                st.image(str(media_fp), width="stretch")
+                st.image(str(media_fp), width="stretch", alt=f"Camera frame, site {row['site_id']}, {common}")
             else:
                 st.caption("No raw media file")
         with m_right:
             if spec_fp:
                 st.caption("Spectrogram")
-                st.image(str(spec_fp), width="stretch")
+                st.image(str(spec_fp), width="stretch", alt=f"Spectrogram of {row['obs_id']}, {common}")
             else:
-                st.caption("No spectrogram (image-only)")
-
-        # Confidence bar
-        b_color = BUCKET_COLORS.get(row["bucket"], HEADER_GREEN)
-        conf_val = float(row["confidence"])
-        fig_bar = go.Figure(
-            go.Bar(
-                x=[conf_val],
-                y=["Confidence"],
-                orientation="h",
-                marker=dict(color=b_color),
-                text=[f"{conf_val:.1%}"],
-                textposition="auto",
-                hovertemplate="Calibrated confidence: %{x:.1%}<br>OOD score: "
-                + f"{float(row['ood_score']):.2f}σ<extra></extra>",
-            )
-        )
-        fig_bar.update_xaxes(range=[0, 1], showgrid=False, tickformat=".0%")
-        fig_bar.update_yaxes(visible=False)
-        style_plotly(fig_bar, height=74, margin=dict(l=4, r=10, t=6, b=20))
-        st.plotly_chart(fig_bar, width="stretch")
+                st.caption("No spectrogram file")
 
         # Conformal set chips
         cset = row["conformal_set"] if isinstance(row["conformal_set"], list) else []
@@ -230,28 +219,27 @@ with col_det:
             )
         else:
             chips = chip_html(
-                "Empty set → possibly new / noise",
+                "Empty set: possibly new or noise",
                 BUCKET_COLORS["possibly_new"],
                 None,
                 "An empty 90% conformal set means no known species is statistically plausible.",
             )
         st.markdown(
-            f"<div style='font-size:0.8rem;font-weight:600;color:#9fb3a8;margin-bottom:0.2rem;'>"
-            f"90% conformal set</div>{chips}",
+            f"<div class='btc-label'>90% conformal set</div>{chips}",
             unsafe_allow_html=True,
         )
 
         # Audio vs Image side-by-side
         a_col, i_col = st.columns(2)
         with a_col:
-            a_lbl = row.get("audio_label") or "—"
+            a_lbl = row.get("audio_label") or "none"
             a_cf = row.get("audio_conf")
-            a_txt = f"{a_cf:.1%}" if a_cf is not None and a_cf == a_cf else "—"
+            a_txt = f"{a_cf:.1%}" if a_cf is not None and a_cf == a_cf else "n/a"
             st.metric("Audio prediction", a_txt, delta=a_lbl, delta_color="off", help="Bioacoustics model top prediction and confidence.")
         with i_col:
-            i_lbl = row.get("image_label") or "—"
+            i_lbl = row.get("image_label") or "none"
             i_cf = row.get("image_conf")
-            i_txt = f"{i_cf:.1%}" if i_cf is not None and i_cf == i_cf else "—"
+            i_txt = f"{i_cf:.1%}" if i_cf is not None and i_cf == i_cf else "n/a"
             st.metric("Image prediction", i_txt, delta=i_lbl, delta_color="off", help="Camera-trap vision model top prediction and confidence.")
 
 
@@ -260,8 +248,7 @@ with col_det:
         if neighbors:
             n_df = df[df["obs_id"].isin(neighbors)][["obs_id", "pred_common", "site_id", "confidence"]]
             st.markdown(
-                "<div style='font-size:0.8rem;font-weight:600;color:#9fb3a8;margin-top:0.35rem;'>"
-                "3 nearest known examples</div>",
+                "<div class='btc-label'>Nearest known examples</div>",
                 unsafe_allow_html=True,
             )
             if not n_df.empty:
@@ -270,7 +257,7 @@ with col_det:
                     width="stretch",
                     hide_index=True,
                     column_config={
-                        "obs_id": "Obs ID",
+                        "obs_id": "ID",
                         "pred_common": "Species",
                         "site_id": "Site",
                         "confidence": st.column_config.NumberColumn("Conf", format="%.2f"),

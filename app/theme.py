@@ -1,11 +1,11 @@
-"""Night Canopy Observatory: the design system for Beyond the Canopy.
+"""Daylight field station: the design system for Beyond the Canopy.
 
-A bioacoustics field station in the Nilgiris shola forest, after dark.
-Deep green-black ground, bioluminescent marks, Nilgiri contour lines behind
-page titles, a waveform rule drawn from each page's own title, and museum
-specimen tags for individual observations.
+Apple-like white: #f5f5f7 ground, white cards with hairline borders and soft
+shadows, one forest-green accent. Faint Nilgiri contour lines behind page
+titles, a hairline waveform drawn from each page's own title, museum specimen
+tags for single observations, and dark wells for spectrograms and frames.
 
-Type: Fraunces (display), Space Grotesk (interface), JetBrains Mono (data).
+Type: one sans family (system SF Pro on Apple, Inter elsewhere); mono only for IDs and coordinates.
 """
 
 from __future__ import annotations
@@ -17,18 +17,21 @@ from urllib.parse import quote
 
 import streamlit as st
 
-# ── Night palette ─────────────────────────────────────────────────────────────
-NIGHT = "#0b1512"          # page ground: shola at night
-NIGHT_DEEP = "#07100d"     # sidebar, deepest layer
-CANOPY = "#11211b"         # first panel layer
-CANOPY_HI = "#172c24"      # raised panel / hover
-RULE = "rgba(214, 232, 220, 0.14)"   # thin specimen-tag rule
-INK = "#e4ede5"            # moonlit text, 15:1 on NIGHT
-INK_MUTED = "#9fb3a8"      # secondary text, 8:1 on NIGHT
-INK_FAINT = "#71857a"      # axis ticks, captions on large type only
-LICHEN = "#c5e17a"         # the one interactive accent
-LICHEN_DEEP = "#a9c75a"
-EMBER = "#ff8a6b"          # conflicts, implausible
+# ── Daylight palette (Apple-like white) ──────────────────────────────────────
+NIGHT = "#f5f5f7"          # page ground
+NIGHT_DEEP = "#fbfbfd"     # sidebar
+CANOPY = "#ffffff"         # cards
+CANOPY_HI = "#f0f0f3"      # raised fill: hover, tags, selected
+RULE = "rgba(0, 0, 0, 0.08)"         # hairlines and card borders
+INK = "#1d1d1f"            # text, 16:1 on NIGHT
+INK_MUTED = "#6e6e73"      # secondary text, 4.6:1 on NIGHT, 5:1 on white
+INK_FAINT = "#86868b"      # axes
+LICHEN = "#0a7d4f"         # the one accent (forest green), 5.3:1 on white
+LICHEN_DEEP = "#086640"
+EMBER = "#c2410c"          # conflicts, implausible, 5.2:1 on white
+FIELD_EDGE = "#86868b"     # input and select edges: 3.6:1 on white
+SHADOW = "0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.05)"
+WELL = "#1d1d1f"           # dark wells for spectrograms and camera frames
 
 # Backwards-compatible names used by the pages
 ACCENT = LICHEN
@@ -40,32 +43,32 @@ TEXT_PRIMARY = INK
 TEXT_MUTED = INK_MUTED
 BORDER_COLOR = RULE
 ALERT = EMBER
-ALERT_BG = "rgba(255, 138, 107, 0.14)"
+ALERT_BG = "#fdeee6"
 
 BUCKET_ORDER = ["known", "uncertain", "possibly_new", "noise"]
 
-# Bioluminescent marks. Hue AND lightness differ (L* ~ 68 / 81 / 62 / 46), so the
-# four stay apart under deuteranopia/protanopia and in greyscale on a projector.
+# Bucket marks for a white ground. Hue and lightness differ, so the four stay
+# apart for colour-blind viewers and in greyscale.
 BUCKET_COLORS = {
-    "known": "#46b98f",         # moss / lichen-on-bark, bluish green
-    "uncertain": "#f2c14e",     # firefly amber
-    "possibly_new": "#d46ee6",  # ultraviolet orchid
-    "noise": "#5f727c",         # slate fog
+    "known": "#1f9d6b",
+    "uncertain": "#b7791f",
+    "possibly_new": "#8e44ad",
+    "noise": "#6b7280",
 }
 
-# Text colour for each bucket on dark tinted chips (AA on CANOPY).
+# Chip text on each tint (AA on the tint).
 BUCKET_TEXT = {
-    "known": "#7fdcb6",
-    "uncertain": "#f7d27f",
-    "possibly_new": "#e7a3f2",
-    "noise": "#a9bac3",
+    "known": "#11704b",
+    "uncertain": "#865811",
+    "possibly_new": "#7a3596",
+    "noise": "#4b5563",
 }
 
 BUCKET_BG = {
-    "known": "rgba(70, 185, 143, 0.15)",
-    "uncertain": "rgba(242, 193, 78, 0.14)",
-    "possibly_new": "rgba(212, 110, 230, 0.16)",
-    "noise": "rgba(95, 114, 124, 0.24)",
+    "known": "#e8f6ef",
+    "uncertain": "#fdf3e1",
+    "possibly_new": "#f4ebf8",
+    "noise": "#f1f2f4",
 }
 
 BUCKET_LABELS = {
@@ -89,12 +92,12 @@ PLAUSIBILITY_STYLE = {
 }
 
 # Categorical sequence for species groups and other non-bucket series.
-SERIES_COLORS = ["#46b98f", "#f2c14e", "#d46ee6", "#6fb3ff", "#c5e17a", "#ff8a6b", "#9fb3a8"]
+SERIES_COLORS = ["#2563eb", "#0891b2", "#c2410c", "#db2777", "#0a7d4f", "#ca8a04", "#64748b"]
 
 # Unknown-cluster scatter: night-blooming hues, none equal to a bucket colour.
 CLUSTER_COLORS = [
-    "#6fb3ff", "#ff8a6b", "#c5e17a", "#e7a3f2", "#5fd4d0",
-    "#ffb86b", "#a59bff", "#ff6fa8", "#8fe3a0", "#d9c38c",
+    "#2563eb", "#dc2626", "#0891b2", "#db2777", "#7c3aed",
+    "#ea580c", "#0d9488", "#4f46e5", "#65a30d", "#a16207",
 ]
 
 # Sequential heat for heatmaps and spectrogram-style bars.
@@ -103,16 +106,16 @@ HEAT_SCALE = [
     [0.75, "#7fb86a"], [1.0, "#e9f2a0"],
 ]
 
-FONT_DISPLAY = "'Fraunces', 'Iowan Old Style', Georgia, serif"
-FONT_UI = "'Space Grotesk', system-ui, sans-serif"
-FONT_MONO = "'JetBrains Mono', ui-monospace, monospace"
-PLOTLY_FONT = "Space Grotesk, system-ui, sans-serif"
+FONT_UI = ("-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', "
+           "'Segoe UI Variable', system-ui, sans-serif")
+FONT_DISPLAY = FONT_UI
+FONT_MONO = "ui-monospace, 'SF Mono', 'Geist Mono', Menlo, monospace"
+PLOTLY_FONT = "-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, Segoe UI Variable, system-ui, sans-serif"
 
 _FONT_IMPORT = (
     "https://fonts.googleapis.com/css2?"
-    "family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600"
-    "&family=JetBrains+Mono:wght@400;500"
-    "&family=Space+Grotesk:wght@400;500;600"
+    "family=Inter:ital,opsz,wght@0,14..32,400..600;1,14..32,500"
+    "&family=Geist+Mono:wght@400"
     "&display=swap"
 )
 
@@ -144,9 +147,9 @@ def _contour_svg() -> str:
                 + 0.04 * math.sin(9 * a + k)
             )
             pts.append(f"{cx + r0 * 1.55 * wob * math.cos(a):.1f},{cy + r0 * wob * math.sin(a):.1f}")
-        op = 0.10 if k % 4 == 0 else 0.05
+        op = 1.0 if k % 4 == 0 else 0.6
         paths.append(
-            f'<polyline points="{" ".join(pts)}" fill="none" stroke="#c5e17a" '
+            f'<polyline points="{" ".join(pts)}" fill="none" stroke="#e5e5ea" '
             f'stroke-opacity="{op}" stroke-width="1"/>'
         )
     svg = (
@@ -183,7 +186,7 @@ def waveform_svg(seed_text: str, bars: int = 150, height: int = 30) -> str:
         op = 0.25 + 0.75 * amp
         rects.append(
             f'<rect x="{i * w:.2f}" y="{(height - h) / 2:.2f}" width="{w * 0.5:.2f}" '
-            f'height="{h:.2f}" rx="{w * 0.25:.2f}" fill="#c5e17a" fill-opacity="{op:.2f}"/>'
+            f'height="{h:.2f}" rx="{w * 0.25:.2f}" fill="#c7c7cc" fill-opacity="{op:.2f}"/>'
         )
     return (
         f'<svg class="btc-wave" viewBox="0 0 1000 {height}" preserveAspectRatio="none" '
@@ -193,6 +196,8 @@ def waveform_svg(seed_text: str, bars: int = 150, height: int = 30) -> str:
 
 def apply_theme() -> None:
     """Inject the stylesheet. Tuned for a 1280x720 projector."""
+    from components import COMPONENT_CSS as component_css
+
     st.markdown(
         f"""
         <style>
@@ -210,12 +215,14 @@ def apply_theme() -> None:
             --btc-rule: {RULE};
             --btc-ease: cubic-bezier(0.22, 0.8, 0.24, 1);
         }}
+        [data-testid="stHeaderActionElements"] {{ display: none !important; }}
+        .stButton > button p {{ white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.25; }}
+        .stApp, .stApp * {{ font-feature-settings: "cv11", "ss01", "ss03"; }}
+        .stApp code, .stApp pre, .btc-id, .btc-spec-cat {{ font-feature-settings: normal; }}
 
         /* ── Ground, grain, type ─────────────────────────────── */
         .stApp {{
-            background:
-                radial-gradient(1200px 600px at 85% -10%, rgba(70, 185, 143, 0.07), transparent 60%),
-                {NIGHT};
+            background: {NIGHT};
             color: {INK};
             font-family: var(--btc-ui);
             font-variant-numeric: tabular-nums;
@@ -226,7 +233,7 @@ def apply_theme() -> None:
             inset: 0;
             pointer-events: none;
             background-image: url("{_GRAIN}");
-            opacity: 0.045;
+            opacity: 0;
             z-index: 0;
         }}
         .stApp p, .stApp li, .stApp label, .stApp td, .stApp th,
@@ -240,8 +247,8 @@ def apply_theme() -> None:
         }}
         .stApp h1, .stApp h2, .stApp h3 {{
             font-family: var(--btc-display);
-            font-weight: 400;
-            letter-spacing: -0.015em;
+            font-weight: 600;
+            letter-spacing: -0.01em;
         }}
         .stApp code {{
             font-family: var(--btc-mono);
@@ -251,7 +258,7 @@ def apply_theme() -> None:
             padding: 0.05em 0.35em;
             border-radius: 4px;
         }}
-        ::selection {{ background: {LICHEN}; color: {NIGHT}; }}
+        ::selection {{ background: {_rgba(LICHEN, 0.18)}; color: {INK}; }}
         [data-testid="stDecoration"] {{ display: none; }}
         [data-testid="stHeader"] {{ background: transparent; height: 0; min-height: 0; }}
         [data-testid="stToolbar"], [data-testid="stDeployButton"], [data-testid="stAppDeployButton"],
@@ -273,7 +280,7 @@ def apply_theme() -> None:
         .stApp *:focus-visible {{
             outline: 2px solid {LICHEN} !important;
             outline-offset: 2px;
-            box-shadow: 0 0 0 5px {_rgba(LICHEN, 0.18)} !important;
+            box-shadow: none !important;
             border-radius: 6px;
         }}
 
@@ -285,8 +292,8 @@ def apply_theme() -> None:
         section[data-testid="stSidebar"] * {{ color: {INK}; }}
         section[data-testid="stSidebar"] h3 {{
             font-family: var(--btc-display);
-            font-weight: 400;
-            font-size: 1.45rem;
+            font-weight: 600;
+            font-size: 1.2rem;
             letter-spacing: -0.01em;
         }}
         [data-testid="stSidebarNav"] a {{
@@ -303,11 +310,10 @@ def apply_theme() -> None:
         [data-testid="stSidebarNav"] a:hover {{ background: {CANOPY}; }}
         [data-testid="stSidebarNav"] a:hover span {{ color: {INK}; }}
         [data-testid="stSidebarNav"] a[aria-current="page"] {{
-            background: {CANOPY};
-            box-shadow: inset 3px 0 0 {LICHEN};
+            background: {CANOPY_HI};
         }}
         [data-testid="stSidebarNav"] a[aria-current="page"] span {{
-            color: {LICHEN};
+            color: {INK};
             font-weight: 500;
         }}
         [data-testid="stSidebarNavSeparator"] {{ display: none; }}
@@ -321,6 +327,11 @@ def apply_theme() -> None:
             background-size: cover;
             background-position: center;
         }}
+        .btc-header-spec {{ overflow: hidden; padding-bottom: 1.6rem; }}
+        .btc-header-row {{
+            position: relative;
+            z-index: 1;
+        }}
         .btc-header-row {{
             display: flex;
             align-items: flex-end;
@@ -332,9 +343,9 @@ def apply_theme() -> None:
             padding: 0;
             font-family: var(--btc-display);
             font-optical-sizing: auto;
-            font-size: clamp(2.4rem, 4.2vw, 3.6rem);
-            font-weight: 350;
-            letter-spacing: -0.03em;
+            font-size: clamp(2.1rem, 3.6vw, 3rem);
+            font-weight: 600;
+            letter-spacing: -0.02em;
             line-height: 1;
             color: {INK};
         }}
@@ -358,8 +369,9 @@ def apply_theme() -> None:
             gap: 0.5rem;
             padding: 0.4rem 0.75rem;
             border-radius: 999px;
-            background: {_rgba("#0b1512", 0.7)};
+            background: {CANOPY};
             border: 1px solid {RULE};
+            box-shadow: {SHADOW};
             font-size: 0.82rem;
             color: {INK_MUTED};
             white-space: nowrap;
@@ -369,82 +381,23 @@ def apply_theme() -> None:
             width: 7px; height: 7px; border-radius: 50%;
             display: inline-block;
         }}
-        .btc-dot.live {{ box-shadow: 0 0 0 3px {_rgba(BUCKET_COLORS["known"], 0.22)}, 0 0 10px {BUCKET_COLORS["known"]}; }}
-
-        /* ── KPI readout ─────────────────────────────────────── */
-        div[data-testid="stHorizontalBlock"]:has(.btc-kpi) {{
-            background: {CANOPY};
-            border: 1px solid {RULE};
-            border-radius: 14px;
-            padding: 1.05rem 1.3rem;
-            margin-bottom: 1.8rem;
-            gap: 0.9rem;
-        }}
-        div[data-testid="stHorizontalBlock"]:has(.btc-kpi) > div {{
-            min-width: 0 !important;
-        }}
-        [data-testid="stMarkdownContainer"]:has(.btc-kpi) {{ margin-bottom: 0 !important; }}
-        .btc-kpi {{
-            display: grid;
-            grid-template-columns: 4px 1fr;
-            column-gap: 0.7rem;
-            cursor: help;
-        }}
-        .btc-kpi-bar {{
-            grid-row: 1 / span 3;
-            border-radius: 2px;
-            align-self: stretch;
-        }}
-        .btc-kpi-label {{
-            font-size: 0.82rem;
-            line-height: 1.25;
-            color: {INK_MUTED};
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }}
-        .btc-kpi-value {{
-            font-family: var(--btc-ui);
-            font-size: clamp(1.35rem, 2.1vw, 2.05rem);
-            font-weight: 500;
-            letter-spacing: -0.025em;
-            color: {INK};
-            line-height: 1.12;
-            margin-top: 0.1rem;
-            white-space: nowrap;
-        }}
-        .btc-kpi-sub {{
-            font-size: 0.78rem;
-            color: {INK_MUTED};
-            margin-top: 0.1rem;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }}
+        .btc-dot.live {{ box-shadow: 0 0 0 3px {BUCKET_BG["known"]}; }}
 
         /* ── Section titles, panels, notes ───────────────────── */
         .btc-section-title {{
             font-family: var(--btc-display);
-            font-size: 1.5rem;
-            font-weight: 400;
-            letter-spacing: -0.015em;
+            font-size: 1.3rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
             color: {INK};
             margin: 1.2rem 0 0.6rem 0;
             line-height: 1.15;
         }}
-        .btc-section-title code {{
-            font-family: var(--btc-mono);
-            font-size: 0.5em;
-            color: {INK_FAINT};
-            background: transparent;
-            padding: 0;
-            margin-left: 0.4rem;
-            vertical-align: middle;
-        }}
         .btc-card {{
             background: {CANOPY};
             border: 1px solid {RULE};
-            border-radius: 12px;
+            border-radius: 14px;
+            box-shadow: {SHADOW};
             padding: 0.85rem 1rem;
             transition: border-color 260ms var(--btc-ease), background-color 260ms var(--btc-ease);
         }}
@@ -487,10 +440,10 @@ def apply_theme() -> None:
         .btc-specimen {{
             position: relative;
             background:
-                linear-gradient(180deg, {_rgba("#e4ede5", 0.035)}, transparent 40%),
                 {CANOPY};
             border: 1px solid {RULE};
-            border-radius: 4px 14px 14px 4px;
+            border-radius: 16px;
+            box-shadow: {SHADOW};
             padding: 0.9rem 1.1rem 0.95rem 1.9rem;
             transition: border-color 260ms var(--btc-ease);
         }}
@@ -505,7 +458,7 @@ def apply_theme() -> None:
             height: 0.58rem;
             border-radius: 50%;
             background: {NIGHT};
-            box-shadow: inset 0 0 0 1px {RULE};
+            box-shadow: inset 0 0 0 1px {_rgba("#000000", 0.14)};
         }}
         .btc-spec-top {{
             display: flex;
@@ -520,7 +473,8 @@ def apply_theme() -> None:
             font-family: var(--btc-mono);
             font-size: 0.76rem;
             color: {INK_MUTED};
-            overflow-wrap: anywhere;
+            overflow-wrap: break-word;
+            word-break: break-word;
         }}
         .btc-spec-aside {{ white-space: nowrap; font-size: 0.85rem; color: {INK_MUTED}; }}
         .btc-spec-aside b {{
@@ -532,8 +486,8 @@ def apply_theme() -> None:
         }}
         .btc-spec-name {{
             font-family: var(--btc-display);
-            font-size: 1.55rem;
-            font-weight: 420;
+            font-size: 1.4rem;
+            font-weight: 600;
             line-height: 1.1;
             letter-spacing: -0.015em;
             color: {INK};
@@ -541,6 +495,7 @@ def apply_theme() -> None:
         .btc-spec-sci {{
             font-family: var(--btc-display);
             font-style: italic;
+            font-weight: 500;
             font-size: 1rem;
             color: {INK_MUTED};
             margin: 0.1rem 0 0.45rem 0;
@@ -554,17 +509,11 @@ def apply_theme() -> None:
             margin-top: 0.55rem;
             padding-top: 0.55rem;
             border-top: 1px solid {RULE};
-            font-family: var(--btc-display);
-            font-weight: 380;
-            font-size: 0.98rem;
-            line-height: 1.5;
-            color: {INK};
-        }}
-        .btc-spec-note span {{
             font-family: var(--btc-ui);
-            font-size: 0.78rem;
-            color: {LICHEN};
-            margin-right: 0.5rem;
+            font-weight: 400;
+            font-size: 0.95rem;
+            line-height: 1.55;
+            color: {INK};
         }}
 
         /* ── Spectral legend (bucket shares as heat bars) ────── */
@@ -621,47 +570,146 @@ def apply_theme() -> None:
             min-width: 0 !important;
         }}
         .stButton > button, .stDownloadButton > button {{
+            min-height: 44px;
             border-radius: 999px;
             font-weight: 500;
-            border: 1px solid {RULE};
+            border: 1px solid {FIELD_EDGE};
             background: {CANOPY};
             color: {INK};
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
             transition: background-color 220ms var(--btc-ease), border-color 220ms var(--btc-ease),
-                        color 220ms var(--btc-ease), transform 120ms var(--btc-ease);
+                        color 220ms var(--btc-ease);
         }}
         .stButton > button:hover {{
-            border-color: {_rgba(LICHEN, 0.6)};
-            color: {LICHEN};
-            background: {CANOPY_HI};
+            border-color: {INK_MUTED};
+            background: {NIGHT};
         }}
-        .stButton > button:active {{ transform: scale(0.98); }}
+        /* Primary keeps the accent to its edge and text, so ten queue rows
+           don't paint the page lichen. */
         .stButton > button[kind="primary"] {{
-            background: {LICHEN};
+            background: {CANOPY};
             border-color: {LICHEN};
-            color: {NIGHT};
+            color: {LICHEN};
         }}
-        .stButton > button[kind="primary"] p {{ color: {NIGHT}; font-weight: 600; }}
-        .stButton > button[kind="primary"]:hover {{
-            background: {LICHEN_DEEP};
-            border-color: {LICHEN_DEEP};
-            color: {NIGHT};
-            box-shadow: 0 0 18px {_rgba(LICHEN, 0.25)};
+        .stButton > button[kind="primary"] p {{ color: {LICHEN}; font-weight: 500; }}
+        .stButton > button[kind="primary"]:hover {{ background: {BUCKET_BG["known"]}; }}
+
+        /* ── Fields: 3:1 edges, 40px controls, 44px hit areas ── */
+        [data-baseweb="select"] > div,
+        [data-testid="stMultiSelect"] div:has(> [data-testid="stMultiSelectTagsContainer"]),
+        [data-testid="stSelectbox"] div:has(> input),
+        [data-baseweb="input"],
+        [data-testid="stDateInputField"],
+        [data-testid="stNumberInputContainer"],
+        [data-testid="stTextInputRootElement"] {{
+            border: 1px solid {FIELD_EDGE} !important;
+            border-radius: 10px !important;
+            background-color: {CANOPY} !important;
+            min-height: 42px;
         }}
-        div[data-testid="stVerticalBlockBorderWrapper"]:has(> div > div > div[data-testid="stHorizontalBlock"] .btc-specimen) {{
-            border-color: {RULE};
-            background: {_rgba("#11211b", 0.5)};
-            border-radius: 14px;
+        [data-baseweb="select"] > div:hover, [data-baseweb="input"]:hover {{ border-color: {INK_MUTED} !important; }}
+        [data-baseweb="select"] > div:focus-within, [data-baseweb="input"]:focus-within {{ border-color: {LICHEN} !important; }}
+        [data-baseweb="input"] input {{ min-height: 40px; }}
+        /* Selected tags wrap and the field grows, so no tag sits under the field's icons. */
+        [data-testid="stMultiSelect"] div:has(> [data-testid="stMultiSelectTagsContainer"]) {{ max-height: none !important; }}
+        [data-testid="stMultiSelectTagsContainer"],
+        [data-testid="stMultiSelectTagsContainer"] [role="group"] {{ flex-wrap: wrap !important; row-gap: 4px; }}
+        [data-testid="stMultiSelectTagsContainer"] {{ padding-top: 3px; padding-bottom: 3px; }}
+        [data-testid="stMultiSelectTagsContainer"] input {{ min-height: 32px; height: 32px; }}
+        [data-testid="stDateInputFieldsScroller"] {{ padding-right: 8px; }}
+        [data-testid="stMultiSelectTagsContainer"] [data-tag] {{
+            background: {CANOPY_HI} !important;
+            border: none;
+            border-radius: 6px !important;
+            min-height: 26px;
         }}
+        [data-testid="stMultiSelectTagsContainer"] [data-tag] span {{ color: {INK} !important; }}
+        [data-testid="stMultiSelectTagsContainer"] [data-tag] button {{
+            color: {INK_MUTED} !important;
+            min-width: 24px; min-height: 24px;
+        }}
+        [data-baseweb="select"] svg {{ color: {INK_MUTED}; }}
+        [data-baseweb="popover"] li {{ min-height: 40px; }}
+        [data-testid="stSlider"] [role="slider"] {{
+            width: 22px !important; height: 22px !important;
+            background: {LICHEN} !important;
+            box-shadow: 0 0 0 3px {CANOPY}, 0 1px 4px rgba(0, 0, 0, 0.25);
+            position: relative;
+        }}
+        [data-testid="stSlider"] [role="slider"]::after {{
+            content: ""; position: absolute; inset: -11px; border-radius: 50%;
+        }}
+        [data-testid="stSlider"] {{ padding-left: 11px; padding-right: 11px; }}
+        [data-testid="stSliderThumbValue"], [data-testid="stSliderTickBarMin"], [data-testid="stSliderTickBarMax"] {{
+            font-family: var(--btc-ui) !important;
+            color: {INK_MUTED} !important;
+            background: transparent !important;
+            font-size: 0.82rem;
+        }}
+        [data-testid="stRadioOption"],
+        [data-testid="stCheckbox"] label[data-baseweb="checkbox"],
+        [data-testid="stToggle"] label[data-baseweb="checkbox"] {{
+            min-height: 44px;
+            display: flex; align-items: center;
+            padding-right: 0.6rem;
+        }}
+        [data-testid="stRadio"] [role="radiogroup"] {{ gap: 0.15rem 0.9rem; }}
+        [data-testid="stExpander"] summary {{ min-height: 44px; display: flex; align-items: center; }}
+        [data-testid="stSidebarNav"] a {{ min-height: 44px; display: flex; align-items: center; }}
+        [data-testid="stSidebarCollapseButton"] button, [data-testid="stExpandSidebarButton"] {{ min-width: 44px; min-height: 44px; }}
+        [data-testid="stTooltipHoverTarget"], [data-testid="stTooltipIcon"] {{
+            min-width: 24px; min-height: 24px; display: inline-flex; align-items: center; justify-content: center;
+        }}
+        /* No toolbars over tables, images and charts. */
+        [data-testid="stElementToolbar"], [data-testid="StyledFullScreenButton"] {{ display: none !important; }}
+        /* Map attribution sits on its own dark ground so links and the focus ring read. */
+        .maplibregl-ctrl-attrib, .maplibregl-ctrl.maplibregl-ctrl-attrib {{
+            background: rgba(255, 255, 255, 0.92) !important;
+            color: {INK_MUTED} !important;
+            border-radius: 6px 0 0 0;
+            padding: 2px 8px !important;
+        }}
+        .maplibregl-ctrl-attrib a {{ color: {INK_MUTED} !important; }}
+        .maplibregl-ctrl-attrib-button {{ background-color: {INK_MUTED} !important; border-radius: 50%; }}
+
         div[data-testid="stAlert"] {{ border-radius: 10px; }}
         div[data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]) > div {{
             background-color: {CANOPY};
             color: {INK};
         }}
         div[data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]) p {{ color: {INK_MUTED}; }}
-        [data-testid="stImage"] img {{ border-radius: 8px; }}
+        /* Spectrograms and camera frames sit in dark rounded wells. */
+        [data-testid="stImage"] img {{ border-radius: 12px; background: {WELL}; }}
+        [data-testid="stImage"] {{ background: {WELL}; border-radius: 12px; overflow: hidden; }}
+        /* Charts and tables sit on white cards. */
+        [data-testid="stPlotlyChart"], [data-testid="stDeckGlJsonChart"], [data-testid="stDataFrame"] {{
+            background: {CANOPY};
+            border: 1px solid {RULE};
+            border-radius: 14px;
+            box-shadow: {SHADOW};
+            overflow: hidden;
+        }}
+        [data-testid="stPlotlyChart"] {{ padding: 6px 6px 2px 6px; }}
+        [data-testid="stExpander"] details {{ background: {CANOPY}; border: 1px solid {RULE}; border-radius: 14px; }}
+        section[data-testid="stSidebar"] {{ box-shadow: none; }}
+        [data-testid="stCaptionContainer"] {{ padding-right: 0.5rem; }}
+
+        /* ── Queue rows: one hairline between items, no box around the tag ── */
+        .btc-label {{ font-size: 0.86rem; font-weight: 500; color: {INK_MUTED}; margin: 0.6rem 0 0.3rem 0; }}
+        .btc-clip {{ margin: 0.2rem 0 0.55rem 0; }}
+        .btc-clip-name {{ font-family: var(--btc-display); font-weight: 600; letter-spacing: -0.01em; font-size: 1.1rem; color: {INK}; line-height: 1.2; }}
+        .btc-clip-meta {{ font-size: 0.84rem; color: {INK_MUTED}; margin: 0.2rem 0 0.4rem 0; line-height: 1.45; }}
+        .btc-un {{ list-style: none; margin: 0; padding: 0 !important; }}
+        .btc-un li {{ margin: 0 !important; padding: 0.7rem 0 0.6rem 0; border-top: 1px solid {RULE}; }}
+        .btc-un li:first-child {{ border-top: none; padding-top: 0.2rem; }}
+        .btc-un-top {{ display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.2rem 0.8rem; }}
+        .btc-un-name {{ font-family: var(--btc-display); font-weight: 500; font-size: 1rem; color: {INK}; }}
+        .btc-row-rule {{ border-top: 1px solid {RULE}; margin: 0.4rem 0 1.1rem 0; }}
+
+        {component_css}
 
         @media (prefers-reduced-motion: reduce) {{
-            .stApp * {{ transition: none !important; }}
+            .stApp * {{ transition: none !important; animation: none !important; }}
         }}
         </style>
         """,
@@ -669,55 +717,36 @@ def apply_theme() -> None:
     )
 
 
-def render_header(title: str, subtitle: str, badge: str = "") -> None:
-    """Display title over Nilgiri contour lines, with the page's own waveform rule."""
+def render_header(title: str, subtitle: str, badge: str = "", spectrum: bool = False) -> None:
+    """Display title over Nilgiri contour lines, with the page's own waveform rule.
+
+    spectrum=True (Home) swaps the waveform for the CosmicSpectrum accent.
+    The badge says where the data comes from; the observation count lives in
+    the readouts, so it is not repeated here.
+    """
     badge_html = ""
     if badge:
         live = badge.upper().startswith("LIVE")
         dot_color = BUCKET_COLORS["known"] if live else BUCKET_COLORS["uncertain"]
-        mode, _, rest = badge.partition(":")
+        _, _, rest = badge.partition(":")
+        folder = rest.split("(")[0].strip()
         badge_html = (
-            f'<div class="btc-source"><span class="btc-dot{" live" if live else ""}" '
+            f'<div class="btc-source" role="status"><span class="btc-dot{" live" if live else ""}" '
             f'style="background:{dot_color};"></span>'
-            f"<b>{html.escape(mode.strip().capitalize())}</b>{html.escape(rest)}</div>"
+            f"<b>{'Live data' if live else 'Demo data'}</b>&nbsp;in {html.escape(folder)}</div>"
         )
-    st.markdown(
-        f"""
-        <div class="btc-header">
-            <div class="btc-header-row">
-                <div>
-                    <h1>{html.escape(title)}</h1>
-                    <p>{html.escape(subtitle)}</p>
-                </div>
-                {badge_html}
-            </div>
-            {waveform_svg(title)}
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    if spectrum:
+        from components import spectrum_svg
 
-
-def render_kpi(
-    label: str,
-    value: str,
-    tooltip: str,
-    accent: str = LICHEN,
-    subtext: str = "",
-) -> None:
-    """One instrument readout; a spectral bar in the reading's colour sits beside it."""
-    sub_html = f'<div class="btc-kpi-sub">{html.escape(subtext)}</div>' if subtext else ""
-    safe_tip = html.escape(tooltip, quote=True)
-    bar = f"linear-gradient(0deg, {_rgba(accent, 0.15)}, {accent})" if accent.startswith("#") else accent
+        accent = spectrum_svg()
+    else:
+        accent = waveform_svg(title)
+    cls = "btc-header btc-header-spec" if spectrum else "btc-header"
+    # One line: an indented line after a blank one would render as a code block.
     st.markdown(
-        f"""
-        <div class="btc-kpi" title="{safe_tip}">
-            <span class="btc-kpi-bar" style="background:{bar};"></span>
-            <div class="btc-kpi-label">{html.escape(label)}</div>
-            <div class="btc-kpi-value">{html.escape(value)}</div>
-            {sub_html}
-        </div>
-        """,
+        f'<div class="{cls}">{accent if spectrum else ""}'
+        f'<div class="btc-header-row"><div><h1>{html.escape(title)}</h1><p>{html.escape(subtitle)}</p></div>{badge_html}</div>'
+        f'{"" if spectrum else accent}</div>',
         unsafe_allow_html=True,
     )
 
@@ -744,14 +773,15 @@ def legend_list_html(rows: list[tuple[str, str, int, str]]) -> str:
 
 
 _TEXT_FOR_MARK = {v: BUCKET_TEXT[k] for k, v in BUCKET_COLORS.items()}
+_TINT_FOR_MARK = {v: BUCKET_BG[k] for k, v in BUCKET_COLORS.items()}
 
 
 def chip_html(text: str, color: str, bg: str | None = None, tooltip: str = "") -> str:
     """Tinted chip. The background is always derived from the colour so chips
-    stay legible on the night ground whatever the caller passes as bg."""
+    stay legible on white whatever the caller passes as bg."""
     safe_tip = html.escape(tooltip, quote=True)
     fg = _TEXT_FOR_MARK.get(color, color)
-    tint = _rgba(color, 0.16) if color.startswith("#") else (bg or CANOPY_HI)
+    tint = _TINT_FOR_MARK.get(color) or (_rgba(color, 0.12) if color.startswith("#") else (bg or CANOPY_HI))
     return (
         f'<span class="btc-chip" title="{safe_tip}" '
         f'style="color:{fg};background:{tint};">'
@@ -796,7 +826,7 @@ def specimen_html(
     """
     sci_html = f'<div class="btc-spec-sci">{html.escape(sci)}</div>' if sci and sci != common else ""
     meta_html = f'<div class="btc-spec-meta">{meta}</div>' if meta else ""
-    note_html = f'<div class="btc-spec-note"><span>Field note</span>{note}</div>' if note else ""
+    note_html = f'<div class="btc-spec-note">{html.escape(note)}</div>' if note else ""
     aside_html = f'<span class="btc-spec-aside">{aside}</span>' if aside else ""
     return (
         f'<div class="btc-specimen">'
@@ -813,14 +843,14 @@ def style_plotly(fig, height: int = 330, margin: dict | None = None):
     fig.update_layout(
         height=height,
         margin=m,
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
+        paper_bgcolor=CANOPY,
+        plot_bgcolor=CANOPY,
         font=dict(family=PLOTLY_FONT, size=12, color=INK_MUTED),
-        title_font=dict(family="Fraunces, Georgia, serif", size=16, color=INK),
+        title_font=dict(family=PLOTLY_FONT, size=15, color=INK),
         colorway=SERIES_COLORS,
         hoverlabel=dict(
-            bgcolor=CANOPY_HI,
-            bordercolor=_rgba(LICHEN, 0.5),
+            bgcolor=CANOPY,
+            bordercolor="#d2d2d7",
             font=dict(family=PLOTLY_FONT, size=12, color=INK),
         ),
         legend=dict(
@@ -829,9 +859,9 @@ def style_plotly(fig, height: int = 330, margin: dict | None = None):
         ),
         coloraxis_colorbar=dict(tickfont=dict(color=INK_MUTED), title_font=dict(color=INK_MUTED)),
     )
-    grid = "rgba(228, 237, 229, 0.07)"
-    fig.update_xaxes(gridcolor=grid, zerolinecolor="rgba(228,237,229,0.14)", linecolor="rgba(228,237,229,0.14)",
+    grid = "#ececf0"
+    fig.update_xaxes(gridcolor=grid, zerolinecolor="#d2d2d7", linecolor="#d2d2d7",
                      tickfont=dict(color=INK_MUTED), title_font=dict(color=INK_MUTED))
-    fig.update_yaxes(gridcolor=grid, zerolinecolor="rgba(228,237,229,0.14)", linecolor="rgba(228,237,229,0.14)",
+    fig.update_yaxes(gridcolor=grid, zerolinecolor="#d2d2d7", linecolor="#d2d2d7",
                      tickfont=dict(color=INK_MUTED), title_font=dict(color=INK_MUTED))
     return fig

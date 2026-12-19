@@ -1,27 +1,27 @@
-"""Beyond the Canopy — Overview (Home) page."""
+"""Beyond the Canopy: Overview (Home) page."""
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import plotly.express as px
-import plotly.graph_objects as go
 import streamlit as st
 
-from data import load_bundle, render_sidebar_controls, source_badge
+from components import hover_bar_chart, metric_cards, spending_ring
+from data import REPO_ROOT, load_bundle, render_sidebar_controls, source_badge
 from theme import (
     BUCKET_COLORS,
     BUCKET_LABELS,
     BUCKET_ORDER,
     BUCKET_TOOLTIPS,
-    HEADER_GREEN,
     apply_theme,
-    legend_list_html,
     render_header,
-    render_kpi,
     style_plotly,
 )
 
 st.set_page_config(
-    page_title="Beyond the Canopy — Overview",
+    page_title="Overview | Beyond the Canopy",
     page_icon=":material/forest:",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -35,60 +35,51 @@ metrics = bundle.metrics
 
 render_header(
     "Beyond the Canopy",
-    "Multimodal biodiversity AI for the Nilgiris (Western Ghats) — forest audio & camera traps",
+    "Multimodal biodiversity AI for the Nilgiris in the Western Ghats, reading forest audio and camera traps",
     badge=source_badge(bundle),
+    spectrum=True,
 )
 
-# ── KPI tiles ─────────────────────────────────────────────────────────────────
+# ── Readouts ──────────────────────────────────────────────────────────────────
 n_obs = len(df)
 n_species = int(df.loc[df["bucket"].isin(["known", "uncertain"]) & df["pred_label"].notna(), "pred_label"].nunique())
-n_new = int((df["bucket"] == "possibly_new").sum())
-n_noise = int((df["bucket"] == "noise").sum())
 non_noise = df[df["bucket"] != "noise"]
 mean_conf = float(non_noise["confidence"].mean()) if len(non_noise) else 0.0
 n_conflicts = int(df["conflict"].sum()) if "conflict" in df.columns else 0
+daily = df["timestamp_dt"].dropna().dt.floor("D").value_counts().sort_index()
+obs_spark = daily.tolist() if len(daily) >= 5 else None
 
-k1, k2, k3, k4, k5 = st.columns(5)
-with k1:
-    render_kpi(
-        "Observations",
-        f"{n_obs:,}",
-        "Total audio clips, camera-trap frames, and synchronized fused events analysed.",
-        accent=HEADER_GREEN,
-        subtext=f"{n_conflicts} audio/image conflicts",
-    )
-with k2:
-    render_kpi(
-        "Species detected",
-        f"{n_species}",
-        "Unique Nilgiris species with at least one known or uncertain detection.",
-        accent=BUCKET_COLORS["known"],
-        subtext=f"Gallery: {metrics.get('n_known_species_in_gallery', '—')} species",
-    )
-with k3:
-    render_kpi(
-        "Possibly new",
-        f"{n_new}",
-        BUCKET_TOOLTIPS["possibly_new"],
-        accent=BUCKET_COLORS["possibly_new"],
-        subtext=f"{len(bundle.clusters)} clusters found",
-    )
-with k4:
-    render_kpi(
-        "Noise rejected",
-        f"{n_noise}",
-        BUCKET_TOOLTIPS["noise"],
-        accent=BUCKET_COLORS["noise"],
-        subtext=f"{(n_noise / n_obs * 100):.1f}% of stream" if n_obs else "—",
-    )
-with k5:
-    render_kpi(
-        "Mean confidence",
-        f"{mean_conf:.1%}",
-        "Average calibrated probability across non-noise detections.",
-        accent=BUCKET_COLORS["uncertain"],
-        subtext="Calibrated (non-noise)",
-    )
+metric_cards(
+    [
+        {
+            "label": "Observations",
+            "value": f"{n_obs:,}",
+            "sub": f"{n_conflicts} audio and image conflicts",
+            "tip": "Audio clips, camera-trap frames and fused events analysed.",
+            "spark": obs_spark,
+        },
+        {
+            "label": "Species detected",
+            "value": f"{n_species}",
+            "sub": f"of {metrics.get('n_known_species_in_gallery', 'n/a')} in the gallery"
+            if metrics.get("n_known_species_in_gallery")
+            else "known or uncertain detections",
+            "tip": "Unique Nilgiris species with at least one known or uncertain detection.",
+        },
+        {
+            "label": "Mean confidence",
+            "value": f"{mean_conf:.1%}",
+            "sub": "calibrated, noise excluded",
+            "tip": "Average calibrated probability across non-noise detections.",
+        },
+        {
+            "label": "Unknown clusters",
+            "value": f"{len(bundle.clusters)}",
+            "sub": "groups of possibly new calls",
+            "tip": "HDBSCAN clusters formed from out-of-distribution embeddings.",
+        },
+    ]
+)
 
 # ── Main Row: Donut + Nilgiris Map ────────────────────────────────────────────
 col_donut, col_map = st.columns([1.05, 1.95], gap="medium")
@@ -96,41 +87,12 @@ col_donut, col_map = st.columns([1.05, 1.95], gap="medium")
 with col_donut:
     st.markdown('<div class="btc-section-title">Decision buckets</div>', unsafe_allow_html=True)
     counts = df["bucket"].value_counts().reindex(BUCKET_ORDER, fill_value=0)
-    fig_donut = go.Figure(
-        data=[
-            go.Pie(
-                labels=[BUCKET_LABELS[b] for b in BUCKET_ORDER],
-                values=[int(counts[b]) for b in BUCKET_ORDER],
-                hole=0.7,
-                marker=dict(
-                    colors=[BUCKET_COLORS[b] for b in BUCKET_ORDER],
-                    line=dict(color="#0b1512", width=3),
-                ),
-                textinfo="none",
-                sort=False,
-                direction="clockwise",
-                hovertemplate="<b>%{label}</b><br>%{value} observations (%{percent})<extra></extra>",
-            )
-        ]
-    )
-    fig_donut.add_annotation(
-        text=f"{n_obs:,}<br><span style='font-size:12px;color:#9fb3a8'>observations</span>",
-        x=0.5,
-        y=0.5,
-        showarrow=False,
-        font=dict(size=30, color="#e4ede5", family="Fraunces, Georgia, serif"),
-    )
-    style_plotly(fig_donut, height=220, margin=dict(l=8, r=8, t=4, b=4))
-    fig_donut.update_layout(showlegend=False)
-    st.plotly_chart(fig_donut, width="stretch")
-    st.markdown(
-        legend_list_html(
-            [
-                (BUCKET_LABELS[b], BUCKET_COLORS[b], int(counts[b]), BUCKET_TOOLTIPS[b])
-                for b in BUCKET_ORDER
-            ]
-        ),
-        unsafe_allow_html=True,
+    spending_ring(
+        [
+            {"name": BUCKET_LABELS[b], "value": int(counts[b]), "color": BUCKET_COLORS[b], "tip": BUCKET_TOOLTIPS[b]}
+            for b in BUCKET_ORDER
+        ],
+        title="Decision buckets",
     )
 
 with col_map:
@@ -140,7 +102,7 @@ with col_map:
     )
     map_df = df.dropna(subset=["lat", "lon"]).copy()
     if not map_df.empty:
-        map_df["display_label"] = map_df["pred_common"].fillna(map_df["pred_label"]).fillna("Noise / empty")
+        map_df["display_label"] = map_df["pred_common"].fillna(map_df["pred_label"]).fillna("Noise or empty")
         map_df["bucket_label"] = map_df["bucket"].map(BUCKET_LABELS)
         color_map = {BUCKET_LABELS[b]: BUCKET_COLORS[b] for b in BUCKET_ORDER}
         fig_map = px.scatter_map(
@@ -162,10 +124,10 @@ with col_map:
             },
             zoom=9.2,
             center=dict(lat=float(map_df["lat"].mean()), lon=float(map_df["lon"].mean())),
-            map_style="carto-darkmatter",
+            map_style="carto-positron",
         )
         fig_map.update_traces(marker=dict(size=9, opacity=0.85))
-        style_plotly(fig_map, height=300, margin=dict(l=0, r=0, t=6, b=0))
+        style_plotly(fig_map, height=420, margin=dict(l=0, r=0, t=6, b=0))
         fig_map.update_layout(
             legend=dict(
                 orientation="h",
@@ -173,7 +135,7 @@ with col_map:
                 y=0.02,
                 xanchor="left",
                 x=0.01,
-                bgcolor="rgba(11,21,18,0.85)",
+                bgcolor="rgba(255,255,255,0.9)",
                 title=None,
             )
         )
@@ -182,57 +144,75 @@ with col_map:
     else:
         st.info("No geospatial coordinates available in this dataset.")
 
-# ── Metrics panel from metrics.json ───────────────────────────────────────────
-st.markdown(
-    '<div class="btc-section-title">Evaluation metrics <code>metrics.json</code></div>',
-    unsafe_allow_html=True,
-)
-def _fmt(value, spec: str) -> str:
-    """Format a metric, showing an em dash when metrics.json has no value."""
+# ── Evaluation ────────────────────────────────────────────────────────────────
+def _num(value):
     try:
-        return format(float(value), spec)
+        v = float(value)
     except (TypeError, ValueError):
-        return "—"
+        return None
+    return v if v == v else None
 
 
-m1, m2, m3, m4, m5 = st.columns(5)
-with m1:
-    st.metric(
-        "Known top-1",
-        _fmt(metrics.get('known_top1'), '.1%'),
-        help="Share of held-out known species observations where the #1 prediction is exact.",
-    )
-with m2:
-    st.metric(
-        "Open-set AUROC",
-        _fmt(metrics.get('open_set_auroc'), '.3f'),
-        help="Ability to separate unfamiliar/novel species from known species (1.0 = perfect, 0.5 = random).",
-    )
-with m3:
-    st.metric(
-        "Conformal coverage",
-        _fmt(metrics.get('conformal_coverage'), '.1%'),
-        delta=f"target {_fmt(metrics.get('conformal_target') or 0.90, '.0%')}",
-        help="How often the true known species is contained inside the 90% conformal prediction set.",
-    )
-with m4:
-    st.metric(
-        "Cluster DBCV",
-        _fmt(metrics.get('dbcv'), '.2f'),
-        help="Density-Based Clustering Validation score (−1 to +1). Higher means tighter, better-separated unknown clusters.",
-    )
-with m5:
-    mod_acc = metrics.get("modality_accuracy") or {}
-    fused_acc = mod_acc.get("fused")
-    audio_acc = mod_acc.get("audio_only")
-    delta_txt = (
-        f"+{(fused_acc - audio_acc)*100:.1f} pts vs audio"
-        if fused_acc is not None and audio_acc is not None
-        else None
-    )
-    st.metric(
-        "Fused accuracy",
-        f"{fused_acc:.1%}" if fused_acc is not None else "—",
-        delta=delta_txt,
-        help="Accuracy when combining audio and camera-trap evidence compared to audio alone.",
-    )
+mod_acc = metrics.get("modality_accuracy") or {}
+eval_items = [
+    ("Known top-1", _num(metrics.get("known_top1"))),
+    ("Known top-5", _num(metrics.get("known_top5"))),
+    ("Open-set AUROC", _num(metrics.get("open_set_auroc"))),
+    ("Noise AUROC", _num(metrics.get("noise_auroc") or metrics.get("open_set_auroc_noise"))),
+    ("90% set coverage", _num(metrics.get("conformal_coverage"))),
+    ("Cluster DBCV", _num(metrics.get("dbcv"))),
+    ("Fused accuracy", _num(mod_acc.get("fused"))),
+]
+eval_items = [(k, v) for k, v in eval_items if v is not None]
+
+# Base model vs Canopy Analyst (Adaption track): read-only, if the scores exist.
+scores_fp = Path(REPO_ROOT) / "data" / "adaption" / "a6_scores.json"
+analyst_runs = []
+if scores_fp.exists():
+    try:
+        analyst_runs = json.loads(scores_fp.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        analyst_runs = []
+score_keys = [
+    ("faithfulness", "Faithful"),
+    ("format", "Format"),
+    ("decision", "Decision"),
+    ("plain_language", "Plain words"),
+    ("priority_agrees", "Priority"),
+]
+
+st.markdown('<div class="btc-section-title">Evaluation</div>', unsafe_allow_html=True)
+e1, e2 = st.columns([1.15, 1.0], gap="large")
+with e1:
+    if eval_items:
+        target = _num(metrics.get("conformal_target")) or 0.90
+        hover_bar_chart(
+            eval_items,
+            "Detection model, score from 0 to 1",
+            fmt="dec",
+            max_value=1.0,
+            note=f"Coverage target is {target:.0%}. DBCV runs from -1 to 1.",
+        )
+    else:
+        st.caption("metrics.json has no scores yet.")
+with e2:
+    latest = {}
+    for run in analyst_runs:
+        latest[str(run.get("model", "model"))] = run
+    if latest:
+        for model, run in latest.items():
+            items = [(lbl, float(run[k])) for k, lbl in score_keys if _num(run.get(k)) is not None]
+            is_analyst = "analyst" in model.lower() or "canopy" in model.lower()
+            hover_bar_chart(
+                items,
+                f"{'Canopy Analyst' if is_analyst else 'Base model'} explanations, {model}",
+                fmt="dec",
+                max_value=1.0,
+                note=(
+                    f"{run.get('n', '')} evidence cards. Canopy Analyst scores join this chart once the adapted model is evaluated."
+                    if not any("analyst" in m.lower() or "canopy" in m.lower() for m in latest)
+                    else f"{run.get('n', '')} evidence cards."
+                ),
+            )
+    else:
+        st.caption("Explanation scores appear here once data/adaption/a6_scores.json exists.")

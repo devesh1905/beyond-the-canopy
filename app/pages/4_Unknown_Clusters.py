@@ -1,4 +1,4 @@
-"""Unknown clusters — interactive 2-D UMAP scatter and cluster medoid inspector."""
+"""Unknown clusters: 2-D UMAP scatter and a cluster inspector."""
 
 from __future__ import annotations
 
@@ -6,20 +6,19 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
+from components import metric_cards
 from data import load_bundle, render_sidebar_controls, resolve_media, source_badge
 from theme import (
     BUCKET_COLORS,
-    HEADER_GREEN,
     apply_theme,
     CLUSTER_COLORS,
     chip_html,
     render_header,
-    render_kpi,
     style_plotly,
 )
 
 st.set_page_config(
-    page_title="Unknown Clusters — Beyond the Canopy",
+    page_title="Unknown clusters | Beyond the Canopy",
     page_icon=":material/scatter_plot:",
     layout="wide",
 )
@@ -33,7 +32,7 @@ df_clu = bundle.clusters.sort_values("cluster_id").reset_index(drop=True)
 
 render_header(
     "Unknown clusters",
-    "Interactive 2-D UMAP embedding of familiar species and candidate novel clusters",
+    "Every observation placed by similarity. Groups of unfamiliar calls may be species the model has not met",
     badge=source_badge(bundle),
 )
 
@@ -47,23 +46,24 @@ n_clustered_pts = int(df_clu["n"].sum()) if not df_clu.empty else 0
 n_artefacts = int(df_clu["artefact_flag"].sum()) if "artefact_flag" in df_clu.columns else 0
 mean_dbcv = float(df_clu["dbcv"].mean()) if not df_clu.empty else 0.0
 
-k1, k2, k3, k4 = st.columns(4)
-with k1:
-    render_kpi("Unknown clusters", f"{n_clu}", "HDBSCAN clusters formed from out-of-distribution embeddings.", BUCKET_COLORS["possibly_new"])
-with k2:
-    render_kpi("Clustered points", f"{n_clustered_pts}", "Total possibly-new observations assigned to a cluster.", HEADER_GREEN)
-with k3:
-    render_kpi("Mean DBCV", f"{mean_dbcv:.2f}", "Average density-based clustering quality (−1 to +1). Higher is tighter.", BUCKET_COLORS["known"])
-with k4:
-    render_kpi("Artefact flags", f"{n_artefacts}", "Clusters flagged as possible weather, rain, or sensor artefacts.", BUCKET_COLORS["uncertain"])
-
-st.write("")
+metric_cards(
+    [
+        {"label": "Unknown clusters", "value": f"{n_clu}", "tip": "HDBSCAN clusters formed from out-of-distribution embeddings.",
+         "swatch": BUCKET_COLORS["possibly_new"]},
+        {"label": "Clustered points", "value": f"{n_clustered_pts:,}", "sub": "possibly new, grouped",
+         "tip": "Possibly-new observations assigned to a cluster."},
+        {"label": "Mean DBCV", "value": f"{mean_dbcv:.2f}", "sub": "from -1 to 1, higher is tighter",
+         "tip": "Average density-based clustering validity."},
+        {"label": "Artefact flags", "value": f"{n_artefacts}", "sub": "likely weather or sensor",
+         "tip": "Clusters flagged as possible weather, rain or sensor artefacts."},
+    ]
+)
 
 # ── UMAP scatter (left) + Cluster inspector (right) ───────────────────────────
 col_map, col_info = st.columns([1.35, 1.0], gap="medium")
 
 with col_map:
-    st.markdown('<div class="btc-section-title">2-D UMAP embedding <code>umap.parquet</code></div>', unsafe_allow_html=True)
+    st.markdown('<div class="btc-section-title">Embedding map</div>', unsafe_allow_html=True)
 
     color_by = st.radio(
         "Colour points by",
@@ -73,7 +73,7 @@ with col_map:
     )
 
     df_umap["cluster_label"] = df_umap["cluster_id"].apply(
-        lambda c: f"Cluster {int(c)}" if c >= 0 else "Known / unclustered"
+        lambda c: f"Cluster {int(c)}" if c >= 0 else "Known or unclustered"
     )
     df_umap["is_cluster"] = df_umap["cluster_id"] >= 0
 
@@ -82,7 +82,7 @@ with col_map:
             f"Cluster {int(cid)}": CLUSTER_COLORS[i % len(CLUSTER_COLORS)]
             for i, cid in enumerate(sorted(df_clu["cluster_id"].unique().tolist()))
         }
-        clu_palette["Known / unclustered"] = "rgba(159,179,168,0.28)"
+        clu_palette["Known or unclustered"] = "rgba(110,110,115,0.30)"
         fig = px.scatter(
             df_umap,
             x="x",
@@ -114,10 +114,10 @@ with col_map:
                 x=df_clu["umap_x"],
                 y=df_clu["umap_y"],
                 mode="markers+text",
-                marker=dict(size=20, color="rgba(197,225,122,0.06)", line=dict(color="#c5e17a", width=1.2)),
+                marker=dict(size=20, color="rgba(0,0,0,0.03)", line=dict(color="#1d1d1f", width=1.2)),
                 text=[f"C{int(c)}" for c in df_clu["cluster_id"]],
                 textposition="top center",
-                textfont=dict(size=11, color="#c5e17a", family="JetBrains Mono, monospace"),
+                textfont=dict(size=11, color="#1d1d1f", family="-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, Segoe UI Variable, sans-serif"),
                 name="Cluster centres",
                 hovertemplate="<b>Cluster %{text}</b><extra></extra>",
             )
@@ -154,17 +154,16 @@ with col_info:
             "Select cluster",
             options=cid_list,
             index=default_idx,
-            format_func=lambda c: f"Cluster {c} — {df_clu.loc[df_clu['cluster_id']==c, 'top_guess'].iloc[0]}",
+            format_func=lambda c: f"Cluster {c}, {df_clu.loc[df_clu['cluster_id']==c, 'top_guess'].iloc[0]}",
         )
         crow = df_clu[df_clu["cluster_id"] == sel_cid].iloc[0]
 
         art_flag = bool(crow.get("artefact_flag", False))
         st.markdown(
-            f"<div class='btc-card'>"
-            f"<div style='font-family:var(--btc-display);font-size:1.45rem;color:#e4ede5;'>Cluster {int(crow['cluster_id'])}</div>"
-            f"<div style='margin:0.25rem 0 0.35rem 0;'>"
-            f"{chip_html('Top guess: ' + str(crow['top_guess']), BUCKET_COLORS['possibly_new'], None, 'Closest taxonomic or acoustic hypothesis for this cluster.')}"
-            f"</div></div>",
+            f"<div class='btc-clip'>"
+            f"<div class='btc-clip-name' style='font-size:1.5rem'>Cluster {int(crow['cluster_id'])}</div>"
+            f"<div class='btc-clip-meta'>Closest guess: {crow['top_guess']}</div>"
+            f"</div>",
             unsafe_allow_html=True,
         )
 
@@ -189,22 +188,22 @@ with col_info:
 
         # Medoid media
         medoid_id = str(crow["medoid_obs_id"])
-        st.caption(f"Medoid observation: **{medoid_id}**")
+        st.markdown(f"<div class='btc-label'>Most typical member <span class='btc-id'>{medoid_id}</span></div>", unsafe_allow_html=True)
         med_rows = df_res[df_res["obs_id"] == medoid_id]
         if not med_rows.empty:
             mrow = med_rows.iloc[0]
             sp = resolve_media(mrow.get("spectrogram_path"), bundle.data_dir)
             mp = resolve_media(mrow.get("media_path"), bundle.data_dir)
             if sp:
-                st.image(str(sp), width="stretch")
+                st.image(str(sp), width="stretch", alt=f"Spectrogram of {medoid_id}, typical member of cluster {sel_cid}")
             if mp and mp.suffix.lower() in (".wav", ".ogg", ".mp3", ".flac"):
                 st.audio(str(mp))
             elif mp and mp.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
-                st.image(str(mp), width="stretch")
+                st.image(str(mp), width="stretch", alt=f"Camera frame {medoid_id}, typical member of cluster {sel_cid}")
         else:
-            st.caption("Medoid record not found in `results.parquet`.")
+            st.caption("This record is not in results.parquet.")
 
-st.markdown('<div class="btc-section-title">All unknown clusters summary</div>', unsafe_allow_html=True)
+st.markdown('<div class="btc-section-title">All clusters</div>', unsafe_allow_html=True)
 st.dataframe(
     df_clu[["cluster_id", "top_guess", "n", "n_sites", "n_days", "dbcv", "artefact_flag", "medoid_obs_id"]],
     width="stretch",
@@ -216,7 +215,7 @@ st.dataframe(
         "n_sites": "Sites",
         "n_days": "Days",
         "dbcv": st.column_config.NumberColumn("DBCV", format="%.2f"),
-        "artefact_flag": st.column_config.CheckboxColumn("Artefact?"),
-        "medoid_obs_id": "Medoid ID",
+        "artefact_flag": st.column_config.CheckboxColumn("Artefact"),
+        "medoid_obs_id": "Typical member",
     },
 )
