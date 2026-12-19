@@ -25,7 +25,7 @@ from theme import (
 
 st.set_page_config(
     page_title="Investigate First — Beyond the Canopy",
-    page_icon="🚨",
+    page_icon=":material/flag:",
     layout="wide",
 )
 
@@ -60,7 +60,7 @@ k1, k2, k3, k4 = st.columns(4)
 with k1:
     render_kpi("In queue", f"{len(queue)}", "Non-noise observations ranked by investigation priority.", HEADER_GREEN)
 with k2:
-    render_kpi("Conflicts", f"{int(queue['conflict'].sum())}", "Observations where audio and image are both confident but disagree.", "#b42318")
+    render_kpi("Conflicts", f"{int(queue['conflict'].sum())}", "Observations where audio and image are both confident but disagree.", "#a3392a")
 with k3:
     render_kpi("Clustered unknown", f"{int((queue['cluster_id'] >= 0).sum())}", "Possibly-new detections grouped into an unknown cluster.", BUCKET_COLORS["possibly_new"])
 with k4:
@@ -102,15 +102,15 @@ else:
         # Build ranking reason chips
         reasons = []
         if row.get("conflict"):
-            reasons.append(chip_html("⚡ Conflict", "#b42318", "#fdeceb", "Audio and image both confident but disagree."))
+            reasons.append(chip_html("Conflict", "#a3392a", "#f4e2dd", "Audio and image both confident but disagree."))
         if float(row["ood_score"]) >= 1.5:
-            reasons.append(chip_html(f"OOD {row['ood_score']:.2f}σ", BUCKET_COLORS["possibly_new"], "#efeaff", "High out-of-distribution familiarity score."))
+            reasons.append(chip_html(f"OOD {row['ood_score']:.2f}σ", BUCKET_COLORS["possibly_new"], "#f2e1ea", "High out-of-distribution familiarity score."))
         if float(row["unusual_score"]) >= 0.45:
-            reasons.append(chip_html(f"Unusual {row['unusual_score']:.2f}", BUCKET_COLORS["uncertain"], "#fdf0e2", "High confidence × low geo-prior."))
+            reasons.append(chip_html(f"Unusual {row['unusual_score']:.2f}", BUCKET_COLORS["uncertain"], "#f5ead2", "High confidence × low geo-prior."))
         if int(row["cluster_size"]) > 0:
-            reasons.append(chip_html(f"Cluster #{int(row['cluster_id'])} (n={int(row['cluster_size'])})", "#143d2d", "#e7efea", "Grouped with similar unfamiliar detections."))
+            reasons.append(chip_html(f"Cluster #{int(row['cluster_id'])} (n={int(row['cluster_size'])})", "#1f4d3a", "#e8eae2", "Grouped with similar unfamiliar detections."))
         if already:
-            reasons.append(chip_html("✓ Reviewed", "#1e7a4f", "#e7f4ed", "Already recorded in outputs/feedback.csv."))
+            reasons.append(chip_html("Reviewed", "#2b8a6e", "#dfeee7", "Already recorded in outputs/feedback.csv."))
 
         with st.container(border=True):
             c_left, c_mid, c_right = st.columns([0.95, 1.85, 1.2], gap="medium")
@@ -127,12 +127,12 @@ else:
             with c_mid:
                 st.markdown(
                     f"<div style='display:flex;justify-content:space-between;align-items:center;'>"
-                    f"<span style='font-size:1.0rem;font-weight:700;color:{HEADER_GREEN};'>"
-                    f"{common} <span style='font-weight:400;font-style:italic;font-size:0.84rem;color:#55645c;'>{sci}</span></span>"
-                    f"<span style='font-weight:700;color:#b42318;font-size:0.9rem;' title='Combined investigation priority (0–1)'>Prio {row['priority']:.2f}</span>"
+                    f"<span style='font-family:var(--btc-serif);font-size:1.22rem;font-weight:600;color:#17211c;'>"
+                    f"{common} <span style='font-weight:400;font-style:italic;font-size:0.84rem;color:#4b5750;'>{sci}</span></span>"
+                    f"<span style='font-weight:500;color:#17211c;font-size:0.9rem;white-space:nowrap;' title='Combined investigation priority (0–1)'><span style='color:#4b5750;'>Priority</span> <b style='font-size:1.15rem;font-weight:600;color:#a3392a;'>{row['priority']:.2f}</b></span>"
                     f"</div>"
-                    f"<div style='font-size:0.77rem;color:#55645c;margin:0.12rem 0 0.28rem 0;'>"
-                    f"{oid} · {row['site_id']} · {row['modality']} · Conf {row['confidence']:.0%} · Geo {row['geo_prior']:.2f}</div>"
+                    f"<div style='font-size:0.77rem;color:#4b5750;margin:0.12rem 0 0.28rem 0;'>"
+                    f"<span class='btc-id'>{oid}</span> · {row['site_id']} · {row['modality']} · Conf {row['confidence']:.0%} · Geo {row['geo_prior']:.2f}</div>"
                     f"{bucket_chip(row['bucket'])}{''.join(reasons)}"
                     f"<div class='btc-expl' style='margin-top:0.35rem;'>{row.get('explanation') or ''}</div>",
                     unsafe_allow_html=True,
@@ -140,23 +140,23 @@ else:
 
             with c_right:
                 st.caption("Human-in-the-loop action")
-                if st.button("✓ Confirm species", key=f"conf_{oid}", width="stretch", type="primary"):
+                if st.button("Confirm species", key=f"conf_{oid}", width="stretch", type="primary"):
                     append_feedback(oid, "confirm_species", sci or common)
-                    st.toast(f"Saved: confirm_species for {oid}", icon="✅")
+                    st.toast(f"Saved: confirm_species for {oid}", icon=":material/check:")
                     st.rerun()
-                if st.button("✦ Mark as new", key=f"new_{oid}", width="stretch"):
+                if st.button("Mark as new", key=f"new_{oid}", width="stretch"):
                     label_hint = f"cluster_{int(row['cluster_id'])}" if int(row["cluster_id"]) >= 0 else "novel_candidate"
                     append_feedback(oid, "mark_as_new", label_hint)
-                    st.toast(f"Saved: mark_as_new for {oid}", icon="🟣")
+                    st.toast(f"Saved: mark_as_new for {oid}", icon=":material/new_releases:")
                     st.rerun()
-                if st.button("✕ Mark as noise", key=f"noise_{oid}", width="stretch"):
+                if st.button("Mark as noise", key=f"noise_{oid}", width="stretch"):
                     append_feedback(oid, "mark_as_noise", "noise")
-                    st.toast(f"Saved: mark_as_noise for {oid}", icon="⚪")
+                    st.toast(f"Saved: mark_as_noise for {oid}", icon=":material/volume_off:")
                     st.rerun()
 
 # ── Recent feedback log ───────────────────────────────────────────────────────
 st.markdown(
-    f'<div class="btc-section-title">Recorded feedback (<code>{FEEDBACK_CSV.name}</code>)</div>',
+    f'<div class="btc-section-title">Recorded feedback <code>{FEEDBACK_CSV.name}</code></div>',
     unsafe_allow_html=True,
 )
 if feedback_df.empty:

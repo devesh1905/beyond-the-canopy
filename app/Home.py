@@ -14,6 +14,7 @@ from theme import (
     BUCKET_TOOLTIPS,
     HEADER_GREEN,
     apply_theme,
+    legend_list_html,
     render_header,
     render_kpi,
     style_plotly,
@@ -21,7 +22,7 @@ from theme import (
 
 st.set_page_config(
     page_title="Beyond the Canopy — Overview",
-    page_icon="🌿",
+    page_icon=":material/forest:",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -89,8 +90,6 @@ with k5:
         subtext="Calibrated (non-noise)",
     )
 
-st.write("")
-
 # ── Main Row: Donut + Nilgiris Map ────────────────────────────────────────────
 col_donut, col_map = st.columns([1.05, 1.95], gap="medium")
 
@@ -102,30 +101,37 @@ with col_donut:
             go.Pie(
                 labels=[BUCKET_LABELS[b] for b in BUCKET_ORDER],
                 values=[int(counts[b]) for b in BUCKET_ORDER],
-                hole=0.58,
+                hole=0.7,
                 marker=dict(
                     colors=[BUCKET_COLORS[b] for b in BUCKET_ORDER],
-                    line=dict(color="#ffffff", width=2),
+                    line=dict(color="#f3f4ef", width=3),
                 ),
-                textinfo="percent",
-                textfont=dict(size=12, color="#ffffff"),
+                textinfo="none",
+                sort=False,
+                direction="clockwise",
                 hovertemplate="<b>%{label}</b><br>%{value} observations (%{percent})<extra></extra>",
             )
         ]
     )
     fig_donut.add_annotation(
-        text=f"<b>{n_obs}</b><br><span style='font-size:11px;color:#55645c'>total</span>",
+        text=f"{n_obs:,}<br><span style='font-size:12px;color:#4b5750'>observations</span>",
         x=0.5,
         y=0.5,
         showarrow=False,
-        font=dict(size=18, color=HEADER_GREEN),
+        font=dict(size=26, color="#17211c"),
     )
-    style_plotly(fig_donut, height=300, margin=dict(l=8, r=8, t=12, b=10))
-    fig_donut.update_layout(
-        showlegend=True,
-        legend=dict(orientation="h", y=-0.06, x=0.5, xanchor="center"),
-    )
+    style_plotly(fig_donut, height=220, margin=dict(l=8, r=8, t=4, b=4))
+    fig_donut.update_layout(showlegend=False)
     st.plotly_chart(fig_donut, width="stretch")
+    st.markdown(
+        legend_list_html(
+            [
+                (BUCKET_LABELS[b], BUCKET_COLORS[b], int(counts[b]), BUCKET_TOOLTIPS[b])
+                for b in BUCKET_ORDER
+            ]
+        ),
+        unsafe_allow_html=True,
+    )
 
 with col_map:
     st.markdown(
@@ -178,37 +184,45 @@ with col_map:
 
 # ── Metrics panel from metrics.json ───────────────────────────────────────────
 st.markdown(
-    '<div class="btc-section-title">Evaluation metrics (<code>metrics.json</code>)</div>',
+    '<div class="btc-section-title">Evaluation metrics <code>metrics.json</code></div>',
     unsafe_allow_html=True,
 )
+def _fmt(value, spec: str) -> str:
+    """Format a metric, showing an em dash when metrics.json has no value."""
+    try:
+        return format(float(value), spec)
+    except (TypeError, ValueError):
+        return "—"
+
+
 m1, m2, m3, m4, m5 = st.columns(5)
 with m1:
     st.metric(
         "Known top-1",
-        f"{metrics.get('known_top1', 0):.1%}",
+        _fmt(metrics.get('known_top1'), '.1%'),
         help="Share of held-out known species observations where the #1 prediction is exact.",
     )
 with m2:
     st.metric(
         "Open-set AUROC",
-        f"{metrics.get('open_set_auroc', 0):.3f}",
+        _fmt(metrics.get('open_set_auroc'), '.3f'),
         help="Ability to separate unfamiliar/novel species from known species (1.0 = perfect, 0.5 = random).",
     )
 with m3:
     st.metric(
         "Conformal coverage",
-        f"{metrics.get('conformal_coverage', 0):.1%}",
-        delta=f"target {metrics.get('conformal_target', 0.90):.0%}",
+        _fmt(metrics.get('conformal_coverage'), '.1%'),
+        delta=f"target {_fmt(metrics.get('conformal_target') or 0.90, '.0%')}",
         help="How often the true known species is contained inside the 90% conformal prediction set.",
     )
 with m4:
     st.metric(
         "Cluster DBCV",
-        f"{metrics.get('dbcv', 0):.2f}",
+        _fmt(metrics.get('dbcv'), '.2f'),
         help="Density-Based Clustering Validation score (−1 to +1). Higher means tighter, better-separated unknown clusters.",
     )
 with m5:
-    mod_acc = metrics.get("modality_accuracy", {})
+    mod_acc = metrics.get("modality_accuracy") or {}
     fused_acc = mod_acc.get("fused")
     audio_acc = mod_acc.get("audio_only")
     delta_txt = (

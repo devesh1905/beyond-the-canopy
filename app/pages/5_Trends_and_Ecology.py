@@ -19,7 +19,7 @@ from theme import (
 
 st.set_page_config(
     page_title="Trends & Ecology — Beyond the Canopy",
-    page_icon="📈",
+    page_icon=":material/monitoring:",
     layout="wide",
 )
 
@@ -72,7 +72,7 @@ fig_ts = px.line(
     color="group",
     markers=True,
     labels={"week": "Week", "count": "Detections", "group": "Species group"},
-    color_discrete_sequence=["#1e7a4f", "#d9822b", "#7c4dff", "#2b7a9e", "#6c757d"],
+    color_discrete_sequence=["#2b8a6e", "#d0962a", "#a8507f", "#3d6f99", "#8b918b"],
 )
 fig_ts.update_traces(line=dict(width=2.5), marker=dict(size=6))
 style_plotly(fig_ts, height=270, margin=dict(l=20, r=20, t=18, b=28))
@@ -114,9 +114,9 @@ with col_un:
                 f"<div class='btc-card' style='margin-bottom:0.42rem;padding:0.55rem 0.72rem;'>"
                 f"<div style='display:flex;justify-content:space-between;align-items:center;'>"
                 f"<span style='font-weight:700;font-size:0.86rem;color:{HEADER_GREEN};'>{name}</span>"
-                f"<span style='font-size:0.74rem;color:#55645c;'>{row['obs_id']} · {row['site_id']}</span>"
+                f"<span style='font-size:0.74rem;color:#4b5750;'>{row['obs_id']} · {row['site_id']}</span>"
                 f"</div>"
-                f"<div style='font-size:0.77rem;color:#334039;margin-top:0.16rem;'>"
+                f"<div style='font-size:0.77rem;color:#2a332e;margin-top:0.16rem;'>"
                 f"Conf <b>{row['confidence']:.0%}</b> · Geo-prior <b>{row['geo_prior']:.2f}</b> · "
                 f"Unusual score <b>{row['unusual_score']:.2f}</b> &nbsp;"
                 f"{plausibility_chip(row['plausibility'])}"

@@ -22,7 +22,7 @@ from theme import (
 
 st.set_page_config(
     page_title="Camera Traps — Beyond the Canopy",
-    page_icon="📷",
+    page_icon=":material/photo_camera:",
     layout="wide",
 )
 
@@ -156,7 +156,7 @@ if view_mode == "Image grid":
             img_fp = resolve_media(row.get("media_path"), bundle.data_dir)
             if img_fp and img_fp.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
                 boxes = _extract_bboxes(row) if show_bbox else []
-                img = _draw_bboxes(img_fp, boxes, BUCKET_COLORS.get(row["bucket"], "#1e7a4f"))
+                img = _draw_bboxes(img_fp, boxes, BUCKET_COLORS.get(row["bucket"], "#2b8a6e"))
                 st.image(img, width="stretch")
             else:
                 st.info(f"Fused / no image file ({row['obs_id']})")
@@ -165,7 +165,7 @@ if view_mode == "Image grid":
             st.markdown(
                 f"<div style='font-size:0.8rem;line-height:1.25;margin-bottom:0.55rem;'>"
                 f"<b>{title}</b> ({row['confidence']:.0%})<br>"
-                f"<span style='color:#55645c;'>{row['burst_id']} · {ts_str}</span><br>"
+                f"<span style='color:#4b5750;'>{row['burst_id']} · {ts_str}</span><br>"
                 f"{bucket_chip(row['bucket'])}{plausibility_chip(row['plausibility'])}"
                 f"</div>",
                 unsafe_allow_html=True,
@@ -194,6 +194,6 @@ else:
                     img_fp = resolve_media(row.get("media_path"), bundle.data_dir)
                     if img_fp and img_fp.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
                         boxes = _extract_bboxes(row) if show_bbox else []
-                        img = _draw_bboxes(img_fp, boxes, BUCKET_COLORS.get(row["bucket"], "#1e7a4f"))
+                        img = _draw_bboxes(img_fp, boxes, BUCKET_COLORS.get(row["bucket"], "#2b8a6e"))
                         st.image(img, width="stretch")
                     st.caption(f"{row['obs_id']} · {row['pred_common'] or 'Noise'} ({row['confidence']:.0%})")

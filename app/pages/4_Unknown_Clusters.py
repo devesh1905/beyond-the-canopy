@@ -19,7 +19,7 @@ from theme import (
 
 st.set_page_config(
     page_title="Unknown Clusters — Beyond the Canopy",
-    page_icon="🧬",
+    page_icon=":material/scatter_plot:",
     layout="wide",
 )
 
@@ -62,7 +62,7 @@ st.write("")
 col_map, col_info = st.columns([1.35, 1.0], gap="medium")
 
 with col_map:
-    st.markdown('<div class="btc-section-title">2-D UMAP embedding (<code>umap.parquet</code>)</div>', unsafe_allow_html=True)
+    st.markdown('<div class="btc-section-title">2-D UMAP embedding <code>umap.parquet</code></div>', unsafe_allow_html=True)
 
     color_by = st.radio(
         "Colour points by",
@@ -81,7 +81,7 @@ with col_map:
             f"Cluster {int(cid)}": px.colors.qualitative.Bold[i % len(px.colors.qualitative.Bold)]
             for i, cid in enumerate(sorted(df_clu["cluster_id"].unique().tolist()))
         }
-        clu_palette["Known / unclustered"] = "#cfd8d3"
+        clu_palette["Known / unclustered"] = "#cdd1c9"
         fig = px.scatter(
             df_umap,
             x="x",
@@ -113,18 +113,18 @@ with col_map:
                 x=df_clu["umap_x"],
                 y=df_clu["umap_y"],
                 mode="markers+text",
-                marker=dict(size=18, color="rgba(124,77,255,0.16)", line=dict(color="#143d2d", width=1.6)),
+                marker=dict(size=18, color="rgba(168,80,127,0.14)", line=dict(color="#1f4d3a", width=1.6)),
                 text=[f"C{int(c)}" for c in df_clu["cluster_id"]],
                 textposition="top center",
-                textfont=dict(size=11, color="#143d2d"),
+                textfont=dict(size=11, color="#1f4d3a"),
                 name="Cluster centres",
                 hovertemplate="<b>Cluster %{text}</b><extra></extra>",
             )
         )
 
     style_plotly(fig, height=430, margin=dict(l=12, r=12, t=12, b=16))
-    fig.update_xaxes(title="UMAP 1", showgrid=True, gridcolor="#edf0ec")
-    fig.update_yaxes(title="UMAP 2", showgrid=True, gridcolor="#edf0ec")
+    fig.update_xaxes(title="UMAP 1", showgrid=True, gridcolor="#e1e4db")
+    fig.update_yaxes(title="UMAP 2", showgrid=True, gridcolor="#e1e4db")
     sel_event = st.plotly_chart(fig, width="stretch", on_select="rerun", selection_mode="points")
 
 with col_info:
@@ -162,14 +162,14 @@ with col_info:
             f"<div class='btc-card'>"
             f"<div style='font-size:1.0rem;font-weight:700;color:{HEADER_GREEN};'>Cluster #{int(crow['cluster_id'])}</div>"
             f"<div style='margin:0.25rem 0 0.35rem 0;'>"
-            f"{chip_html('Top guess: ' + str(crow['top_guess']), BUCKET_COLORS['possibly_new'], '#efeaff', 'Closest taxonomic or acoustic hypothesis for this cluster.')}"
+            f"{chip_html('Top guess: ' + str(crow['top_guess']), BUCKET_COLORS['possibly_new'], '#f2e1ea', 'Closest taxonomic or acoustic hypothesis for this cluster.')}"
             f"</div></div>",
             unsafe_allow_html=True,
         )
 
         if art_flag:
             st.markdown(
-                "<div class='btc-warn'>⚠️ <b>Artefact-flag warning:</b> "
+                "<div class='btc-warn'><b>Possible artefact.</b> "
                 "This cluster shows signatures consistent with weather, rain, or sensor artefacts. "
                 "Verify carefully before treating as a novel species.</div>",
                 unsafe_allow_html=True,

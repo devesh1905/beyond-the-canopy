@@ -20,7 +20,7 @@ from theme import (
 
 st.set_page_config(
     page_title="Acoustic Signals — Beyond the Canopy",
-    page_icon="🎙️",
+    page_icon=":material/graphic_eq:",
     layout="wide",
 )
 
@@ -76,7 +76,7 @@ fig_hist = px.histogram(
 fig_hist.add_vline(
     x=0.65,
     line_dash="dash",
-    line_color="#495057",
+    line_color="#4b5750",
     annotation_text="Rejection threshold (~0.65)",
     annotation_position="top right",
 )
@@ -110,7 +110,7 @@ else:
             st.markdown(
                 f"<div class='btc-card' style='margin-bottom:0.35rem;'>"
                 f"<div style='font-weight:700;font-size:0.88rem;color:{HEADER_GREEN};'>{title}</div>"
-                f"<div style='font-size:0.74rem;color:#55645c;margin:0.15rem 0;'>"
+                f"<div style='font-size:0.74rem;color:#4b5750;margin:0.15rem 0;'>"
                 f"{row['obs_id']} · {row['site_id']} · noise {row['noise_score']:.2f} · OOD {row['ood_score']:.2f}σ</div>"
                 f"{bucket_chip(row['bucket'])}"
                 f"</div>",
@@ -137,7 +137,7 @@ else:
                 f"<div class='btc-card' style='margin-bottom:0.28rem;'>"
                 f"<div style='font-weight:700;font-size:0.84rem;color:{BUCKET_COLORS['noise']};'>"
                 f"Rejected: {row['obs_id']}</div>"
-                f"<div style='font-size:0.74rem;color:#55645c;'>"
+                f"<div style='font-size:0.74rem;color:#4b5750;'>"
                 f"{row['site_id']} · noise score <b>{row['noise_score']:.2f}</b></div>"
                 f"</div>",
                 unsafe_allow_html=True,

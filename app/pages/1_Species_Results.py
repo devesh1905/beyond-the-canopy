@@ -21,7 +21,7 @@ from theme import (
 
 st.set_page_config(
     page_title="Species Results — Beyond the Canopy",
-    page_icon="🦜",
+    page_icon=":material/table_rows:",
     layout="wide",
 )
 
@@ -142,7 +142,7 @@ with col_tbl:
                 help="Calibrated confidence of the top prediction.",
             ),
             "geo_prior": st.column_config.NumberColumn("Geo", format="%.2f", width="small"),
-            "conflict": st.column_config.CheckboxColumn("⚠", width="small"),
+            "conflict": st.column_config.CheckboxColumn("Conflict", width="small"),
             "priority": st.column_config.NumberColumn("Prio", format="%.2f", width="small"),
             "timestamp": st.column_config.TextColumn("Captured", width="medium"),
         },
@@ -160,16 +160,16 @@ with col_det:
         sci = row.get("pred_label") or "—"
         st.markdown(
             f"<div class='btc-card'>"
-            f"<div style='display:flex;justify-content:space-between;align-items:center;'>"
-            f"<div><span style='font-size:1.05rem;font-weight:700;color:{HEADER_GREEN};'>{common}</span> "
-            f"<span style='font-size:0.84rem;font-style:italic;color:#55645c;'>{sci}</span></div>"
-            f"<span style='font-size:0.78rem;color:#55645c;'>{row['obs_id']}</span>"
+            f"<div style='display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0.2rem 1rem;'>"
+            f"<div><span style='font-family:var(--btc-serif);font-size:1.3rem;font-weight:600;color:#17211c;'>{common}</span> "
+            f"<span style='font-size:0.84rem;font-style:italic;color:#4b5750;'>{sci}</span></div>"
+            f"<span class='btc-id'>{row['obs_id']}</span>"
             f"</div>"
             f"<div style='margin-top:0.35rem;'>"
             f"{bucket_chip(row['bucket'])}"
             f"{plausibility_chip(row['plausibility'], float(row['geo_prior']))}"
-            f"{chip_html('Conflict', '#b42318', '#fdeceb', 'Audio and image models are both confident but disagree.') if row.get('conflict') else ''}"
-            f"{chip_html(str(row['modality']).upper(), '#143d2d', '#e7efea', 'Input modality: audio, image, or fused.')}"
+            f"{chip_html('Conflict', '#a3392a', '#f4e2dd', 'Audio and image models are both confident but disagree.') if row.get('conflict') else ''}"
+            f"{chip_html(str(row['modality']).capitalize(), '#1f4d3a', '#e8eae2', 'Input modality: audio, image, or fused.')}"
             f"</div></div>",
             unsafe_allow_html=True,
         )
@@ -218,18 +218,18 @@ with col_det:
         cset = row["conformal_set"] if isinstance(row["conformal_set"], list) else []
         if cset:
             chips = "".join(
-                chip_html(sp, "#143d2d", "#e8efe9", "Included in 90% conformal prediction set.")
+                chip_html(sp, "#1f4d3a", "#e8eae2", "Included in 90% conformal prediction set.")
                 for sp in cset
             )
         else:
             chips = chip_html(
                 "Empty set → possibly new / noise",
                 BUCKET_COLORS["possibly_new"],
-                "#efeaff",
+                "#f2e1ea",
                 "An empty 90% conformal set means no known species is statistically plausible.",
             )
         st.markdown(
-            f"<div style='font-size:0.8rem;font-weight:600;color:#55645c;margin-bottom:0.2rem;'>"
+            f"<div style='font-size:0.8rem;font-weight:600;color:#4b5750;margin-bottom:0.2rem;'>"
             f"90% conformal set</div>{chips}",
             unsafe_allow_html=True,
         )
@@ -259,7 +259,7 @@ with col_det:
         if neighbors:
             n_df = df[df["obs_id"].isin(neighbors)][["obs_id", "pred_common", "site_id", "confidence"]]
             st.markdown(
-                "<div style='font-size:0.8rem;font-weight:600;color:#55645c;margin-top:0.35rem;'>"
+                "<div style='font-size:0.8rem;font-weight:600;color:#4b5750;margin-top:0.35rem;'>"
                 "3 nearest known examples</div>",
                 unsafe_allow_html=True,
             )
