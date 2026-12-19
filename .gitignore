@@ -25,3 +25,12 @@ kaggle.json
 access_token
 *.key
 models/
+
+# web app
+web/node_modules/
+web/.next/
+web/public/data/
+web/public/data-mock/
+web/public/media/
+web/public/media-mock/
+web/next-env.d.ts
