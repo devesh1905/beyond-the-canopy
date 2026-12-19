@@ -28,7 +28,7 @@ from sklearn.metrics import adjusted_rand_score, roc_auc_score
 from sklearn.model_selection import GroupShuffleSplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from canopy import calibrate, cluster, fusion, heads  # noqa: E402
+from canopy import calibrate, cluster, ecology, fusion, heads  # noqa: E402
 from canopy.config import DATA, OUT  # noqa: E402
 
 RESULT_COLS = ["obs_id", "modality", "timestamp", "lat", "lon", "site_id", "media_path", "spectrogram_path",
@@ -72,15 +72,6 @@ def common_names(cat: pd.DataFrame) -> dict:
         except (ValueError, SyntaxError):
             pass
     return out
-
-
-def geo_prior_table(path) -> dict:
-    """Placeholder geo prior until BirdNET Geomodel lands: scaled GBIF record count in the Nilgiris box.
-    Species on the checklist get log1p(n)/log1p(500) in [0.02, 1]; species not on it get 0.005."""
-    if not Path(path).exists():
-        return {}
-    ck = pd.read_csv(path, usecols=["label", "n_occ"])
-    return dict(zip(ck["label"], np.clip(np.log1p(ck["n_occ"]) / np.log1p(500), 0.02, 1.0)))
 
 
 def auroc(neg, pos):
@@ -127,7 +118,9 @@ def main():
     rng = np.random.default_rng(a.seed)
 
     cat = pd.read_parquet(a.catalog).drop_duplicates("obs_id").set_index("obs_id")
-    names, geo = common_names(cat.reset_index()), geo_prior_table(a.checklist)
+    names = common_names(cat.reset_index())
+    eco = ecology.Ecology.load(checklist=a.checklist)
+    log(f"ecology: {len(eco.facts)} species facts, {len(eco.gbif_prior)} GBIF priors, {len(eco.birdnet_max)} BirdNET priors")
 
     # ---------------------------------------------------------------- labelled data + species hold-out
     ids, X, nb = pooled(a.train)
@@ -215,7 +208,8 @@ def main():
     pconf = P.max(1)
 
     # ---------------------------------------------------------------- ecology + neighbours
-    p_geo = np.array([geo.get(l, 0.005) if geo else 0.5 for l in pred])
+    p_geo = np.array([eco.geo_prior(l) for l in pred])
+    sens = np.array([eco.is_sensitive(l) and b != "noise" for l, b in zip(pred, bucket)])
     unusual = fusion.unusual_score(pconf, p_geo) * (bucket == "known")
     neigh = topk_neighbors(Q, X[tr], ids[tr])
 
@@ -268,6 +262,11 @@ def main():
             txt += " Unlike any trained species" + (f"; part of unknown cluster {cl_id[i]} ({size[i]} obs)." if cl_id[i] >= 0 else ".")
         if p_geo[i] < 0.1:
             txt += f" Ecologically unusual here (geo prior {p_geo[i]:.2f})."
+        ctx = eco.context(pred[i])
+        if ctx:
+            txt += f" {nm}: {ctx}."
+        if sens[i]:
+            txt += " Location blurred (sensitive species)."
         return txt
 
     lab_arr = lambda v: v if v is not None else None  # noqa: E731
@@ -285,6 +284,7 @@ def main():
         "unusual_score": unusual.round(3), "cluster_id": cl_id, "priority": prio.round(4),
         "neighbors": neigh, "explanation": [explain(i) for i in range(len(Q))],
     })[RESULT_COLS]
+    res["lat"], res["lon"] = ecology.mask_coords(res["lat"], res["lon"], sens)
     res["eval_set"] = qset          # extra column: which evaluation group the row came from
     res["true_label"] = [lab_arr(t) for t in q_true]
 
