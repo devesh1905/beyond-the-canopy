@@ -127,8 +127,8 @@ def main():
         embed_set(sess, "esc50", items, 1, out, a.batch)
     if a.only in (None, "train"):
         audio = data / "birdclef2024/train_audio"
-        files = sorted(p.relative_to(audio).as_posix() for p in audio.rglob("*.ogg"))
-        items = [(f"birdclef2024:{f}", audio / f) for f in files]
+        # id = <label>/<file> even when clips sit in nested folders (train_audio/x/train_audio/x/...)
+        items = sorted((f"birdclef2024:{p.parent.name}/{p.name}", p) for p in audio.rglob("*.ogg"))
         embed_set(sess, "train", items, a.max_win, out, a.batch)
 
 

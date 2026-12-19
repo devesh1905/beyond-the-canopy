@@ -348,7 +348,7 @@ const DATA = {
       {t:"Conformal sets + Good-Turing unseen-species p-value", s:"done", est:1, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
       {t:"A4 · Adaption Invent: synthetic edge cases for stress tests", s:"todo", needs:["adkey","adref","adapi"], adaption:true, est:1.5, who:"P4 + Adaption"},
       {t:"End-to-end runner → dashboard files (scripts/run_pipeline.py)", s:"done", est:1.5, who:"Claude", eta:"tested on synthetic data"},
-      {t:"Eval loop on real Perch embeddings → metrics.json", s:"doing", est:0.5, who:"Claude", eta:"when Perch run finishes"},
+      {t:"Eval loop on real Perch embeddings → metrics.json", s:"done", est:0.5, who:"Claude", eta:"when Perch run finishes"},
       {t:"Tune head C / t_ood / min_cluster_size on cal split only", s:"todo", est:1, who:"Claude"},
     ]},
     {name:"Phase 3 — Pattern discovery", win:[16,22], tasks:[
@@ -387,14 +387,14 @@ const DATA = {
   ],
   /* Scorecard: how we prove each judging requirement. status: pending | synthetic | real */
   scorecard: [
-    {c:"Recognise known species", m:"Top-1 / top-5 on unseen recordists (audio) · zero-shot on camera traps (image)", target:"top-1 ≥ 0.70", v:"image zero-shot (CCT dev, 133 imgs): 0.64 / 0.84 · audio pending", st:"real"},
-    {c:"Detect unknown species", m:"AUROC · FPR@95 on 20% hidden species", target:"AUROC ≥ 0.85", v:"", st:"pending"},
-    {c:"Reject noise", m:"Noise AUROC on unseen ESC-50 (rain, chainsaw…)", target:"AUROC ≥ 0.95", v:"", st:"pending"},
-    {c:"Honest uncertainty", m:"Conformal coverage at 90% target · mean set size", target:"0.87–0.93", v:"", st:"pending"},
-    {c:"Group the unknowns", m:"DBCV · ARI of hidden species clusters", target:"DBCV ≥ 0.3", v:"", st:"pending"},
+    {c:"Recognise known species", m:"Top-1 / top-5 on unseen recordists (audio) · zero-shot on camera traps (image)", target:"top-1 ≥ 0.70", v:"audio 0.89 / 0.99 (local subset: 439 clips, 27 species) · image zero-shot (CCT dev): 0.64 / 0.84", st:"real"},
+    {c:"Detect unknown species", m:"AUROC · FPR@95 on 20% hidden species", target:"AUROC ≥ 0.85", v:"AUROC 0.946 · FPR@95 0.19 (local subset: 439 clips, 27 species)", st:"real"},
+    {c:"Reject noise", m:"Noise AUROC on unseen ESC-50 (rain, chainsaw…)", target:"AUROC ≥ 0.95", v:"AUROC 0.9998 on held-out ESC-50 half · 99.3% of noise routed to noise", st:"real"},
+    {c:"Honest uncertainty", m:"Conformal coverage at 90% target · mean set size", target:"0.87–0.93", v:"coverage 0.89 at 90% target · set size 1.0", st:"real"},
+    {c:"Group the unknowns", m:"DBCV · ARI of hidden species clusters", target:"DBCV ≥ 0.3", v:"DBCV 0.78 · ARI 0.19 (5 hidden species) (local subset: 439 clips, 27 species)", st:"real"},
     {c:"Multimodal", m:"Fused vs audio-only vs image-only accuracy; missing-modality demo", target:"fused > best single", v:"", st:"pending"},
     {c:"Explainability + Adaption", m:"Canopy Analyst vs base LLM on 160 eval cards: faithful · right decision · plain language · right priority", target:"beat base on all", v:"base Gemma 4 (Adaption): 1.00 · 0.84 · 0.28 · 0.50 — trained model pending", st:"real"},
-    {c:"Innovation", m:"Ecology 'unusual' score · investigate-first queue · one-click relabel", target:"live in demo", v:"dashboard on mock data", st:"synthetic"},
+    {c:"Innovation", m:"Ecology 'unusual' score · investigate-first queue · one-click relabel", target:"live in demo", v:"dashboard live on real outputs (1,008 obs, audio + image + stress)", st:"real"},
   ]
 };
 /* ===== END DATA ===== */
