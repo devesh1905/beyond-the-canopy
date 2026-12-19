@@ -23,3 +23,9 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["canopy"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "scipy>=1.17.1",
+]

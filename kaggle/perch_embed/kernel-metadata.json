@@ -5,10 +5,16 @@
   "language": "python",
   "kernel_type": "script",
   "is_private": true,
-  "enable_gpu": true,
-  "enable_internet": true,
-  "dataset_sources": ["akaliutau/esc-50"],
-  "competition_sources": ["birdclef-2024"],
+  "enable_gpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "akaliutau/esc-50"
+  ],
+  "competition_sources": [
+    "birdclef-2024"
+  ],
   "kernel_sources": [],
-  "model_sources": ["google/bird-vocalization-classifier/tensorFlow2/perch_v2/2"]
+  "model_sources": [
+    "google/bird-vocalization-classifier/tensorFlow2/perch_v2_cpu/1"
+  ]
 }

@@ -19,14 +19,14 @@ from scipy.signal import resample_poly
 
 SR = 32_000
 WIN = 5 * SR
-BATCH = 64
-MAX_WIN_PER_FILE = 12          # focal clips: first 60 s is plenty
-N_SOUNDSCAPES = 600            # unlabelled Western Ghats soundscapes for pseudo-labels / OOD
+BATCH = 32
+MAX_WIN_PER_FILE = int(os.environ.get("MAX_WIN", 6))   # focal clips: first 30 s (CPU budget)
+N_SOUNDSCAPES = 300            # unlabelled Western Ghats soundscapes for pseudo-labels / OOD
 SOUNDSCAPE_MAX_WIN = 48        # 4 min
 OUT = "/kaggle/working"
 
 # ------------------------------------------------------------------ model
-pb = glob.glob("/kaggle/input/**/perch_v2/**/saved_model.pb", recursive=True)
+pb = glob.glob("/kaggle/input/**/saved_model.pb", recursive=True)
 assert pb, "Perch v2 model not attached"
 model_dir = os.path.dirname(pb[0])
 print("model:", model_dir, "| GPUs:", tf.config.list_physical_devices("GPU"))
