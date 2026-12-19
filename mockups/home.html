@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home | Beyond the Canopy mock</title>
+<meta name="description" content="The station at a glance">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..600;1,14..32,400..600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="home">
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+<aside class="side" id="side"></aside>
+<main class="main" id="main" tabindex="-1">
+<header class="signature" data-wire="Signature header">
+<h1>Beyond the Canopy</h1>
+<p class="lede">Multimodal biodiversity AI for the Nilgiris in the Western Ghats, reading forest audio and camera traps.</p>
+<span data-signature="home"></span>
+</header>
+<div class="grid g-tiles" id="tiles" data-wire="Number cards"></div>
+<div class="grid g-2 section">
+<section class="panel" aria-labelledby="h-buckets" data-wire="Donut and list">
+<h2 id="h-buckets">Decision buckets</h2>
+<div id="donut"></div>
+<p class="hint">Every observation lands in one bucket. Only these four colours mean a bucket.</p>
+</section>
+<section class="panel" aria-labelledby="h-map" data-wire="Map with dots">
+<h2 id="h-map">Observations across the Nilgiris</h2>
+<div id="map"></div>
+</section>
+</div>
+<div class="grid g-2e section">
+<section class="panel" aria-labelledby="h-eval" data-wire="Bar chart, hover trace">
+<h2 id="h-eval">Detection model</h2>
+<div id="eval"></div>
+</section>
+<section class="panel" aria-labelledby="h-an" data-wire="Bar chart, two series">
+<h2 id="h-an">Explanations</h2>
+<div id="analyst-mini"></div>
+<p class="hint"><a href="analyst.html" data-file="analyst.html">Compare the base model and Canopy Analyst</a></p>
+</section>
+</div>
+<p class="mock-foot">Coded mock screen. All observations, counts and scores here are illustrative mock data, not pipeline results.</p>
+</main>
+</div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<script src="mock-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

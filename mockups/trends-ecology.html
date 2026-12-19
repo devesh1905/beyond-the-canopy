@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trends and ecology | Beyond the Canopy mock</title>
+<meta name="description" content="Detections over time and by place">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..600;1,14..32,400..600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="trends">
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+<aside class="side" id="side"></aside>
+<main class="main" id="main" tabindex="-1">
+<header class="page-head" data-wire="Page header">
+<span data-hills="trends"></span>
+<h1>Trends and ecology</h1>
+<p class="lede">How detections change over six weeks, where each species turns up, and which confident detections are out of place.</p>
+<span data-wave="trends"></span>
+</header>
+<div class="grid g-tiles" id="tiles" data-wire="Number cards"></div>
+<section class="section panel" aria-labelledby="h-line" data-wire="Line chart">
+<h2 id="h-line">Detections per day by species group</h2>
+<div id="line"></div>
+<p class="hint">Hover the chart, or focus it and use the arrow keys, to read a day.</p>
+</section>
+<div class="grid g-2e section">
+<section class="panel" aria-labelledby="h-heat" data-wire="Heatmap">
+<h2 id="h-heat">Species by site</h2>
+<div id="heat"></div>
+<p class="hint">Sites from low to high: Mudumalai 960 m, Silent Valley edge 1,180 m, Naduvattam 1,900 m, Avalanche 2,040 m, Ooty 2,450 m.</p>
+</section>
+<section class="panel" aria-labelledby="h-un" data-wire="Warning list">
+<h2 id="h-un">Unusual here</h2>
+<p class="hint" style="margin:-4px 0 6px">Confident detections with a low geo prior. Possible range shifts, or mislabels.</p>
+<ul class="ulist" id="unusual"></ul>
+</section>
+</div>
+<p class="mock-foot">Coded mock screen. All observations, counts and scores here are illustrative mock data, not pipeline results.</p>
+</main>
+</div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<script src="mock-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

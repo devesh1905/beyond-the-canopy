@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camera traps | Beyond the Canopy mock</title>
+<meta name="description" content="Camera-trap frames with detection boxes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..600;1,14..32,400..600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="camera">
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+<aside class="side" id="side"></aside>
+<main class="main" id="main" tabindex="-1">
+<header class="page-head" data-wire="Page header">
+<span data-hills="camera"></span>
+<h1>Camera traps</h1>
+<p class="lede">Frames from the camera stations, with the detected animal boxed. Blank frames are set aside.</p>
+<span data-wave="camera"></span>
+</header>
+<div class="grid g-tiles" id="tiles" data-wire="Number cards"></div>
+<div class="filters section" data-wire="Filter bar">
+<div class="field"><span id="l-v">View</span><div class="seg" id="cam-view" role="group" aria-labelledby="l-v"><button type="button" data-v="grid" aria-pressed="true">Grid</button><button type="button" data-v="burst" aria-pressed="false">Bursts</button></div></div>
+<label class="field">Site<select id="cam-site"></select></label>
+<div class="field"><span id="l-cb">Buckets</span><div class="chips" id="cam-chips" role="group" aria-labelledby="l-cb"></div></div>
+<label class="switch"><input type="checkbox" id="cam-box" checked> Detection boxes</label>
+</div>
+<div class="grid g-main-side">
+<div class="grid g-4" id="frames" data-wire="Photo grid with boxes"></div>
+<div id="tag" aria-live="polite"></div>
+</div>
+<p class="mock-foot">Coded mock screen. All observations, counts and scores here are illustrative mock data, not pipeline results.</p>
+</main>
+</div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<script src="mock-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

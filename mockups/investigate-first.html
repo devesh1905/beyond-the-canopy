@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Investigate first | Beyond the Canopy mock</title>
+<meta name="description" content="A ranked review queue">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..600;1,14..32,400..600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="investigate">
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+<aside class="side" id="side"></aside>
+<main class="main" id="main" tabindex="-1">
+<header class="page-head" data-wire="Page header">
+<span data-hills="investigate"></span>
+<h1>Investigate first</h1>
+<p class="lede">The observations most worth a scientist’s time, ranked. Each label you give is saved to feedback.csv.</p>
+<span data-wave="investigate"></span>
+</header>
+<div class="grid g-tiles" id="tiles" data-wire="Number cards"></div>
+<div class="filters section" data-wire="Filter bar">
+<div class="field"><span id="l-r">Ranking signal</span><div class="chips" id="reason-chips" role="group" aria-labelledby="l-r">
+<button type="button" class="fchip" data-r="conflict" aria-pressed="false">Audio and image disagree</button>
+<button type="button" class="fchip" data-r="ood" aria-pressed="false">Unfamiliar</button>
+<button type="button" class="fchip" data-r="unusual" aria-pressed="false">Unusual here</button>
+<button type="button" class="fchip" data-r="cluster" aria-pressed="false">In a cluster</button>
+</div></div>
+<label class="field">Items to show<select id="q-max"><option value="6" selected>6</option><option value="10">10</option><option value="40">All</option></select></label>
+</div>
+<div class="queue" id="queue"></div>
+<section class="section" aria-labelledby="h-feed">
+<h2 id="h-feed">Recorded feedback</h2>
+<div class="table-wrap" data-wire="Table">
+<table>
+<caption class="sr-only">Labels given in this session</caption>
+<thead><tr><th>Observation</th><th>Species</th><th>Label</th><th>Status</th></tr></thead>
+<tbody id="feed"></tbody>
+</table>
+</div>
+</section>
+<p class="mock-foot">Coded mock screen. All observations, counts and scores here are illustrative mock data, not pipeline results.</p>
+</main>
+</div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<script src="mock-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
