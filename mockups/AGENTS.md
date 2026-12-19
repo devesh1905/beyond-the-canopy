@@ -78,7 +78,9 @@ Fonts come from Google Fonts (Inter, Geist Mono) with system fallbacks (SF Pro o
 - Shared files: `styles.css` (tokens, components, `body.wire` overrides), `mock-data.js` (`window.MOCK`), `app.js` (sidebar, toggle, charts, interactions). Each page is a thin HTML file with mount points (`id`s) that `app.js` fills, keyed by `<body data-page="...">`.
 - Keep pages openable from file://: never `fetch()` local files; load data with a `<script>` tag.
 - Keep the design rules in [`../docs/design-references.md`](../docs/design-references.md): the four bucket colours (known, uncertain, possibly new, noise) mean only buckets; specimen-tag card for any single observation; one sans family, mono only for real IDs and coordinates; no emoji, side stripes, eyebrow caps or gradient blobs; 44 px targets, visible focus, `prefers-reduced-motion` honoured.
-- Every colour is a token in `:root`; wireframe values are the `--w-*` tokens. New colours go there, not inline.
+- The hi-fi look is a white theme: page #f5f5f7, white cards with a hairline border and soft shadow, one forest-green accent (#0a7d4f) used sparingly, dark wells only for spectrograms and camera frames.
+- Every colour is a token in `:root`; wireframe values are the `--w-*` tokens. New colours go there, not inline. Keep text at 4.5:1 or better (#6e6e73 is the lightest text colour).
+- Icons: Lucide only (ISC licence), inlined in `app.js` as `ICONS` and drawn with `icon(name)`. To add one, fetch `https://api.iconify.design/lucide/<name>.svg` (or search with Better Icons) and paste its inner paths into `ICONS`. No icon fonts or external icon requests. Use icons only for navigation, actions, source and status.
 - Label mock values as mock. Do not present them as pipeline results.
 - Check 1440 px and 390 px, in both modes, with no console errors.
 

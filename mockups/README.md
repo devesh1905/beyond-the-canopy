@@ -13,7 +13,7 @@ Coded mock screens and wireframes of the Beyond the Canopy dashboard. They are a
 
 Every page has two looks from the same markup:
 
-- **Hi-fi mock:** the Night Canopy Observatory design.
+- **Hi-fi mock:** a light, white field-station theme: white cards on #f5f5f7, one deep forest-green accent, colour-blind-safe bucket colours, dark "instrument" wells for spectrograms and camera frames.
 - **Wireframe:** greyscale low-fi boxes with component labels.
 
 Switch with the **Show wireframe** button at the bottom of the sidebar (in the Menu on phones), or add `?wire` to any URL, for example `home.html?wire`. `?wire=0` forces the hi-fi look. The choice is remembered while you move between pages.
@@ -37,5 +37,9 @@ Switch with the **Show wireframe** button at the bottom of the sidebar (in the M
 - `styles.css`: design tokens, components, the wireframe overrides (`body.wire`) and the responsive rules.
 - `mock-data.js`: Nilgiris sites, species, observations, clusters, metrics and analyst scores (`window.MOCK`).
 - `app.js`: sidebar, wireframe toggle, inline SVG charts (donut, bars with hover trace, line, heatmap, scatter, spectrograms, camera frames) and the page interactions.
+
+## Icons
+
+Icons are from **[Lucide](https://lucide.dev)** (ISC licence), one set at one stroke weight (1.75). They were fetched as SVG from the [Iconify API](https://api.iconify.design), the icon source that [Better Icons](https://github.com/better-auth/better-icons) searches, and are inlined in `app.js` (`ICONS`, drawn with `currentColor`) so the pages still work from file:// and offline. They appear only where they help scanning: navigation, the review actions, the source (audio, image, fused) and alert chips.
 
 Design rules live in [`docs/design-references.md`](../docs/design-references.md). Checked at 1440 and 390 px in both modes; Hallmark sloplint reports 0 FAIL.

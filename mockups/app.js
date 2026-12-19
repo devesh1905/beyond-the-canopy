@@ -9,16 +9,41 @@
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   var PAGES = [
-    { file: "index.html", id: "index", label: "All screens" },
-    { file: "home.html", id: "home", label: "Home", purpose: "The station at a glance: counts, decision buckets, a map of the Nilgiris sites and the evaluation scores." },
-    { file: "species-results.html", id: "species", label: "Species results", purpose: "Every observation in one filterable table. Pick a row to read its specimen tag." },
-    { file: "acoustic-signals.html", id: "acoustic", label: "Acoustic signals", purpose: "Bird and frog audio: noise rejection, the before and after stress test, and a spectrogram gallery." },
-    { file: "camera-traps.html", id: "camera", label: "Camera traps", purpose: "Camera-trap frames with detection boxes, grouped into bursts, with blank frames set aside." },
-    { file: "unknown-clusters.html", id: "clusters", label: "Unknown clusters", purpose: "Unfamiliar calls grouped on a 2-D map, so a scientist reviews a group instead of 50 clips." },
-    { file: "trends-ecology.html", id: "trends", label: "Trends and ecology", purpose: "Detections over time, species by site, and confident detections that are unusual for the place." },
-    { file: "investigate-first.html", id: "investigate", label: "Investigate first", purpose: "A ranked review queue. Confirm the species, mark it new, or mark it noise." },
-    { file: "analyst.html", id: "analyst", label: "Canopy Analyst", purpose: "Base model against the adapted Canopy Analyst: how well each explains a decision in plain words." }
+    { file: "index.html", id: "index", icon: "layout-grid", label: "All screens" },
+    { file: "home.html", id: "home", icon: "house", label: "Home", purpose: "The station at a glance: counts, decision buckets, a map of the Nilgiris sites and the evaluation scores." },
+    { file: "species-results.html", id: "species", icon: "table", label: "Species results", purpose: "Every observation in one filterable table. Pick a row to read its specimen tag." },
+    { file: "acoustic-signals.html", id: "acoustic", icon: "audio-waveform", label: "Acoustic signals", purpose: "Bird and frog audio: noise rejection, the before and after stress test, and a spectrogram gallery." },
+    { file: "camera-traps.html", id: "camera", icon: "camera", label: "Camera traps", purpose: "Camera-trap frames with detection boxes, grouped into bursts, with blank frames set aside." },
+    { file: "unknown-clusters.html", id: "clusters", icon: "chart-scatter", label: "Unknown clusters", purpose: "Unfamiliar calls grouped on a 2-D map, so a scientist reviews a group instead of 50 clips." },
+    { file: "trends-ecology.html", id: "trends", icon: "trending-up", label: "Trends and ecology", purpose: "Detections over time, species by site, and confident detections that are unusual for the place." },
+    { file: "investigate-first.html", id: "investigate", icon: "list-checks", label: "Investigate first", purpose: "A ranked review queue. Confirm the species, mark it new, or mark it noise." },
+    { file: "analyst.html", id: "analyst", icon: "message-square-text", label: "Canopy Analyst", purpose: "Base model against the adapted Canopy Analyst: how well each explains a decision in plain words." }
   ];
+
+  /* Icons: Lucide (ISC licence), fetched as SVG from the Iconify API, the source Better Icons searches. Inlined so file:// works. */
+  var ICONS = {
+    "audio-waveform": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M2 13a2 2 0 0 0 2-2V7a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0V4a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0v-4a2 2 0 0 1 2-2\"/>",
+    "camera": "<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/>",
+    "chart-scatter": "<circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"18.5\" cy=\"5.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"11.5\" cy=\"11.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"7.5\" cy=\"16.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"17.5\" cy=\"14.5\" r=\".5\" fill=\"currentColor\"/><path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/>",
+    "check": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M20 6L9 17l-5-5\"/>",
+    "circle-plus": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M8 12h8m-4-4v8\"/>",
+    "frame": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M22 6H2m20 12H2M6 2v20M18 2v20\"/>",
+    "house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>",
+    "layers": "<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\"/><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\"/><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\"/>",
+    "layout-grid": "<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/>",
+    "list-checks": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M13 5h8m-8 7h8m-8 7h8M3 17l2 2l4-4M3 7l2 2l4-4\"/>",
+    "menu": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M4 5h16M4 12h16M4 19h16\"/>",
+    "message-square-text": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2zM7 11h10M7 15h6M7 7h8\"/>",
+    "mic": "<path d=\"M12 19v3m7-12v2a7 7 0 0 1-14 0v-2\"/><rect width=\"6\" height=\"13\" x=\"9\" y=\"2\" rx=\"3\"/>",
+    "table": "<path d=\"M12 3v18\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M3 9h18M3 15h18\"/>",
+    "trending-up": "<path d=\"M16 7h6v6\"/><path d=\"m22 7l-8.5 8.5l-5-5L2 17\"/>",
+    "triangle-alert": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"m21.73 18l-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4m0 4h.01\"/>",
+    "volume-x": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298zm5.5 9.798l5-5m-5 0l5 5\"/>",
+    "x": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M18 6L6 18M6 6l12 12\"/>"
+    };
+  function icon(name, cls) {
+    return '<svg class="ico' + (cls ? " " + cls : "") + '" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[name] || "") + "</svg>";
+  }
 
   var BUCKETS = ["known", "uncertain", "possibly_new", "noise"];
   var BLABEL = { known: "Known", uncertain: "Uncertain", possibly_new: "Possibly new", noise: "Noise" };
@@ -50,6 +75,8 @@
     go();
     if (window.ResizeObserver) new ResizeObserver(go).observe(el); else window.addEventListener("resize", go);
   }
+  var MOD_ICON = { audio: "mic", image: "camera", fused: "layers" };
+  function modality(o) { return '<span class="mod">' + icon(MOD_ICON[o.modality] || "layers") + "<span>" + esc(o.modality) + "</span></span>"; }
   function displayName(o) { return o.pred_common || (o.bucket === "noise" ? (o.noise_kind || "Noise") : "Unknown"); }
   function coords(o) {
     var s = SITES[o.site_id]; if (!s) return "No coordinates";
@@ -69,20 +96,20 @@
     var side = $("#side");
     if (!side) return;
     var items = PAGES.map(function (p) {
-      return '<li><a href="' + navHref(p.file) + '" data-file="' + p.file + '"' + (p.id === page ? ' aria-current="page"' : "") + '><span class="dot" aria-hidden="true"></span>' + p.label + "</a></li>";
+      return '<li><a href="' + navHref(p.file) + '" data-file="' + p.file + '"' + (p.id === page ? ' aria-current="page"' : "") + '>' + icon(p.icon) + "<span>" + p.label + "</span>" + "</a></li>";
     }).join("");
     side.innerHTML =
       '<a class="brand" href="' + navHref("home.html") + '" data-file="home.html">' + brandMark() + "<b>Beyond the Canopy</b></a>" +
-      '<button class="btn menu-btn" type="button" aria-expanded="false" aria-controls="side-nav">Menu</button>' +
+      '<button class="btn menu-btn" type="button" aria-expanded="false" aria-controls="side-nav">' + icon("menu") + '<span>Menu</span></button>' +
       '<nav aria-label="Screens" id="side-nav"><ul class="nav">' + items + "</ul></nav>" +
       '<div class="side-foot">' +
       '<span class="status"><i aria-hidden="true"></i>' + esc(D.note) + "</span>" +
-      '<button class="btn" type="button" id="wire-toggle" aria-pressed="' + wire + '">' + (wire ? "Show hi-fi mock" : "Show wireframe") + "</button>" +
+      '<button class="btn" type="button" id="wire-toggle" aria-pressed="' + wire + '">' + icon("frame") + "<span>" + (wire ? "Show hi-fi mock" : "Show wireframe") + "</span></button>" +
       "</div>";
     $(".menu-btn", side).addEventListener("click", function () {
       var open = side.classList.toggle("open");
       this.setAttribute("aria-expanded", open);
-      this.textContent = open ? "Close" : "Menu";
+      this.innerHTML = icon(open ? "x" : "menu") + "<span>" + (open ? "Close" : "Menu") + "</span>";
     });
     $("#wire-toggle").addEventListener("click", function () { setWire(!wire); });
   }
@@ -97,7 +124,7 @@
     } catch (e) { /* some browsers refuse replaceState on file:// */ }
     $$("[data-file]").forEach(function (a) { a.setAttribute("href", navHref(a.getAttribute("data-file"))); });
     var b = $("#wire-toggle");
-    if (b) { b.setAttribute("aria-pressed", on); b.textContent = on ? "Show hi-fi mock" : "Show wireframe"; }
+    if (b) { b.setAttribute("aria-pressed", on); b.innerHTML = icon("frame") + "<span>" + (on ? "Show hi-fi mock" : "Show wireframe") + "</span>"; }
   }
   function brandMark() {
     return '<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">' +
@@ -205,19 +232,19 @@
       cells += '<rect x="' + xx * cw + '" y="' + yy * ch + '" width="' + cw + '" height="' + ch + '" fill-opacity="' + v.toFixed(2) + '"/>';
     }
     return '<svg viewBox="0 0 ' + C * cw + " " + R * ch + '" role="img" aria-label="' + esc(opt.label || "Spectrogram") + '" preserveAspectRatio="none">' +
-      '<rect width="100%" height="100%" fill="var(--side)"/><g fill="var(--spec)">' + cells + "</g></svg>";
+      '<rect width="100%" height="100%" fill="var(--well)"/><g fill="var(--spec)">' + cells + "</g></svg>";
   }
   function cameraFrame(o, showBox) {
     var r = rng(o.obs_id), W = 320, H = 200;
     var hr = o.timestamp ? +o.timestamp.slice(11, 13) : 12;
     var night = hr < 6 || hr >= 18;
-    var s = '<rect width="' + W + '" height="' + H + '" fill="var(--frame)"/>';
-    s += '<path d="M0 ' + (120 + r() * 20).toFixed(0) + " Q 110 " + (100 + r() * 30).toFixed(0) + " 200 " + (125 + r() * 10).toFixed(0) + ' T 320 118 V200 H0Z" fill="var(--panel)" opacity=".9"/>';
-    for (var i = 0; i < 5; i++) s += '<rect x="' + (r() * W).toFixed(0) + '" y="0" width="' + (4 + r() * 10).toFixed(0) + '" height="' + (110 + r() * 40).toFixed(0) + '" fill="var(--bg)" opacity=".55"/>';
+    var s = '<rect width="' + W + '" height="' + H + '" fill="var(--well-2)"/>';
+    s += '<path d="M0 ' + (120 + r() * 20).toFixed(0) + " Q 110 " + (100 + r() * 30).toFixed(0) + " 200 " + (125 + r() * 10).toFixed(0) + ' T 320 118 V200 H0Z" fill="var(--well)" opacity=".95"/>';
+    for (var i = 0; i < 5; i++) s += '<rect x="' + (r() * W).toFixed(0) + '" y="0" width="' + (4 + r() * 10).toFixed(0) + '" height="' + (110 + r() * 40).toFixed(0) + '" fill="var(--well-3)" opacity=".6"/>';
     var hasAnimal = o.bucket !== "noise";
     if (hasAnimal) {
       var cx = 90 + r() * 120, cy = 118 + r() * 20, bw = 50 + r() * 50, bh = bw * 0.55;
-      s += '<g fill="var(--muted)" opacity=".7"><ellipse cx="' + cx + '" cy="' + cy + '" rx="' + bw / 2 + '" ry="' + bh / 2 + '"/>' +
+      s += '<g fill="var(--well-muted)" opacity=".8"><ellipse cx="' + cx + '" cy="' + cy + '" rx="' + bw / 2 + '" ry="' + bh / 2 + '"/>' +
         '<circle cx="' + (cx + bw / 2 + 6) + '" cy="' + (cy - bh / 3) + '" r="' + bh / 3 + '"/>' +
         '<rect x="' + (cx - bw / 3) + '" y="' + cy + '" width="4" height="' + bh * 0.8 + '"/><rect x="' + (cx + bw / 4) + '" y="' + cy + '" width="4" height="' + bh * 0.8 + '"/></g>';
       if (showBox) {
@@ -227,12 +254,12 @@
         var lx = Math.min(bx, W - lw - 2);
         s += '<rect x="' + bx.toFixed(0) + '" y="' + by.toFixed(0) + '" width="' + bW.toFixed(0) + '" height="' + bH.toFixed(0) + '" fill="none" stroke="' + BVAR[o.bucket] + '" stroke-width="2"/>';
         s += '<rect x="' + lx.toFixed(0) + '" y="' + (by - 18).toFixed(0) + '" width="' + lw.toFixed(0) + '" height="18" fill="' + BVAR[o.bucket] + '"/>';
-        s += '<text x="' + (lx + 5).toFixed(0) + '" y="' + (by - 5).toFixed(0) + '" font-size="11" font-weight="500" style="font-family:var(--f-ui)" fill="var(--accent-ink)">' + esc(lab) + "</text>";
+        s += '<text x="' + (lx + 5).toFixed(0) + '" y="' + (by - 5).toFixed(0) + '" font-size="11" font-weight="500" style="font-family:var(--f-ui)" fill="var(--box-ink)">' + esc(lab) + "</text>";
       }
     }
     var stamp = (o.site_id || "") + "  " + (o.timestamp || "").replace("T", " ") + (night ? "  IR" : "");
-    s += '<rect y="' + (H - 20) + '" width="' + W + '" height="20" fill="var(--side)" opacity=".88"/>';
-    s += '<text x="8" y="' + (H - 6) + '" font-size="11" style="font-family:var(--f-mono)" fill="var(--text)">' + esc(stamp) + "</text>";
+    s += '<rect y="' + (H - 20) + '" width="' + W + '" height="20" fill="var(--well-3)" opacity=".88"/>';
+    s += '<text x="8" y="' + (H - 6) + '" font-size="11" style="font-family:var(--f-mono)" fill="var(--well-ink)">' + esc(stamp) + "</text>";
     return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Mock camera-trap frame: ' + esc(hasAnimal ? displayName(o) : "no animal") + '">' + s + "</svg>";
   }
 
@@ -329,8 +356,8 @@
         });
         trace = svgEl("g", {});
         trace.appendChild(svgEl("line", { class: "trace", x1: pl, x2: w - pr, y1: 0, y2: 0 }));
-        trace.appendChild(svgEl("rect", { x: 2, y: -10, width: 40, height: 20, rx: 4, fill: "var(--text)" }));
-        traceLab = svgEl("text", { x: 22, y: 4, "text-anchor": "middle", style: "fill:var(--bg);font-family:var(--f-ui);font-size:11px;font-weight:600" });
+        trace.appendChild(svgEl("rect", { x: 2, y: -10, width: 40, height: 20, rx: 6, fill: "var(--text)" }));
+        traceLab = svgEl("text", { x: 22, y: 4, "text-anchor": "middle", style: "fill:var(--panel);font-family:var(--f-ui);font-size:11px;font-weight:600" });
         trace.appendChild(traceLab);
         svg.appendChild(trace);
       } else {
@@ -384,7 +411,7 @@
     var holder = document.createElement("div");
     el.appendChild(read); el.appendChild(holder);
     var lg = document.createElement("div"); lg.className = "legend";
-    lg.innerHTML = cfg.series.map(function (s) { return '<span><svg width="22" height="10" aria-hidden="true"><line x1="0" x2="22" y1="5" y2="5" stroke="var(--text)" stroke-width="2" stroke-dasharray="' + (s.dash || "") + '"/></svg>' + esc(s.name) + "</span>"; }).join("");
+    lg.innerHTML = cfg.series.map(function (s) { return '<span><svg width="22" height="10" aria-hidden="true"><line x1="0" x2="22" y1="5" y2="5" stroke="' + (s.dash ? "var(--text)" : "var(--accent)") + '" stroke-width="2" stroke-dasharray="' + (s.dash || "") + '"/></svg>' + esc(s.name) + "</span>"; }).join("");
     el.appendChild(lg);
     var n = cfg.x.length;
     var max = Math.max.apply(null, cfg.series.map(function (s) { return Math.max.apply(null, s.values); })) * 1.1;
@@ -400,11 +427,11 @@
         var tx = svgEl("text", { x: X(i), y: H - 8, "text-anchor": i === 0 ? "start" : i === n - 1 ? "end" : "middle" }); tx.textContent = cfg.xfmt(cfg.x[i]); svg.appendChild(tx);
       });
       var dots = [];
-      cfg.series.forEach(function (s) {
+      cfg.series.forEach(function (s, si) {
         var d = s.values.map(function (v, i) { return (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1); }).join("");
-        svg.appendChild(svgEl("path", { d: d, fill: "none", stroke: "var(--text)", "stroke-width": 1.8, "stroke-dasharray": s.dash || "" }));
+        svg.appendChild(svgEl("path", { d: d, fill: "none", stroke: si === 0 ? "var(--accent)" : "var(--text)", "stroke-width": 1.8, "stroke-dasharray": s.dash || "" }));
         if (pr > 20) { var tl = svgEl("text", { x: X(n - 1) + 8, y: Y(s.values[n - 1]) + 4 }); tl.textContent = s.name; svg.appendChild(tl); }
-        dots.push(svgEl("circle", { r: 4, fill: "var(--bg)", stroke: "var(--text)", "stroke-width": 2 }));
+        dots.push(svgEl("circle", { r: 4, fill: "var(--panel)", stroke: si === 0 ? "var(--accent)" : "var(--text)", "stroke-width": 2 }));
       });
       var cross = svgEl("line", { class: "trace", y1: pt, y2: pt + ph });
       svg.appendChild(cross); dots.forEach(function (d) { svg.appendChild(d); });
@@ -513,7 +540,7 @@
       var P = function (lon, lat) { return [((lon - 76.33) / 0.68 * (w - 20) + 10), ((11.68 - lat) / 0.62 * (H - 20) + 10)]; };
       var s = '<polygon points="' + outline.map(function (p) { return P(p[0], p[1]).join(","); }).join(" ") + '" fill="var(--panel-2)" stroke="var(--edge)" stroke-opacity=".6"/>';
       var dd = P(76.73, 11.40);
-      for (var k = 1; k <= 5; k++) s += '<ellipse class="deco" cx="' + dd[0] + '" cy="' + dd[1] + '" rx="' + k * w * 0.045 + '" ry="' + k * H * 0.05 + '" fill="none" stroke="var(--muted)" stroke-opacity=".18"/>';
+      for (var k = 1; k <= 5; k++) s += '<ellipse class="deco" cx="' + dd[0] + '" cy="' + dd[1] + '" rx="' + k * w * 0.045 + '" ry="' + k * H * 0.05 + '" fill="none" stroke="var(--contour)"/>';
       var r = rng("map");
       obs.forEach(function (o) {
         var st = SITES[o.site_id]; if (!st) return;
@@ -546,8 +573,8 @@
     if (!o) return '<article class="tag" data-wire="Specimen tag"><p class="empty">Pick an observation to read its tag.</p></article>';
     var st = SITES[o.site_id] || {};
     var chips = badge(o.bucket);
-    if (o.conflict) chips += ' <span class="chip alert">Audio and image disagree</span>';
-    if (o.plausibility === "implausible") chips += ' <span class="chip alert">Unusual here</span>';
+    if (o.conflict) chips += ' <span class="chip alert">' + icon("triangle-alert") + 'Audio and image disagree</span>';
+    if (o.plausibility === "implausible") chips += ' <span class="chip alert">' + icon("triangle-alert") + 'Unusual here</span>';
     if (o.plausibility === "rare_edge") chips += ' <span class="chip">Edge of range</span>';
     if (o.cluster_id > 0) chips += ' <span class="chip">Cluster ' + o.cluster_id + "</span>";
     var media = "";
@@ -560,7 +587,7 @@
     var modal = "";
     if (o.modality === "fused") modal = '<div class="perf"></div><dl><dt>Audio says</dt><dd><i class="sci">' + esc(o.audio_label) + "</i>, " + pct(o.audio_conf) + '</dd><dt>Image says</dt><dd><i class="sci">' + esc(o.image_label) + "</i>, " + pct(o.image_conf) + "</dd></dl>";
     return '<article class="tag" data-wire="Specimen tag">' +
-      '<div class="tag-id"><span>' + esc(o.obs_id) + "</span><span>" + esc(o.modality) + "</span></div>" +
+      '<div class="tag-id"><span>' + esc(o.obs_id) + "</span>" + modality(o) + "</div>" +
       "<h3>" + esc(displayName(o)) + '</h3><span class="sci">' + esc(o.pred_label || (o.bucket === "noise" ? "Rejected before identification" : "No known species fits")) + "</span>" +
       '<div class="chips" style="margin-top:12px">' + chips + "</div>" +
       '<div class="media">' + media + "</div>" +
@@ -631,14 +658,14 @@
     barChart($("#eval"), {
       title: "Detection model scores",
       categories: ["Known top-1", "Known top-5", "Open-set AUROC", "Noise AUROC", "90% set coverage", "Cluster DBCV", "Fused accuracy"],
-      series: [{ name: "Score", color: "var(--text)", values: [m.known_top1, m.known_top5, m.open_set_auroc, m.noise_auroc, m.conformal_coverage, m.dbcv, m.fused] }],
+      series: [{ name: "Score", color: "var(--accent)", values: [m.known_top1, m.known_top5, m.open_set_auroc, m.noise_auroc, m.conformal_coverage, m.dbcv, m.fused] }],
       note: "Coverage target is 90%. DBCV runs from -1 to 1. Fused accuracy is a mock value."
     });
     var A = D.analyst;
     barChart($("#analyst-mini"), {
       title: "Explanation scores, base model and Canopy Analyst",
       categories: A.keys,
-      series: [{ name: A.base.name, color: "var(--muted)", values: A.base.values }, { name: A.tuned.name, color: "var(--text)", values: A.tuned.values }],
+      series: [{ name: A.base.name, color: "var(--faint)", values: A.base.values }, { name: A.tuned.name, color: "var(--accent)", values: A.tuned.values }],
       note: "Canopy Analyst bars are targets until the adapted model is evaluated."
     });
   };
@@ -676,7 +703,7 @@
           "<td>" + badge(o.bucket) + "</td>" +
           '<td class="num">' + (o.bucket === "noise" ? "-" : pct(o.confidence)) + "</td>" +
           '<td class="hide-sm">' + esc((SITES[o.site_id] || {}).name || "") + "</td>" +
-          '<td class="hide-sm">' + esc(o.modality) + "</td>" +
+          '<td class="hide-sm">' + modality(o) + "</td>" +
           '<td class="hide-sm">' + esc(fmtTime(o.timestamp)) + "</td></tr>";
       }).join("");
       $$("tr[data-id]", tbody).forEach(function (tr) { tr.addEventListener("click", function () { pick(tr.getAttribute("data-id"), true); }); });
@@ -817,7 +844,7 @@
       $("#inspector").innerHTML =
         '<article class="tag" data-wire="Cluster card"><div class="tag-id"><span>Cluster ' + id + "</span><span>" + c.n + " calls</span></div>" +
         "<h3>" + esc(c.top_guess) + '</h3><span class="sci">Closest known group, not an identification</span>' +
-        '<div class="chips" style="margin-top:12px">' + badge("possibly_new") + (c.artefact_flag ? ' <span class="chip alert">Likely artefact</span>' : "") + "</div>" +
+        '<div class="chips" style="margin-top:12px">' + badge("possibly_new") + (c.artefact_flag ? ' <span class="chip alert">' + icon("triangle-alert") + 'Likely artefact</span>' : "") + "</div>" +
         '<div class="media">' + spectro((med && med.call) || "chorus", c.medoid_obs_id, { label: "Spectrogram of the most typical call in cluster " + id }) + "</div>" +
         '<p class="small muted" style="margin-top:6px">Most typical call: <span class="mono">' + esc(c.medoid_obs_id) + "</span></p>" +
         '<div class="perf"></div><p class="explain">' + esc(c.summary) + "</p>" +
@@ -827,7 +854,7 @@
       $$("#cl-rows tr").forEach(function (tr) { tr.classList.toggle("sel", +tr.getAttribute("data-c") === id); });
     }
     $("#cl-rows").innerHTML = D.clusters.map(function (c) {
-      return '<tr class="clickable" data-c="' + c.cluster_id + '"><td><button type="button" class="rowbtn"><b>Cluster ' + c.cluster_id + '</b><span class="small muted">' + esc(c.top_guess) + '</span></button></td><td class="num">' + c.n + '</td><td class="num hide-sm">' + c.n_sites + '</td><td class="num hide-sm">' + c.n_days + '</td><td class="num">' + dec(c.dbcv) + "</td><td>" + (c.artefact_flag ? '<span class="chip alert">Artefact</span>' : '<span class="muted">No</span>') + "</td></tr>";
+      return '<tr class="clickable" data-c="' + c.cluster_id + '"><td><button type="button" class="rowbtn"><b>Cluster ' + c.cluster_id + '</b><span class="small muted">' + esc(c.top_guess) + '</span></button></td><td class="num">' + c.n + '</td><td class="num hide-sm">' + c.n_sites + '</td><td class="num hide-sm">' + c.n_days + '</td><td class="num">' + dec(c.dbcv) + "</td><td>" + (c.artefact_flag ? '<span class="chip alert">' + icon("triangle-alert") + 'Artefact</span>' : '<span class="muted">No</span>') + "</td></tr>";
     }).join("");
     $$("#cl-rows tr").forEach(function (tr) { tr.addEventListener("click", function () { show(+tr.getAttribute("data-c")); }); });
     show(1);
@@ -856,7 +883,7 @@
       values: HEAT_SPECIES.map(function (sp) { return D.sites.map(function (s) { var d = (s.elev - sp[1]) / 650; return Math.round(80 * Math.exp(-d * d) * (0.5 + r() * 0.6)); }); })
     });
     $("#unusual").innerHTML = unusual.map(function (o) {
-      return '<li><div class="top"><b>' + esc(o.pred_common) + "</b>" + (o.plausibility === "implausible" ? '<span class="chip alert">Out of range</span>' : '<span class="chip">Edge of range</span>') + "</div>" +
+      return '<li><div class="top"><b>' + esc(o.pred_common) + "</b>" + (o.plausibility === "implausible" ? '<span class="chip alert">' + icon("triangle-alert") + 'Out of range</span>' : '<span class="chip">Edge of range</span>') + "</div>" +
         '<span class="small"><span class="sci">' + esc(o.pred_label) + "</span>, " + esc(SITES[o.site_id].name) + " at " + num(SITES[o.site_id].elev) + " m</span>" +
         '<span class="small muted">Model ' + pct(o.confidence) + ", place fit " + dec(o.geo_prior) + ", unusual " + dec(o.unusual_score) + "</span></li>";
     }).join("");
@@ -868,9 +895,9 @@
     var VERB = { confirm: "Confirmed", "new": "Marked as new", noise: "Marked as noise" };
     function reasons(o) {
       var r = [];
-      if (o.conflict) r.push(["conflict", '<span class="chip alert">Audio and image disagree</span>']);
+      if (o.conflict) r.push(["conflict", '<span class="chip alert">' + icon("triangle-alert") + 'Audio and image disagree</span>']);
       if (o.ood_score >= 1.5) r.push(["ood", '<span class="chip">Unfamiliar ' + dec(o.ood_score) + " σ</span>"]);
-      if (o.unusual_score >= 0.45) r.push(["unusual", '<span class="chip alert">Unusual here ' + dec(o.unusual_score) + "</span>"]);
+      if (o.unusual_score >= 0.45) r.push(["unusual", '<span class="chip alert">' + icon("triangle-alert") + 'Unusual here ' + dec(o.unusual_score) + "</span>"]);
       if (o.cluster_id > 0) r.push(["cluster", '<span class="chip">In cluster ' + o.cluster_id + "</span>"]);
       if (o.bucket === "uncertain") r.push(["set", '<span class="chip">' + o.conformal_set.length + " species in the 90% set</span>"]);
       return r;
@@ -916,8 +943,8 @@
           '<div class="reasons">' + reasons(o).map(function (r) { return r[1]; }).join("") + "</div>" +
           (o.explanation ? '<p class="explain">' + esc(o.explanation) + "</p>" : "") +
           '<p class="small muted" style="margin-top:8px">' + esc(SITES[o.site_id].name) + ", " + esc(fmtTime(o.timestamp)) + ", " + esc(o.modality) + "</p></div>" +
-          '<div class="acts"><button type="button" class="btn primary" data-a="confirm"' + (o.pred_label && !d ? "" : " disabled") + ">Confirm species</button>" +
-          '<button type="button" class="btn" data-a="new"' + dis + '>Mark as new</button><button type="button" class="btn" data-a="noise"' + dis + ">Mark as noise</button>" +
+          '<div class="acts"><button type="button" class="btn primary" data-a="confirm"' + (o.pred_label && !d ? "" : " disabled") + ">" + icon("check") + "Confirm species</button>" +
+          '<button type="button" class="btn" data-a="new"' + dis + '>' + icon("circle-plus") + 'Mark as new</button><button type="button" class="btn" data-a="noise"' + dis + ">" + icon("volume-x") + "Mark as noise</button>" +
           '<span class="state">' + (d ? VERB[d] : "") + "</span></div></article>";
       }).join("");
       $$(".qcard", box).forEach(function (card) {
@@ -944,7 +971,7 @@
     barChart($("#analyst-chart"), {
       title: "Explanation scores, base model and Canopy Analyst",
       categories: A.keys, height: 280,
-      series: [{ name: A.base.name, color: "var(--muted)", values: A.base.values }, { name: A.tuned.name, color: "var(--text)", values: A.tuned.values }],
+      series: [{ name: A.base.name, color: "var(--faint)", values: A.base.values }, { name: A.tuned.name, color: "var(--accent)", values: A.tuned.values }],
       note: "Base model scores are from the first evaluation run on 160 evidence cards. Canopy Analyst bars are targets until the adapted model is evaluated."
     });
     $("#ex-tag").innerHTML = specimenTag(OBS[A.example.obs_id]);
