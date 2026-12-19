@@ -34,3 +34,4 @@ web/public/data-mock/
 web/public/media/
 web/public/media-mock/
 web/next-env.d.ts
+web/*.tsbuildinfo

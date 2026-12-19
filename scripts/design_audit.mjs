@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Re-runnable design audit for the Beyond the Canopy dashboard (playbook: D:\Downloads\design\audit.md).
 // Usage: node scripts/design_audit.mjs [base=http://localhost:8504] [--axe path/to/axe.min.js] [--out docs/design-audit.json]
+//        [--pages streamlit|web]  web = the Next.js app in web/ (e.g. base http://localhost:3007); default streamlit
 // Needs puppeteer-core (global npm install is fine) and Chrome/Edge. On every page at 1440 and 390 px:
 //   axe      WCAG 2.0-2.2 A/AA; serious + critical counted as fails
 //   targets  visible controls at least 44 x 44 px (Apple HIG); 24 px is the WCAG 2.2 AA floor
@@ -25,7 +26,10 @@ const puppeteer = (await import("file:///" + req.resolve("puppeteer-core").repla
 const chrome = [process.env.CHROME_PATH, "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
   "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe", "/usr/bin/google-chrome"].find((p) => p && existsSync(p));
 
-const PAGES = ["", "Species_Results", "Acoustic_Signals", "Camera_Traps", "Unknown_Clusters", "Trends_and_Ecology", "Investigate_First"];
+const MODE = opt("--pages", "streamlit");
+const PAGES = MODE === "web"
+  ? ["", "species", "acoustic", "camera", "clusters", "trends", "investigate"]
+  : ["", "Species_Results", "Acoustic_Signals", "Camera_Traps", "Unknown_Clusters", "Trends_and_Ecology", "Investigate_First"];
 const WIDTHS = [1440, 390];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -38,7 +42,7 @@ for (const width of WIDTHS) {
     await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
     await page.goto(`${base}/${p}`, { waitUntil: "networkidle2", timeout: 90000 }).catch(() => {});
     // wait for Streamlit to finish running the script
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; MODE === "streamlit" && i < 40; i++) {
       const busy = await page.evaluate(() => !!document.querySelector('[data-testid="stStatusWidget"]') ||
         !document.querySelector('[data-testid="stMain"], section.main'));
       if (!busy) break;

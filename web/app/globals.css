@@ -1,0 +1,230 @@
+/* Hallmark · shape: app screen · genre: atmospheric · theme: custom (Field Station Light, docs/design-references.md) · posture: restrained
+ * nav: left rail on desktop, menu sheet on phones · signature: a hairline contour behind the Home title, drawn from real counts by confidence band · states: loading, empty, error, pending, reviewed
+ * axes: light, calm, Apple-like tool surface; dark instrument wells for spectrograms and camera frames; bucket colours only for the four buckets · contrast: pass · v2 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: P, a dashboard argues little; each page leads with the decision it supports (review, trust, act) */
+
+@import "tailwindcss";
+
+:root {
+  /* Field station, light: paper-grey page, white cards, one forest accent. */
+  --color-ground: #f5f5f7;
+  --color-panel: #fefefe;
+  --color-panel-2: #f2f2f5;
+  --color-rail: #fbfbfd;
+  --color-ink: #1d1d1f;
+  --color-muted: #6e6e73;
+  --color-faint: #86868b;
+  --color-rule: #00000014;
+  --color-edge: #86868b;
+  --color-accent: #0a7d4f;
+  --color-accent-ink: #fefefe;
+  --color-accent-wash: #0a7d4f14;
+  --color-ember: #b42318;
+  --color-ember-wash: #b423180f;
+  --color-contour: #e5e5ea;
+  --color-selection: #0a7d4f33;
+  /* Instrument wells: spectrograms and camera frames stay dark on purpose. */
+  --color-well: #0f1211;
+  --color-well-ink: #f5f5f7;
+  /* Decision buckets. Used for the four buckets and nothing else. */
+  --color-known: #1f9d6b;
+  --color-uncertain: #b7791f;
+  --color-new: #8e44ad;
+  --color-noise: #6b7280;
+  --color-known-wash: #e8f6ef;
+  --color-uncertain-wash: #fdf3e1;
+  --color-new-wash: #f4ebf8;
+  --color-noise-wash: #f1f2f4;
+  --color-known-ink: #146c4a;
+  --color-uncertain-ink: #7a4f0f;
+  --color-new-ink: #7a3a96;
+  --color-noise-ink: #4b5563;
+  /* Sequential ramp for heat and terrain (paper to forest). */
+  --color-heat-0: #f2f2f5;
+  --color-heat-1: #d3ecdf;
+  --color-heat-2: #9fd3b8;
+  --color-heat-3: #1f7a52;
+  --color-heat-4: #0b5c3a;
+  --color-shadow: #0000001f;
+  /* Activity terrain reads these as hex, once per paint. */
+  --terrain-0: #ececf0;
+  --terrain-1: #d3ecdf;
+  --terrain-2: #9fd3b8;
+  --terrain-3: #3f9f73;
+  --terrain-4: #0a7d4f;
+  --terrain-accent: #0a7d4f;
+  --terrain-text: #6e6e73;
+  --color-scrim: #000000a6;
+  --color-grid: #ececf0;
+  --color-axis: #86868b;
+
+  /* One family, Apple-like: the system SF where it exists, Inter everywhere else. */
+  /* BlinkMacSystemFont is left out on purpose: Chrome on Windows maps it to Segoe UI, which would shadow Inter. */
+  --font-body: -apple-system, "SF Pro Text", var(--font-inter), "Segoe UI Variable", system-ui, sans-serif;
+  --font-display: -apple-system, "SF Pro Display", var(--font-inter), "Segoe UI Variable", system-ui, sans-serif;
+  /* Mono only for IDs, file names and coordinates. */
+  --font-figure: ui-monospace, "SF Mono", var(--font-geist-mono), Menlo, monospace;
+
+  --radius-tag: 8px;
+  --radius-panel: 16px;
+  --shadow-card: 0 1px 2px #0000000a, 0 4px 16px #0000000a;
+}
+
+@theme inline {
+  --color-ground: var(--color-ground);
+  --color-panel: var(--color-panel);
+  --color-panel-2: var(--color-panel-2);
+  --color-rail: var(--color-rail);
+  --color-ink: var(--color-ink);
+  --color-muted: var(--color-muted);
+  --color-rule: var(--color-rule);
+  --color-edge: var(--color-edge);
+  --color-accent: var(--color-accent);
+  --color-accent-ink: var(--color-accent-ink);
+  --color-accent-wash: var(--color-accent-wash);
+  --color-ember: var(--color-ember);
+  --color-ember-wash: var(--color-ember-wash);
+  --color-known: var(--color-known);
+  --color-uncertain: var(--color-uncertain);
+  --color-new: var(--color-new);
+  --color-noise: var(--color-noise);
+  --color-heat-0: var(--color-heat-0);
+  --color-heat-1: var(--color-heat-1);
+  --color-heat-2: var(--color-heat-2);
+  --color-heat-3: var(--color-heat-3);
+  --color-heat-4: var(--color-heat-4);
+  --color-shadow: var(--color-shadow);
+  --color-scrim: var(--color-scrim);
+  --color-faint: var(--color-faint);
+  --color-contour: var(--color-contour);
+  --color-well: var(--color-well);
+  --color-well-ink: var(--color-well-ink);
+  --color-known-wash: var(--color-known-wash);
+  --color-uncertain-wash: var(--color-uncertain-wash);
+  --color-new-wash: var(--color-new-wash);
+  --color-noise-wash: var(--color-noise-wash);
+  --color-known-ink: var(--color-known-ink);
+  --color-uncertain-ink: var(--color-uncertain-ink);
+  --color-new-ink: var(--color-new-ink);
+  --color-noise-ink: var(--color-noise-ink);
+  --color-grid: var(--color-grid);
+  --color-axis: var(--color-axis);
+  --shadow-card: var(--shadow-card);
+  --font-display: var(--font-display);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-figure);
+  --radius-tag: var(--radius-tag);
+  --radius-panel: var(--radius-panel);
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+html {
+  color-scheme: light;
+  background: var(--color-ground);
+  scrollbar-color: var(--color-faint) var(--color-ground);
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  font-feature-settings: "cv11", "ss01", "ss03";
+  caret-color: var(--color-accent);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: var(--color-selection);
+  color: var(--color-ink);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+/* Apple hierarchy: large title, section, body, secondary. Weights 400, 500, 600 only. */
+.font-display {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+h1.font-display {
+  letter-spacing: -0.022em;
+}
+
+/* One focus ring everywhere: 2px forest with a white offset, 3:1 or better on every surface. */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-panel);
+}
+
+button:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+/* Small controls keep a 44px hit area without growing. */
+.hit-44 {
+  position: relative;
+}
+.hit-44::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
+/* The signature: the contour lines draw in once, then stay still. */
+@keyframes contour-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.contour-line {
+  stroke-dasharray: 1;
+  animation: contour-draw 1.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .contour-line {
+    animation: none;
+    stroke-dasharray: none;
+  }
+}
+
+/* Native range inputs in the palette. */
+input[type="range"] {
+  accent-color: var(--color-accent);
+}
+input[type="checkbox"] {
+  accent-color: var(--color-accent);
+}
+
+
+
