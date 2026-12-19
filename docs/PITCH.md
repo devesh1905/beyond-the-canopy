@@ -33,16 +33,18 @@ Raw scores aren't useful to a forest officer. We built 1,600 evidence-card → e
 **5. Close (20 s).**
 It runs on a laptop GPU, works with only audio or only images, and tells the ranger what to look at first. Next: deploy it with field teams on real Nilgiris recorders, and feed their reviews back as training data.
 
-## Demo script (4 minutes, dashboard)
+## Demo script (4 minutes, React dashboard at http://localhost:3007)
+
+Start it with `cd web && npm run dev`. The Streamlit app (`app/`) is the fallback.
 
 | t | Page | Do | Say |
 |---|---|---|---|
-| 0:00 | Home | Point at the KPI row and bucket donut | "Every observation lands in one of four buckets: known, uncertain, possibly new, noise." |
-| 0:30 | Species Results | Open one *known* row, then one *uncertain* | "Here it's sure: a one-species 90% set. Here it says three species are plausible, so it doesn't pick one." |
-| 1:10 | Acoustic Signals | Play a clean clip, then `rain_0db` and `saw_m5db` of the same bird | "Same bird under rain: still identified. Under a chainsaw: it backs off to uncertain instead of guessing." |
-| 1:50 | Camera Traps | Toggle the bbox overlay; show the `ir_night` and `blank` stress frames | "MegaDetector finds the animal, BioCLIP names it. An empty frame is caught as noise." |
-| 2:30 | Unknown Clusters | Pick the biggest cluster | "These recordings don't match any species it was trained on, and they look like each other. One review instead of 40." |
-| 3:00 | Trends & Ecology | Show a geo-prior flag and a masked endangered location | "It knows what belongs in the Nilgiris, and it never shows where an endangered animal was recorded." |
-| 3:30 | Investigate First | Click *Confirm* on the top item | "Top of the queue: the most unusual, conflicting or new things. Every click is saved as training data." |
+| 0:00 | Home `/` | Point at the KPI row and bucket donut | "Every observation lands in one of four buckets: known, uncertain, possibly new, noise." |
+| 0:30 | Species `/species` | Open one *known* row, then one *uncertain* | "Here it's sure: a one-species 90% set. Here it says three species are plausible, so it doesn't pick one." |
+| 1:10 | Acoustic `/acoustic` | Drag the compare slider: clean vs `rain_0db`, then `saw_m5db` of the same bird | "Same bird under rain: still identified. Under a chainsaw: it backs off to uncertain instead of guessing." |
+| 1:50 | Camera `/camera` | Toggle the bbox overlay; show the `ir_night` and `blank` stress frames | "MegaDetector finds the animal, BioCLIP names it. An empty frame is caught as noise." |
+| 2:30 | Clusters `/clusters` | Pick the biggest cluster | "These recordings don't match any species it was trained on, and they look like each other. One review instead of 40." |
+| 3:00 | Trends `/trends` | Show a geo-prior flag and a masked endangered location | "It knows what belongs in the Nilgiris, and it never shows where an endangered animal was recorded." |
+| 3:30 | Investigate `/investigate` | Click *Confirm* on the top item | "Top of the queue: the most unusual, conflicting or new things. Every click is saved as training data." |
 
-**Backup if something breaks:** switch the sidebar Data source to *Mock*. Every page works offline.
+**Backup if something breaks:** switch the Live/Mock toggle to *Mock* (or add `?src=mock`). Every page works offline. If the React app itself fails, run the Streamlit fallback: `python -m streamlit run app/Home.py`.

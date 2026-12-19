@@ -12,8 +12,15 @@ A multimodal biodiversity platform. It recognises known species from forest audi
 ```powershell
 uv sync                     # core deps (pandas, pyarrow, requests, soundfile)
 uv sync --extra ml          # + sklearn, umap, hdbscan, faiss (Phase 2+)
-uv sync --extra app         # + streamlit dashboard
+uv sync --extra app         # + streamlit dashboard (fallback)
 ```
+
+## Dashboard (demo)
+```powershell
+uv run python scripts/export_web_data.py   # outputs/ -> web/public/data (+ mock)
+cd web; npm install; npm run dev           # http://localhost:3007  (?src=mock for mock data)
+```
+The React/Next.js app in `web/` is the demo dashboard. `app/` (Streamlit) is the fallback, and `mockups/` holds static coded mock screens.
 Credentials go in your user profile and never in this repo:
 - Kaggle: `~/.kaggle/access_token`
 - Adaption: the `ADAPTION_API_KEY` environment variable
