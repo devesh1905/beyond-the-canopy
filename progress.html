@@ -6,81 +6,271 @@
 <title>Beyond the Canopy — Progress Tracker</title>
 <style>
   :root{
-    --bg:#f6f7f4; --card:#fff; --ink:#1d2a24; --muted:#66746c; --line:#e2e6e0;
-    --green:#1f7a4d; --green-bg:#e3f3ea; --amber:#a86300; --amber-bg:#fdf1dc;
-    --red:#b3322c; --red-bg:#fbe6e4; --blue:#2759a8; --blue-bg:#e5edfa; --grey-bg:#eef0ed;
-    --brand:#143d2d;
+    --bg:#f4f5f2; --card:#ffffff; --ink:#18221d; --ink2:#3c4a43; --muted:#6b7871; --line:#e3e7e2; --soft:#f8f9f7;
+    --brand:#123829; --brand2:#1d5a40;
+    --done:#18794e; --done-bg:#e2f4ea;
+    --doing:#2457b5; --doing-bg:#e5edfc;
+    --todo:#5d6a63; --todo-bg:#eceeeb;
+    --blocked:#b42f28; --blocked-bg:#fde8e6;
+    --amber:#9a5b00; --amber-bg:#fdf0d8;
+    --purple:#6b3fc4; --purple-bg:#efe8fc;
+    --radius:12px; --shadow:0 1px 2px rgba(20,40,30,.06),0 2px 8px rgba(20,40,30,.04);
   }
   *{box-sizing:border-box}
-  body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-  header{background:var(--brand);color:#fff;padding:22px 32px}
-  header h1{margin:0;font-size:22px}
-  header p{margin:4px 0 0;color:#b9d4c6;font-size:13px}
-  main{max-width:1200px;margin:0 auto;padding:24px 32px 60px}
-  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:24px}
-  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
-  .stat b{display:block;font-size:24px}
-  .stat span{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
-  .bar{height:8px;background:var(--grey-bg);border-radius:4px;overflow:hidden;margin-top:8px}
-  .bar i{display:block;height:100%;background:var(--green)}
-  h2{font-size:16px;margin:28px 0 10px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:14px}
-  table{width:100%;border-collapse:collapse}
-  th,td{text-align:left;padding:9px 14px;border-top:1px solid var(--line);vertical-align:top}
-  th{background:#fafbf9;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;border-top:none}
-  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;user-select:none;border:1px solid transparent}
-  .pill:hover{border-color:currentColor}
-  .s-done,.s-ready{background:var(--green-bg);color:var(--green)}
-  .s-doing{background:var(--blue-bg);color:var(--blue)}
-  .s-todo{background:var(--grey-bg);color:var(--muted)}
-  .s-blocked,.s-pending{background:var(--red-bg);color:var(--red)}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  button,select,input{font:inherit;color:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+  /* header */
+  header{background:var(--brand);color:#fff}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:16px;padding-bottom:16px}
+  header h1{margin:0;font-size:19px;letter-spacing:-.01em}
+  header p{margin:2px 0 0;color:#b7d3c5;font-size:12.5px}
+  header .clock{font-variant-numeric:tabular-nums;color:#d8ebe1;font-size:13px;text-align:right}
+
+  main.wrap{padding-top:22px;padding-bottom:60px}
+  section{margin-bottom:22px}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  h2 .count{background:var(--todo-bg);color:var(--ink2);border-radius:999px;padding:0 8px;font-size:11.5px;letter-spacing:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+  /* at a glance */
+  .glance{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:0;overflow:hidden}
+  .glance > div{padding:18px 20px}
+  .glance > div + div{border-left:1px solid var(--line)}
+  .lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+  .big{font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+  .mid{font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.2;font-variant-numeric:tabular-nums}
+  .sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+  .bar{height:10px;background:var(--todo-bg);border-radius:999px;overflow:hidden;display:flex}
+  .bar i{display:block;height:100%}
+  .bar .f-done{background:var(--done)} .bar .f-doing{background:#7ea0e0}
+  .bar.lg{height:14px;margin:10px 0 6px}
+  .bar.sm{height:6px}
+  .tally{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .tally span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px}
+  .ok-text{color:var(--done)} .bad-text{color:var(--blocked)}
+  .verdict{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px}
+
+  /* status colours */
+  .s-done,.s-ready{background:var(--done-bg);color:var(--done)}
+  .s-doing{background:var(--doing-bg);color:var(--doing)}
+  .s-todo{background:var(--todo-bg);color:var(--todo)}
+  .s-blocked,.s-pending{background:var(--blocked-bg);color:var(--blocked)}
   .s-decision,.s-optional{background:var(--amber-bg);color:var(--amber)}
-  .tag{display:inline-block;margin:1px 4px 1px 0;padding:1px 7px;border-radius:5px;font-size:11px;background:var(--grey-bg);color:var(--muted)}
-  .tag.bad{background:var(--red-bg);color:var(--red)}
-  .tag.ok{background:var(--green-bg);color:var(--green)}
-  .phase-head{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}
-  .phase-head h3{margin:0;font-size:15px;flex:1}
-  .phase-head .meta{color:var(--muted);font-size:12px}
-  .phase-head .bar{width:140px;margin:0}
-  .collapsed table{display:none}
-  .owner{color:var(--muted);font-size:12px}
-  .adaption{border-left:3px solid #7a4bd1}
-  .note{color:var(--muted);font-size:12px}
-  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
-  button,select{font:inherit;padding:5px 10px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer}
-  .legend .pill{cursor:default}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:currentColor}
+
+  .pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:78px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;user-select:none;border:1px solid transparent;text-transform:capitalize}
+  .pill:hover{border-color:currentColor}
+  .pill:focus-visible{outline:2px solid var(--doing);outline-offset:2px}
+
+  /* needs attention */
+  .attn{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+  .act{padding:14px 16px;border-left:4px solid var(--blocked);display:flex;flex-direction:column;gap:8px}
+  .act.decision{border-left-color:var(--amber)}
+  .act-top{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}
+  .act h3{margin:0;font-size:15px;line-height:1.35}
+  .act .why{color:var(--ink2);font-size:13px}
+  .act .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--muted)}
+  .unblocks{font-weight:700;color:var(--blocked)}
+  .act.decision .unblocks{color:var(--amber)}
+  .act ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}
+  .act li{font-size:12.5px;color:var(--ink2);display:flex;gap:6px;align-items:baseline}
+  .act li .ph{flex:none}
+  .allclear{padding:16px 18px;border-left:4px solid var(--done);color:var(--done);font-weight:600}
+  .minor{margin-top:10px;font-size:12.5px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+  /* chips */
+  .chip{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:6px;font-size:11.5px;font-weight:600;white-space:nowrap;background:var(--todo-bg);color:var(--ink2)}
+  .chip.adaption{background:var(--purple-bg);color:var(--purple)}
+  .chip.opt{background:var(--amber-bg);color:var(--amber)}
+  .chip.blk{background:var(--blocked-bg);color:var(--blocked);white-space:normal}
+  .chip.ph{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:500}
+  .who{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--ink2);white-space:nowrap}
+  .who::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--oc,#999)}
+
+  /* now / next */
+  .nn{display:grid;grid-template-columns:1.6fr 1fr;gap:12px}
+  .nn .card{padding:14px 16px}
+  .nn h3{margin:0 0 10px;font-size:14px;display:flex;gap:8px;align-items:center}
+  .ogroups{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+  .ogroup{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--soft)}
+  .ogroup .who{margin-bottom:6px;font-size:13px}
+  .ogroup ul,.next ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+  .ogroup ul{gap:4px}
+  .ogroup li{padding-left:10px;position:relative}
+  .ogroup li::before{content:"";position:absolute;left:0;top:.6em;width:4px;height:4px;border-radius:50%;background:var(--muted)}
+  .ogroup li{font-size:13px;line-height:1.35}
+  .eta{display:block;color:var(--doing);font-size:11.5px;margin-top:1px}
+  .next li{display:grid;grid-template-columns:22px 1fr;gap:6px;font-size:13px;line-height:1.35}
+  .next li .n{color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+  .next .m{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px;align-items:center}
+  .empty{color:var(--muted);font-size:13px}
+
+  /* timeline */
+  .tl{position:relative;padding:14px 16px 10px;--lbl:170px}
+  .tl-row{display:grid;grid-template-columns:var(--lbl) 1fr;align-items:center;height:30px}
+  .tl-row .name{font-size:12.5px;font-weight:600;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:10px}
+  .track{position:relative;height:100%;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(12.5% - 1px),var(--line) calc(12.5% - 1px),var(--line) 12.5%)}
+  .seg{position:absolute;top:7px;bottom:7px;border-radius:6px;background:var(--doing-bg);border:1px solid #b9cbef;overflow:hidden}
+  .seg i{position:absolute;left:0;top:0;bottom:0;background:var(--doing)}
+  .seg.all{background:var(--done-bg);border-color:#9fd4b7} .seg.all i{background:var(--done)}
+  .seg.late{border-color:var(--blocked);border-width:2px}
+  .seg span{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:10.5px;font-weight:700;color:var(--ink2)}
+  .axis{display:grid;grid-template-columns:var(--lbl) 1fr;margin-top:4px}
+  .axis .ticks{position:relative;height:30px}
+  .axis .ticks b{position:absolute;transform:translateX(-50%);font-size:10.5px;color:var(--muted);font-weight:600;text-align:center;line-height:1.2;white-space:nowrap}
+  .axis .ticks b small{display:block;font-weight:400}
+  .nowline{position:absolute;top:8px;bottom:36px;width:2px;background:var(--blocked);left:calc(16px + var(--lbl) + (100% - 32px - var(--lbl)) * var(--f))}
+  .nowline::before{content:"now";position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;color:#fff;background:var(--blocked);padding:0 5px;border-radius:4px}
+
+  /* filters */
+  .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 12px;margin-bottom:12px}
+  .filters input[type=search]{flex:1 1 220px;min-width:160px;padding:7px 11px;border:1px solid var(--line);border-radius:8px;background:var(--soft)}
+  .filters select,.btn{padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
+  .btn:hover,.filters select:hover{border-color:#c5ccc6}
+  .toggle{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:13px;user-select:none}
+  .toggle input{accent-color:var(--purple);margin:0}
+  .toggle:has(input:checked){background:var(--purple-bg);border-color:#cdb9f2;color:var(--purple);font-weight:600}
+  .filters .sp{flex:1}
+  .fnote{font-size:12.5px;color:var(--muted)}
+
+  /* phases */
+  .phase{margin-bottom:10px;overflow:hidden}
+  .phead{display:grid;grid-template-columns:18px 1fr auto 150px;gap:14px;align-items:center;padding:13px 16px;cursor:pointer;user-select:none}
+  .phead:hover{background:var(--soft)}
+  .chev{color:var(--muted);transition:transform .15s;font-size:12px}
+  .phase.open .chev{transform:rotate(90deg)}
+  .phead h3{margin:0;font-size:15px}
+  .phead .pm{font-size:12px;color:var(--muted);margin-top:2px;display:flex;gap:10px;flex-wrap:wrap}
+  .phead .badges{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+  .phead .badges span{font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px}
+  .phead .prog{text-align:right;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .phead .prog .bar{margin-top:4px}
+  .phase.alldone .phead h3{color:var(--done)}
+  .tasks{display:none;border-top:1px solid var(--line)}
+  .phase.open .tasks{display:block}
+  .trow{display:grid;grid-template-columns:96px 1fr 150px 50px 190px;gap:12px;align-items:center;padding:9px 16px;border-top:1px solid var(--line)}
+  .trow:first-child{border-top:none}
+  .trow.adaption{box-shadow:inset 3px 0 0 var(--purple)}
+  .trow.done .tname{color:var(--muted)}
+  .trow.done .pill{opacity:.8}
+  .trow.done .who,.trow.done .est,.trow.done .teta{opacity:.55}
+  .trow.blocked{background:#fffafa}
+  .tname{font-size:13.5px;line-height:1.4}
+  .tchips{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+  .est{font-size:12.5px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+  .teta{font-size:12px;color:var(--ink2)}
+  .teta.blk{color:var(--blocked)}
+  .thead{display:grid;grid-template-columns:96px 1fr 150px 50px 190px;gap:12px;padding:7px 16px;background:var(--soft);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;border-top:1px solid var(--line)}
+  .thead .r{text-align:right}
+
+  .connlist{padding:4px 0}
+  .crow{display:grid;grid-template-columns:96px 1fr 90px;gap:12px;padding:8px 16px;border-top:1px solid var(--line);align-items:center;font-size:13px}
+  .crow:first-child{border-top:none}
+  .crow .note{color:var(--muted);font-size:12px}
+  details.more > summary{cursor:pointer;color:var(--muted);font-size:12.5px;padding:8px 2px;list-style:none}
+  details.more > summary::-webkit-details-marker{display:none}
+  details.more > summary::before{content:"\25B8  "}
+  details.more[open] > summary::before{content:"\25BE  "}
+
+  .legend{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted);margin-top:14px}
+  .legend .pill{min-width:0;cursor:default}
+  footer{color:var(--muted);font-size:12px;margin-top:18px}
+  code{background:var(--todo-bg);padding:0 5px;border-radius:4px;font-size:12px}
+
+  @media (max-width:900px){
+    .glance{grid-template-columns:1fr 1fr}
+    .glance > div:first-child{grid-column:1 / -1}
+    .glance > div:nth-child(2){border-left:none}
+    .glance > div + div{border-top:1px solid var(--line)}
+    .nn{grid-template-columns:1fr}
+    .trow{grid-template-columns:90px 1fr;row-gap:4px}
+    .trow > div:nth-child(3),.trow > div:nth-child(5){grid-column:2}
+    .trow > div:nth-child(4){display:none}
+    .trow > div:first-child{grid-row:span 3;align-self:start}
+    .thead{display:none}
+    .phead{grid-template-columns:18px 1fr;}
+    .phead .badges,.phead .prog{grid-column:2;justify-content:flex-start;text-align:left}
+    .tl{--lbl:110px}
+  }
+  @media (max-width:520px){
+    .wrap{padding:0 14px}
+    .glance{grid-template-columns:1fr}
+    .glance > div + div{border-left:none}
+    .big{font-size:32px}
+    .attn{grid-template-columns:1fr}
+    .tl{--lbl:84px}
+    .tl-row .name{font-size:11px}
+    .crow{grid-template-columns:86px 1fr}
+    .crow .who{display:none}
+  }
 </style>
 </head>
 <body>
 <header>
-  <h1>Beyond the Canopy — Progress Tracker</h1>
-  <p>Ooty Hacks 2026 · Mission 02 · Team HackHere · click any status pill to change it (saved in this browser) · plan: PLAN.md</p>
-</header>
-<main>
-  <div class="stats" id="stats"></div>
-
-  <h2>Connectors &amp; access</h2>
-  <div class="card"><table id="connectors"></table></div>
-
-  <h2>Phases &amp; tasks</h2>
-  <div class="toolbar">
-    <label>Show: <select id="filter">
-      <option value="all">All tasks</option>
-      <option value="blocked">Blocked only</option>
-      <option value="open">Not done</option>
-      <option value="adaption">Adaption tasks</option>
-    </select></label>
-    <button id="expand">Expand all</button>
-    <button id="collapse">Collapse all</button>
-    <button id="reset" title="Clear saved changes and restore defaults">Reset</button>
-    <span class="legend note">
-      <span class="pill s-done">done</span> <span class="pill s-doing">doing</span>
-      <span class="pill s-todo">todo</span> <span class="pill s-blocked">blocked</span>
-      · purple edge = Adaption task (mandatory, judged)
-    </span>
+  <div class="wrap">
+    <div>
+      <h1>Beyond the Canopy — Progress Tracker</h1>
+      <p>Ooty Hacks 2026 · Mission 02 · Team HackHere · plan: PLAN.md · click any status to change it (saved in this browser)</p>
+    </div>
+    <div class="clock" id="clock"></div>
   </div>
-  <div id="phases"></div>
-  <p class="note">A task shows <b>blocked</b> automatically while any connector it needs isn't ready. Edit defaults in the <code>DATA</code> block of this file.</p>
+</header>
+<main class="wrap">
+  <section><div class="card glance" id="glance"></div></section>
+
+  <section>
+    <h2>Needs attention <span class="count" id="attnCount"></span></h2>
+    <div id="attention"></div>
+  </section>
+
+  <section>
+    <h2>Now &amp; next</h2>
+    <div class="nn" id="nownext"></div>
+  </section>
+
+  <section>
+    <h2>Timeline · 48 h</h2>
+    <div class="card tl" id="timeline"></div>
+  </section>
+
+  <section>
+    <h2>Phases &amp; tasks</h2>
+    <div class="card filters">
+      <input type="search" id="q" placeholder="Search tasks…" aria-label="Search tasks">
+      <select id="fOwner" aria-label="Filter by owner"></select>
+      <select id="fStatus" aria-label="Filter by status">
+        <option value="">All statuses</option>
+        <option value="open">Not done</option>
+        <option value="doing">In progress</option>
+        <option value="todo">To do</option>
+        <option value="blocked">Blocked</option>
+        <option value="done">Done</option>
+      </select>
+      <label class="toggle"><input type="checkbox" id="fAd"> Adaption only</label>
+      <span class="sp"></span>
+      <span class="fnote" id="fnote"></span>
+      <button class="btn" id="expand">Expand all</button>
+      <button class="btn" id="collapse">Collapse all</button>
+    </div>
+    <div id="phases"></div>
+    <div class="legend">
+      <span class="pill s-done">done</span><span class="pill s-doing">doing</span><span class="pill s-todo">todo</span><span class="pill s-blocked">blocked</span><span class="pill s-decision">decision / optional</span>
+      <span class="chip adaption">Adaption</span> = mandatory, judged
+    </div>
+  </section>
+
+  <section>
+    <h2>All connectors &amp; access</h2>
+    <div class="card connlist" id="connectors"></div>
+  </section>
+
+  <footer>
+    A task shows <b>blocked</b> automatically while any connector it needs isn't ready. Clicking a blocked pill cycles its underlying status.
+    Edit defaults in the <code>DATA</code> block of this file. <button class="btn" id="reset" title="Clear saved changes and restore defaults">Reset saved changes</button>
+  </footer>
 </main>
 
 <script>
@@ -143,23 +333,23 @@ const DATA = {
       {t:"OOD score: kNN + PCA-Mahalanobis/residual + energy (z-scored)", s:"doing", est:1, who:"Claude", eta:"after embeddings arrive"},
       {t:"Hold out 20% species (near / far / noise OOD splits) → AUROC / FPR@95", s:"todo", est:1, who:"Claude"},
       {t:"3–5 head mini-ensemble for disagreement signal", s:"todo", est:0.5, who:"Claude"},
-      {t:"Per-model Platt/temperature scaling", s:"doing", est:0.5, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
-      {t:"Conformal sets + Good-Turing unseen-species p-value", s:"doing", est:1, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
+      {t:"Per-model Platt/temperature scaling", s:"done", est:0.5, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
+      {t:"Conformal sets + Good-Turing unseen-species p-value", s:"done", est:1, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
       {t:"A4 · Adaption Invent: synthetic edge cases for stress tests", s:"todo", needs:["adkey","adref","adapi"], adaption:true, est:1.5, who:"P4 + Adaption"},
     ]},
     {name:"Phase 3 — Pattern discovery", win:[16,22], tasks:[
-      {t:"PCA 50 → UMAP 15–20d → HDBSCAN on OOD-flagged samples", s:"doing", est:0.5, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
-      {t:"Cluster medoids + artefact flag (single site/time burst = suspect)", s:"doing", est:0.5, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
-      {t:"DBCV + silhouette cluster scoring", s:"doing", est:0.5, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
-      {t:"2-D UMAP map for dashboard", s:"todo", est:0.3, who:"Sonnet-B"},
+      {t:"PCA 50 → UMAP 15–20d → HDBSCAN on OOD-flagged samples", s:"done", est:0.5, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
+      {t:"Cluster medoids + artefact flag (single site/time burst = suspect)", s:"done", est:0.5, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
+      {t:"DBCV + silhouette cluster scoring", s:"done", est:0.5, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
+      {t:"2-D UMAP map for dashboard", s:"done", est:0.3, who:"Sonnet-B"},
     ]},
     {name:"Phase 4 — Fusion & ecology", win:[18,26], tasks:[
-      {t:"Calibrated log-linear late fusion (missing modality drops out)", s:"doing", est:0.5, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
-      {t:"Evidential conflict score → review flag", s:"doing", est:0.5, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
+      {t:"Calibrated log-linear late fusion (missing modality drops out)", s:"done", est:0.5, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
+      {t:"Evidential conflict score → review flag", s:"done", est:0.5, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
       {t:"Space-time matching of audio ↔ camera events", s:"todo", est:1, who:"Claude"},
       {t:"Geomodel V4 + GBIF soft prior: max(0.05, p)^0.4", s:"doing", needs:["gbif"], est:1, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
       {t:"Habitat/elevation rules from species knowledge table", s:"todo", needs:["adapi"], est:1, who:"P1"},
-      {t:"Prior-vs-evidence 'ecologically unusual' score", s:"doing", est:0.3, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
+      {t:"Prior-vs-evidence 'ecologically unusual' score", s:"done", est:0.3, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
       {t:"Plausibility badges + mask endangered-species coordinates", s:"doing", est:0.5, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
     ]},
     {name:"Phase 5 — Explainability & priority", win:[24,34], tasks:[
@@ -168,7 +358,7 @@ const DATA = {
       {t:"SHAP on tabular features only", s:"todo", est:0.5, who:"Claude"},
       {t:"A5 · Adaption AutoScientist: train 'Canopy Analyst' explainer", s:"todo", needs:["adkey","adref","adapi"], adaption:true, est:4, who:"P4 + Adaption"},
       {t:"A6 · Adaption model evaluation (faithfulness vs base LLM)", s:"todo", needs:["adkey","adref","adapi"], adaption:true, est:1.5, who:"P4 + Adaption"},
-      {t:"Investigation priority ranking", s:"doing", est:0.5, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
+      {t:"Investigation priority ranking", s:"done", est:0.5, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
     ]},
     {name:"Phase 6 — Dashboard & pitch", win:[28,48], tasks:[
       {t:"Streamlit: species results page", s:"todo", est:1.5, who:"Antigravity"},
@@ -186,16 +376,27 @@ const DATA = {
 
 const KEY = "canopy-tracker-v1";
 const T0 = new Date("2026-12-19T17:00:00+05:30");   // project clock start (Phase 0)
+const HOURS = 48;
+const DEADLINE = new Date(T0.getTime() + HOURS*3600e3);
 const STREAMS = 4;                                  // parallel workers (Claude, Sonnet x2, Antigravity/team)
-const fmt = d => d.toLocaleString("en-IN",{weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false});
-const addH = (d,h) => new Date(d.getTime()+h*3600e3);
 const TASK_CYCLE = ["todo","doing","done"];
 const CONN_CYCLE = ["pending","ready","decision","optional"];
-let saved = JSON.parse(localStorage.getItem(KEY) || "{}");
-const save = () => localStorage.setItem(KEY, JSON.stringify(saved));
-const connStatus = c => saved["c:"+c.id] || c.status;
+const OWNERS = ["Claude","Sonnet-A","Sonnet-B","Antigravity","P1","P2","P3","P4","You","Team"];
+const OWNER_COLOR = {Claude:"#c2662d","Sonnet-A":"#2457b5","Sonnet-B":"#0f8a8a",Antigravity:"#8a3fb8",P1:"#5b7d1a",P2:"#a0522d",P3:"#b0306a",P4:"#3d5a80",You:"#b42f28",Team:"#555f59"};
+
+const fmt = d => d.toLocaleString("en-IN",{weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Asia/Kolkata"});
+const fmtT = d => d.toLocaleString("en-IN",{hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Asia/Kolkata"});
+const addH = (d,h) => new Date(d.getTime()+h*3600e3);
+const dur = ms => { const neg = ms<0; ms=Math.abs(ms); const h=Math.floor(ms/3600e3), m=Math.floor(ms%3600e3/60e3); return (neg?"-":"")+(h?h+"h ":"")+m+"m"; };
+const esc = s => String(s).replace(/[&<>"]/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const $ = id => document.getElementById(id);
+
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e){ saved = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch(e){} };
 const connById = Object.fromEntries(DATA.connectors.map(c=>[c.id,c]));
-const connOk = id => ["ready"].includes(connStatus(connById[id]));
+const connStatus = c => saved["c:"+c.id] || c.status;
+const connOk = id => connById[id] ? connStatus(connById[id]) === "ready" : true;
 const taskKey = (pi,ti) => `t:${pi}:${ti}`;
 const rawTask = (t,pi,ti) => saved[taskKey(pi,ti)] || t.s;
 function effTask(t,pi,ti){
@@ -205,87 +406,262 @@ function effTask(t,pi,ti){
   if (missing.length && !t.optional) return {s:"blocked", missing};
   return {s, missing};
 }
-const esc = s => String(s).replace(/[&<>"]/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+function ownerOf(who){
+  if (!who) return "—";
+  for (const o of OWNERS) if (who===o || who.startsWith(o+" ") || who.startsWith(o+"(")) return o;
+  return who.split(/[\s(+]/)[0];
+}
+const phaseShort = n => (n.match(/^Phase \d+/)||[n.split(/\s[—&]/)[0]])[0];
+const whoChip = who => who ? `<span class="who" style="--oc:${OWNER_COLOR[ownerOf(who)]||"#999"}">${esc(who)}</span>` : "";
+const STATUS_LABEL = {done:"done",doing:"doing",todo:"todo",blocked:"blocked",ready:"ready",pending:"pending",decision:"decision",optional:"optional"};
 
-function render(){
-  // connectors
-  const blockedBy = {};
+/* ---------- model ---------- */
+function buildModel(){
+  const tasks = [];
   DATA.phases.forEach((p,pi)=>p.tasks.forEach((t,ti)=>{
     const e = effTask(t,pi,ti);
-    e.missing.forEach(id => (blockedBy[id] ||= []).push(t.t));
+    const left = (e.s!=="done" && !t.optional) ? (t.est||1)*(e.s==="doing"?0.5:1) : 0;
+    tasks.push({t,pi,ti,s:e.s,missing:e.missing,owner:ownerOf(t.who),left,phase:p});
   }));
-  document.getElementById("connectors").innerHTML =
-    `<tr><th>Connector</th><th>Status</th><th>Owner</th><th>Note</th><th>Blocking</th></tr>` +
-    DATA.connectors.map(c=>{
-      const s = connStatus(c), b = blockedBy[c.id]||[];
-      return `<tr><td><b>${esc(c.name)}</b></td>
-        <td><span class="pill s-${s}" data-conn="${c.id}" title="Click to change">${s}</span></td>
-        <td class="owner">${esc(c.owner)}</td><td class="note">${esc(c.note)}</td>
-        <td>${b.length ? `<span class="tag bad">${b.length} task${b.length>1?"s":""}</span> <span class="note">${b.slice(0,3).map(esc).join(" · ")}${b.length>3?" …":""}</span>` : `<span class="tag ok">none</span>`}</td></tr>`;
-    }).join("");
-
-  // phases
-  const filter = document.getElementById("filter").value;
-  let total=0, done=0, blocked=0, doing=0;
-  const html = DATA.phases.map((p,pi)=>{
-    let pd=0, left=0;
-    const rows = p.tasks.map((t,ti)=>{
-      const e = effTask(t,pi,ti); total++;
-      if (e.s!=="done" && !t.optional){ left += (t.est||1) * (e.s==="doing"?0.5:1); }
-      if (e.s==="done"){done++;pd++;} if(e.s==="blocked")blocked++; if(e.s==="doing")doing++;
-      if (filter==="blocked" && e.s!=="blocked") return "";
-      if (filter==="open" && e.s==="done") return "";
-      if (filter==="adaption" && !t.adaption) return "";
-      const needs = (t.needs||[]).map(id=>`<span class="tag ${connOk(id)?"ok":"bad"}">${esc(connById[id].name)}</span>`).join("");
-      return `<tr class="${t.adaption?"adaption":""}">
-        <td>${esc(t.t)}${t.optional?' <span class="tag">optional</span>':""}</td>
-        <td class="owner">${esc(t.who||"")}</td>
-        <td class="owner">${t.est!=null?t.est+" h":""}</td>
-        <td class="note">${e.s==="done"?"✓":esc(t.eta|| (e.s==="blocked"?"waiting on connector":""))}</td>
-        <td><span class="pill s-${e.s}" data-task="${pi}:${ti}" title="${e.s==="blocked"?"Blocked by connector — click cycles underlying status":"Click to change"}">${e.s}</span></td>
-        <td>${needs || '<span class="note">—</span>'}</td></tr>`;
-    }).join("");
-    const pct = Math.round(pd/p.tasks.length*100);
-    const open = saved["open:"+pi] !== false;
-    return `<div class="card ${open?"":"collapsed"}" data-phase="${pi}">
-      <div class="phase-head" data-toggle="${pi}"><h3>${esc(p.name)}</h3>
-        <span class="meta">${left.toFixed(1)} h left · plan ${p.win?fmt(addH(T0,p.win[0]))+" → "+fmt(addH(T0,p.win[1])):""}</span>
-        <span class="meta">${pd}/${p.tasks.length}</span><div class="bar"><i style="width:${pct}%"></i></div></div>
-      <table><tr><th style="width:40%">Task</th><th>Owner</th><th>Est.</th><th>ETA</th><th>Status</th><th>Needs</th></tr>${rows || '<tr><td colspan="6" class="note">No tasks match filter</td></tr>'}</table></div>`;
-  }).join("");
-  document.getElementById("phases").innerHTML = html;
-
-  let workLeft = 0;
-  DATA.phases.forEach((p,pi)=>p.tasks.forEach((t,ti)=>{const e=effTask(t,pi,ti);
-    if(e.s!=="done" && !t.optional) workLeft += (t.est||1)*(e.s==="doing"?0.5:1);}));
-  const finish = addH(new Date(), workLeft/STREAMS);
-  const deadline = addH(T0,48);
-  const pending = DATA.connectors.filter(c=>["pending","decision"].includes(connStatus(c))).length;
-  const pct = Math.round(done/total*100);
-  document.getElementById("stats").innerHTML = `
-    <div class="stat"><span>Overall</span><b>${pct}%</b><div class="bar"><i style="width:${pct}%"></i></div></div>
-    <div class="stat"><span>Done</span><b>${done}/${total}</b></div>
-    <div class="stat"><span>In progress</span><b>${doing}</b></div>
-    <div class="stat"><span>Blocked</span><b style="color:var(--red)">${blocked}</b></div>
-    <div class="stat"><span>Work left</span><b>${workLeft.toFixed(0)} h</b><span>÷ ${STREAMS} parallel</span></div>
-    <div class="stat"><span>Projected finish</span><b style="font-size:18px">${fmt(finish)}</b><span style="color:${finish<=deadline?"var(--green)":"var(--red)"}">deadline ${fmt(deadline)}</span></div>
-    <div class="stat"><span>Connectors pending</span><b style="color:var(--amber)">${pending}</b></div>`;
+  const c = {done:0,doing:0,todo:0,blocked:0};
+  tasks.forEach(x=>c[x.s]=(c[x.s]||0)+1);
+  const workLeft = tasks.reduce((a,x)=>a+x.left,0);
+  return {tasks, c, total:tasks.length, workLeft};
 }
 
-document.addEventListener("click", e=>{
-  const c = e.target.closest("[data-conn]");
+/* ---------- at a glance ---------- */
+function renderGlance(M){
+  const now = new Date();
+  const pct = Math.round(M.c.done/M.total*100);
+  const pctDoing = Math.round(M.c.doing/M.total*100);
+  const finish = addH(now, M.workLeft/STREAMS);
+  const onTrack = finish <= DEADLINE;
+  const margin = DEADLINE - finish;
+  const started = now >= T0;
+  const elapsed = Math.min(HOURS, Math.max(0,(now-T0)/3600e3));
+  const clockLine = !started ? `Starts in <b>${dur(T0-now)}</b>`
+                   : now > DEADLINE ? `<b>Deadline passed</b>`
+                   : `Hour <b>${elapsed.toFixed(1)}</b> of ${HOURS}`;
+  $("clock").innerHTML = `${clockLine}<br>${fmt(now)} IST`;
+  $("glance").innerHTML = `
+    <div>
+      <div class="lbl">Overall progress</div>
+      <div class="big">${pct}%</div>
+      <div class="bar lg" title="${M.c.done} done, ${M.c.doing} in progress"><i class="f-done" style="width:${pct}%"></i><i class="f-doing" style="width:${pctDoing}%"></i></div>
+      <div class="sub">${M.c.done} of ${M.total} tasks done · ${M.workLeft.toFixed(0)} h work left ÷ ${STREAMS} parallel streams</div>
+      <div class="tally">
+        <span class="s-done"><i class="dot"></i>${M.c.done} done</span>
+        <span class="s-doing"><i class="dot"></i>${M.c.doing} in progress</span>
+        <span class="s-blocked"><i class="dot"></i>${M.c.blocked} blocked</span>
+        <span class="s-todo"><i class="dot"></i>${M.c.todo} to do</span>
+      </div>
+    </div>
+    <div>
+      <div class="lbl">${started ? "Time to deadline" : "Hackathon starts in"}</div>
+      <div class="big">${started ? (now>DEADLINE ? "0m" : dur(DEADLINE-now)) : dur(T0-now)}</div>
+      <div class="sub">Start ${fmt(T0)} · Deadline <b>${fmt(DEADLINE)}</b> IST</div>
+    </div>
+    <div>
+      <div class="lbl">Projected finish</div>
+      <div class="mid ${onTrack?"ok-text":"bad-text"}">${fmt(finish)}</div>
+      <span class="verdict ${onTrack?"s-done":"s-blocked"}">${onTrack ? "On track · "+dur(margin)+" spare" : "At risk · "+dur(-margin)+" over"}</span>
+      <div class="sub">if ${STREAMS} streams keep working from now</div>
+    </div>`;
+}
+
+/* ---------- needs attention ---------- */
+function renderAttention(M){
+  const open = M.tasks.filter(x=>x.s!=="done");
+  const items = DATA.connectors.filter(c=>["pending","decision"].includes(connStatus(c))).map(c=>{
+    const needers = open.filter(x=>(x.t.needs||[]).includes(c.id) && !x.t.optional);
+    const only = needers.filter(x=>x.missing.length===1 && x.missing[0]===c.id).length;
+    return {c, s:connStatus(c), needers, only};
+  }).sort((a,b)=>b.needers.length-a.needers.length);
+  $("attnCount").textContent = items.length ? items.length + " to resolve" : "all clear";
+  if (!items.length){
+    $("attention").innerHTML = `<div class="card allclear">Nothing is blocked — every required connector is ready.</div>`;
+  } else {
+    $("attention").innerHTML = `<div class="attn">` + items.map(({c,s,needers,only})=>{
+      const verb = s==="decision" ? "Decide" : "Resolve";
+      const shown = needers.slice(0,5);
+      const n = needers.length;
+      return `<div class="card act ${s}">
+        <div class="act-top">
+          <h3>${verb}: ${esc(c.name)}</h3>
+          <span class="pill s-${s}" data-conn="${c.id}" role="button" tabindex="0" title="Click to change connector status">${s}</span>
+        </div>
+        <div class="why">${esc(c.note||"")}</div>
+        <div class="meta">${whoChip(c.owner)}
+          ${n ? `<span class="unblocks">blocks ${n} task${n>1?"s":""}</span>${only && only<n ? `<span>(${only} unblocked by this alone)</span>` : ""}` : `<span>no tasks waiting</span>`}
+        </div>
+        ${n ? `<ul>${shown.map(x=>`<li><span class="chip ph">${esc(phaseShort(x.phase.name))}</span><span>${esc(x.t.t)}</span></li>`).join("")}${n>shown.length?`<li><span class="empty">+ ${n-shown.length} more</span></li>`:""}</ul>` : ""}
+      </div>`;
+    }).join("") + `</div>`;
+  }
+  const opt = DATA.connectors.filter(c=>connStatus(c)==="optional");
+  if (opt.length){
+    $("attention").innerHTML += `<div class="minor">Optional, not blocking: ${opt.map(c=>`<span class="pill s-optional" data-conn="${c.id}" role="button" tabindex="0" title="Click to change">optional</span> ${esc(c.name)} ${whoChip(c.owner)}`).join(" · ")}</div>`;
+  }
+}
+
+/* ---------- now / next ---------- */
+function groupBody(list){
+  const etas = [...new Set(list.map(x=>x.t.eta||""))];
+  const shared = etas.length===1 && etas[0] && list.length>1 ? etas[0] : "";
+  const MAX = 6, shown = list.slice(0,MAX);
+  return (shared?`<span class="eta" style="margin:-2px 0 6px">ETA ${esc(shared)} each</span>`:"") +
+    `<ul>${shown.map(x=>`<li>${esc(x.t.t)}${!shared&&x.t.eta?`<span class="eta">ETA ${esc(x.t.eta)}</span>`:""}</li>`).join("")}` +
+    (list.length>MAX?`<li class="empty">+ ${list.length-MAX} more (filter by owner below)</li>`:"") + `</ul>`;
+}
+function renderNowNext(M){
+  const doing = M.tasks.filter(x=>x.s==="doing");
+  const groups = {};
+  doing.forEach(x=>(groups[x.owner] ||= []).push(x));
+  const order = Object.keys(groups).sort((a,b)=>{
+    const ia=OWNERS.indexOf(a), ib=OWNERS.indexOf(b);
+    return (ia<0?99:ia)-(ib<0?99:ib);
+  });
+  const next = M.tasks.filter(x=>x.s==="todo" && !x.t.optional).slice(0,6);
+  $("nownext").innerHTML = `
+    <div class="card">
+      <h3><span class="pill s-doing" style="cursor:default;min-width:0">doing</span> In progress right now · ${doing.length}</h3>
+      ${doing.length ? `<div class="ogroups">${order.map(o=>`
+        <div class="ogroup">${whoChip(o)} <span class="empty">· ${groups[o].length}</span>
+          ${groupBody(groups[o])}
+        </div>`).join("")}</div>` : `<div class="empty">Nothing marked in progress.</div>`}
+    </div>
+    <div class="card next">
+      <h3><span class="pill s-todo" style="cursor:default;min-width:0">todo</span> Up next (unblocked)</h3>
+      ${next.length ? `<ol>${next.map((x,i)=>`<li><span class="n">${i+1}</span><div>${esc(x.t.t)}
+        <div class="m">${whoChip(x.t.who)}<span class="chip ph">${esc(phaseShort(x.phase.name))}</span>${x.t.est!=null?`<span class="empty">${x.t.est} h</span>`:""}${x.t.adaption?'<span class="chip adaption">Adaption</span>':""}</div></div></li>`).join("")}</ol>`
+        : `<div class="empty">No unblocked to-do tasks.</div>`}
+    </div>`;
+}
+
+/* ---------- timeline ---------- */
+function renderTimeline(M){
+  const now = new Date();
+  const f = Math.min(1, Math.max(0, (now-T0)/(HOURS*3600e3)));
+  const rows = DATA.phases.map((p,pi)=>{
+    if (!p.win) return "";
+    const ts = M.tasks.filter(x=>x.pi===pi);
+    const estAll = ts.reduce((a,x)=>a+(x.t.est||1),0);
+    const estDone = ts.filter(x=>x.s==="done").reduce((a,x)=>a+(x.t.est||1),0);
+    const fill = estAll ? Math.round(estDone/estAll*100) : 0;
+    const allDone = ts.every(x=>x.s==="done" || x.t.optional);
+    const late = !allDone && now > addH(T0,p.win[1]);
+    const l = p.win[0]/HOURS*100, w = Math.max(1.5,(p.win[1]-p.win[0])/HOURS*100);
+    return `<div class="tl-row"><div class="name" title="${esc(p.name)}">${esc(p.name.replace(/^Phase (\d+) — /,"P$1 · "))}</div>
+      <div class="track"><div class="seg ${allDone?"all":""} ${late?"late":""}" style="left:${l}%;width:${w}%" title="${esc(p.name)}: ${fmt(addH(T0,p.win[0]))} → ${fmt(addH(T0,p.win[1]))} · ${fill}% done${late?" · past its window":""}"><i style="width:${fill}%"></i><span>${fill}%</span></div></div></div>`;
+  }).join("");
+  const ticks = [0,6,12,18,24,30,36,42,48].map(h=>`<b style="left:${h/HOURS*100}%">+${h}h<small>${fmtT(addH(T0,h))}</small></b>`).join("");
+  $("timeline").innerHTML = rows + `<div class="axis"><div></div><div class="ticks">${ticks}</div></div>` +
+    (now>=T0 && now<=DEADLINE ? `<div class="nowline" style="--f:${f}" title="Now: ${fmt(now)}"></div>` : "");
+}
+
+/* ---------- filters + phases ---------- */
+function filters(){
+  return {q:$("q").value.trim().toLowerCase(), owner:$("fOwner").value, status:$("fStatus").value, ad:$("fAd").checked};
+}
+function matches(x,F){
+  if (F.owner && x.owner!==F.owner) return false;
+  if (F.status==="open" && x.s==="done") return false;
+  if (F.status && F.status!=="open" && x.s!==F.status) return false;
+  if (F.ad && !x.t.adaption) return false;
+  if (F.q && !(x.t.t+" "+(x.t.who||"")+" "+(x.t.eta||"")).toLowerCase().includes(F.q)) return false;
+  return true;
+}
+function renderPhases(M){
+  const F = filters();
+  const active = !!(F.q||F.owner||F.status||F.ad);
+  let shownCount = 0;
+  const html = DATA.phases.map((p,pi)=>{
+    const ts = M.tasks.filter(x=>x.pi===pi);
+    const vis = ts.filter(x=>matches(x,F));
+    shownCount += vis.length;
+    if (active && !vis.length) return "";
+    const done = ts.filter(x=>x.s==="done").length;
+    const doing = ts.filter(x=>x.s==="doing").length;
+    const blocked = ts.filter(x=>x.s==="blocked").length;
+    const left = ts.reduce((a,x)=>a+x.left,0);
+    const pct = Math.round(done/ts.length*100);
+    const allDone = done===ts.length;
+    const open = active ? true : (saved["open:"+pi]!==undefined ? saved["open:"+pi]!==false : !allDone);
+    const rows = vis.map(x=>{
+      const t = x.t;
+      const blockers = x.missing.map(id=>`<span class="chip blk" title="Waiting on connector">needs ${esc(connById[id]?connById[id].name:id)}</span>`).join("");
+      const eta = x.s==="done" ? "done" : x.s==="blocked" ? "waiting on "+x.missing.length+" connector"+(x.missing.length>1?"s":"") : (t.eta||"");
+      return `<div class="trow ${x.s} ${t.adaption?"adaption":""}">
+        <div><span class="pill s-${x.s}" data-task="${pi}:${x.ti}" role="button" tabindex="0" title="${x.s==="blocked"?"Blocked by a connector — click cycles the underlying status ("+esc(rawTask(t,pi,x.ti))+")":"Click to change status"}">${STATUS_LABEL[x.s]}</span></div>
+        <div><div class="tname">${esc(t.t)}</div>${(t.adaption||t.optional||blockers)?`<div class="tchips">${t.adaption?'<span class="chip adaption">Adaption</span>':""}${t.optional?'<span class="chip opt">optional</span>':""}${blockers}</div>`:""}</div>
+        <div>${whoChip(t.who)}</div>
+        <div class="est">${t.est!=null?t.est+" h":""}</div>
+        <div class="teta ${x.s==="blocked"?"blk":""}">${esc(eta)}</div>
+      </div>`;
+    }).join("");
+    return `<div class="card phase ${open?"open":""} ${allDone?"alldone":""}">
+      <div class="phead" data-toggle="${pi}" role="button" tabindex="0" aria-expanded="${open}">
+        <span class="chev">&#9654;</span>
+        <div><h3>${esc(p.name)}${allDone?" · complete":""}</h3>
+          <div class="pm"><span>${p.win?fmt(addH(T0,p.win[0]))+" → "+fmt(addH(T0,p.win[1])):""}</span><span>${left.toFixed(1)} h left</span></div></div>
+        <div class="badges">${doing?`<span class="s-doing">${doing} doing</span>`:""}${blocked?`<span class="s-blocked">${blocked} blocked</span>`:""}</div>
+        <div class="prog">${done}/${ts.length} done · ${pct}%<div class="bar sm"><i class="f-done" style="width:${pct}%"></i></div></div>
+      </div>
+      <div class="tasks">
+        <div class="thead"><span>Status</span><span>Task</span><span>Owner</span><span class="r">Est</span><span>ETA</span></div>
+        ${rows || '<div class="trow"><div></div><div class="empty">No tasks match the filters</div></div>'}
+      </div>
+    </div>`;
+  }).join("");
+  $("phases").innerHTML = html || `<div class="card" style="padding:16px"><span class="empty">No tasks match the filters.</span></div>`;
+  $("fnote").textContent = active ? `${shownCount} of ${M.total} tasks` : "";
+}
+
+/* ---------- connectors list ---------- */
+function renderConnectors(M){
+  const rank = {pending:0,decision:1,optional:2,ready:3};
+  const list = DATA.connectors.slice().sort((a,b)=>rank[connStatus(a)]-rank[connStatus(b)]);
+  $("connectors").innerHTML = list.map(c=>{
+    const s = connStatus(c);
+    return `<div class="crow"><div><span class="pill s-${s}" data-conn="${c.id}" role="button" tabindex="0" title="Click to change">${s}</span></div>
+      <div><b>${esc(c.name)}</b><div class="note">${esc(c.note||"")}</div></div>
+      <div>${c.owner && c.owner!=="—" ? whoChip(c.owner) : ""}</div></div>`;
+  }).join("");
+}
+
+function render(){
+  const M = buildModel();
+  renderGlance(M); renderAttention(M); renderNowNext(M); renderTimeline(M); renderPhases(M); renderConnectors(M);
+}
+
+/* ---------- wiring ---------- */
+(function initFilters(){
+  const owners = [...new Set(DATA.phases.flatMap(p=>p.tasks.map(t=>ownerOf(t.who))))]
+    .sort((a,b)=>{const ia=OWNERS.indexOf(a), ib=OWNERS.indexOf(b); return (ia<0?99:ia)-(ib<0?99:ib);});
+  $("fOwner").innerHTML = `<option value="">All owners</option>` + owners.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join("");
+})();
+function activate(target){
+  const c = target.closest("[data-conn]");
   if (c){ const id=c.dataset.conn, cur=connStatus(connById[id]);
-    saved["c:"+id]=CONN_CYCLE[(CONN_CYCLE.indexOf(cur)+1)%CONN_CYCLE.length]; save(); return render(); }
-  const t = e.target.closest("[data-task]");
+    saved["c:"+id]=CONN_CYCLE[(CONN_CYCLE.indexOf(cur)+1)%CONN_CYCLE.length]; save(); render(); return true; }
+  const t = target.closest("[data-task]");
   if (t){ const [pi,ti]=t.dataset.task.split(":").map(Number), task=DATA.phases[pi].tasks[ti];
-    const cur=rawTask(task,pi,ti); saved[taskKey(pi,ti)]=TASK_CYCLE[(TASK_CYCLE.indexOf(cur)+1)%TASK_CYCLE.length]; save(); return render(); }
-  const h = e.target.closest("[data-toggle]");
-  if (h){ const pi=h.dataset.toggle; saved["open:"+pi] = saved["open:"+pi]===false; save(); return render(); }
+    const cur=rawTask(task,pi,ti); saved[taskKey(pi,ti)]=TASK_CYCLE[(TASK_CYCLE.indexOf(cur)+1)%TASK_CYCLE.length]; save(); render(); return true; }
+  const h = target.closest("[data-toggle]");
+  if (h){ const pi=h.dataset.toggle; const isOpen = h.parentElement.classList.contains("open");
+    saved["open:"+pi] = !isOpen; save(); render(); return true; }
+  return false;
+}
+document.addEventListener("click", e=>{ activate(e.target); });
+document.addEventListener("keydown", e=>{
+  if ((e.key==="Enter"||e.key===" ") && e.target.matches("[data-conn],[data-task],[data-toggle]")){ e.preventDefault(); activate(e.target); }
 });
-document.getElementById("filter").onchange = render;
-document.getElementById("expand").onclick = ()=>{DATA.phases.forEach((_,i)=>saved["open:"+i]=true);save();render();};
-document.getElementById("collapse").onclick = ()=>{DATA.phases.forEach((_,i)=>saved["open:"+i]=false);save();render();};
-document.getElementById("reset").onclick = ()=>{ if(confirm("Reset all saved statuses to defaults?")){saved={};save();render();} };
+["q","fOwner","fStatus","fAd"].forEach(id=>{ $(id).addEventListener("input", render); $(id).addEventListener("change", render); });
+$("expand").onclick = ()=>{DATA.phases.forEach((_,i)=>saved["open:"+i]=true);save();render();};
+$("collapse").onclick = ()=>{DATA.phases.forEach((_,i)=>saved["open:"+i]=false);save();render();};
+$("reset").onclick = ()=>{ if(confirm("Reset all saved statuses to defaults?")){saved={};save();render();} };
 render();
+setInterval(()=>{ const M=buildModel(); renderGlance(M); renderTimeline(M); }, 30000);
 </script>
 </body>
+</html>
