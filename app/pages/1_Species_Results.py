@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import plotly.graph_objects as go
+import pandas as pd
 import streamlit as st
 
 from data import load_bundle, render_sidebar_controls, resolve_media, source_badge
@@ -16,6 +17,9 @@ from theme import (
     chip_html,
     plausibility_chip,
     render_header,
+    specimen_html,
+    ALERT,
+    LICHEN,
     style_plotly,
 )
 
@@ -158,19 +162,20 @@ with col_det:
 
         common = row.get("pred_common") or "Noise / unlabelled"
         sci = row.get("pred_label") or "—"
+        ts_txt = row["timestamp_dt"].strftime("%d %b %Y, %H:%M") if pd.notna(row.get("timestamp_dt")) else "time unknown"
         st.markdown(
-            f"<div class='btc-card'>"
-            f"<div style='display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0.2rem 1rem;'>"
-            f"<div><span style='font-family:var(--btc-serif);font-size:1.3rem;font-weight:600;color:#17211c;'>{common}</span> "
-            f"<span style='font-size:0.84rem;font-style:italic;color:#4b5750;'>{sci}</span></div>"
-            f"<span class='btc-id'>{row['obs_id']}</span>"
-            f"</div>"
-            f"<div style='margin-top:0.35rem;'>"
-            f"{bucket_chip(row['bucket'])}"
-            f"{plausibility_chip(row['plausibility'], float(row['geo_prior']))}"
-            f"{chip_html('Conflict', '#a3392a', '#f4e2dd', 'Audio and image models are both confident but disagree.') if row.get('conflict') else ''}"
-            f"{chip_html(str(row['modality']).capitalize(), '#1f4d3a', '#e8eae2', 'Input modality: audio, image, or fused.')}"
-            f"</div></div>",
+            specimen_html(
+                catalogue=row["obs_id"],
+                common=common,
+                sci=sci,
+                meta=f"Site {row['site_id']} &nbsp;/&nbsp; {ts_txt} &nbsp;/&nbsp; {str(row['modality']).capitalize()}",
+                chips=(
+                    f"{bucket_chip(row['bucket'])}"
+                    f"{plausibility_chip(row['plausibility'], float(row['geo_prior']))}"
+                    f"{chip_html('Conflict', ALERT, None, 'Audio and image models are both confident but disagree.') if row.get('conflict') else ''}"
+                ),
+                note=str(row.get("explanation") or ""),
+            ),
             unsafe_allow_html=True,
         )
 
@@ -218,18 +223,18 @@ with col_det:
         cset = row["conformal_set"] if isinstance(row["conformal_set"], list) else []
         if cset:
             chips = "".join(
-                chip_html(sp, "#1f4d3a", "#e8eae2", "Included in 90% conformal prediction set.")
+                chip_html(sp, LICHEN, None, "Included in 90% conformal prediction set.")
                 for sp in cset
             )
         else:
             chips = chip_html(
                 "Empty set → possibly new / noise",
                 BUCKET_COLORS["possibly_new"],
-                "#f2e1ea",
+                None,
                 "An empty 90% conformal set means no known species is statistically plausible.",
             )
         st.markdown(
-            f"<div style='font-size:0.8rem;font-weight:600;color:#4b5750;margin-bottom:0.2rem;'>"
+            f"<div style='font-size:0.8rem;font-weight:600;color:#9fb3a8;margin-bottom:0.2rem;'>"
             f"90% conformal set</div>{chips}",
             unsafe_allow_html=True,
         )
@@ -247,19 +252,13 @@ with col_det:
             i_txt = f"{i_cf:.1%}" if i_cf is not None and i_cf == i_cf else "—"
             st.metric("Image prediction", i_txt, delta=i_lbl, delta_color="off", help="Camera-trap vision model top prediction and confidence.")
 
-        # Explanation text
-        if row.get("explanation"):
-            st.markdown(
-                f'<div class="btc-expl"><b>Why:</b> {row["explanation"]}</div>',
-                unsafe_allow_html=True,
-            )
 
         # 3 nearest known examples
         neighbors = row["neighbors"] if isinstance(row["neighbors"], list) else []
         if neighbors:
             n_df = df[df["obs_id"].isin(neighbors)][["obs_id", "pred_common", "site_id", "confidence"]]
             st.markdown(
-                "<div style='font-size:0.8rem;font-weight:600;color:#4b5750;margin-top:0.35rem;'>"
+                "<div style='font-size:0.8rem;font-weight:600;color:#9fb3a8;margin-top:0.35rem;'>"
                 "3 nearest known examples</div>",
                 unsafe_allow_html=True,
             )

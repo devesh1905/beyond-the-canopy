@@ -11,6 +11,7 @@ from theme import (
     BUCKET_COLORS,
     HEADER_GREEN,
     apply_theme,
+    CLUSTER_COLORS,
     chip_html,
     render_header,
     render_kpi,
@@ -78,10 +79,10 @@ with col_map:
 
     if color_by == "Cluster ID":
         clu_palette = {
-            f"Cluster {int(cid)}": px.colors.qualitative.Bold[i % len(px.colors.qualitative.Bold)]
+            f"Cluster {int(cid)}": CLUSTER_COLORS[i % len(CLUSTER_COLORS)]
             for i, cid in enumerate(sorted(df_clu["cluster_id"].unique().tolist()))
         }
-        clu_palette["Known / unclustered"] = "#cdd1c9"
+        clu_palette["Known / unclustered"] = "rgba(159,179,168,0.28)"
         fig = px.scatter(
             df_umap,
             x="x",
@@ -113,18 +114,18 @@ with col_map:
                 x=df_clu["umap_x"],
                 y=df_clu["umap_y"],
                 mode="markers+text",
-                marker=dict(size=18, color="rgba(168,80,127,0.14)", line=dict(color="#1f4d3a", width=1.6)),
+                marker=dict(size=20, color="rgba(197,225,122,0.06)", line=dict(color="#c5e17a", width=1.2)),
                 text=[f"C{int(c)}" for c in df_clu["cluster_id"]],
                 textposition="top center",
-                textfont=dict(size=11, color="#1f4d3a"),
+                textfont=dict(size=11, color="#c5e17a", family="JetBrains Mono, monospace"),
                 name="Cluster centres",
                 hovertemplate="<b>Cluster %{text}</b><extra></extra>",
             )
         )
 
     style_plotly(fig, height=430, margin=dict(l=12, r=12, t=12, b=16))
-    fig.update_xaxes(title="UMAP 1", showgrid=True, gridcolor="#e1e4db")
-    fig.update_yaxes(title="UMAP 2", showgrid=True, gridcolor="#e1e4db")
+    fig.update_xaxes(title="UMAP 1", showgrid=True)
+    fig.update_yaxes(title="UMAP 2", showgrid=True)
     sel_event = st.plotly_chart(fig, width="stretch", on_select="rerun", selection_mode="points")
 
 with col_info:
@@ -160,9 +161,9 @@ with col_info:
         art_flag = bool(crow.get("artefact_flag", False))
         st.markdown(
             f"<div class='btc-card'>"
-            f"<div style='font-size:1.0rem;font-weight:700;color:{HEADER_GREEN};'>Cluster #{int(crow['cluster_id'])}</div>"
+            f"<div style='font-family:var(--btc-display);font-size:1.45rem;color:#e4ede5;'>Cluster {int(crow['cluster_id'])}</div>"
             f"<div style='margin:0.25rem 0 0.35rem 0;'>"
-            f"{chip_html('Top guess: ' + str(crow['top_guess']), BUCKET_COLORS['possibly_new'], '#f2e1ea', 'Closest taxonomic or acoustic hypothesis for this cluster.')}"
+            f"{chip_html('Top guess: ' + str(crow['top_guess']), BUCKET_COLORS['possibly_new'], None, 'Closest taxonomic or acoustic hypothesis for this cluster.')}"
             f"</div></div>",
             unsafe_allow_html=True,
         )

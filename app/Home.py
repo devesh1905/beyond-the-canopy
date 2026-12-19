@@ -104,7 +104,7 @@ with col_donut:
                 hole=0.7,
                 marker=dict(
                     colors=[BUCKET_COLORS[b] for b in BUCKET_ORDER],
-                    line=dict(color="#f3f4ef", width=3),
+                    line=dict(color="#0b1512", width=3),
                 ),
                 textinfo="none",
                 sort=False,
@@ -114,11 +114,11 @@ with col_donut:
         ]
     )
     fig_donut.add_annotation(
-        text=f"{n_obs:,}<br><span style='font-size:12px;color:#4b5750'>observations</span>",
+        text=f"{n_obs:,}<br><span style='font-size:12px;color:#9fb3a8'>observations</span>",
         x=0.5,
         y=0.5,
         showarrow=False,
-        font=dict(size=26, color="#17211c"),
+        font=dict(size=30, color="#e4ede5", family="Fraunces, Georgia, serif"),
     )
     style_plotly(fig_donut, height=220, margin=dict(l=8, r=8, t=4, b=4))
     fig_donut.update_layout(showlegend=False)
@@ -162,7 +162,7 @@ with col_map:
             },
             zoom=9.2,
             center=dict(lat=float(map_df["lat"].mean()), lon=float(map_df["lon"].mean())),
-            map_style="carto-positron",
+            map_style="carto-darkmatter",
         )
         fig_map.update_traces(marker=dict(size=9, opacity=0.85))
         style_plotly(fig_map, height=300, margin=dict(l=0, r=0, t=6, b=0))
@@ -173,7 +173,7 @@ with col_map:
                 y=0.02,
                 xanchor="left",
                 x=0.01,
-                bgcolor="rgba(255,255,255,0.88)",
+                bgcolor="rgba(11,21,18,0.85)",
                 title=None,
             )
         )

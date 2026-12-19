@@ -12,6 +12,8 @@ from theme import (
     HEADER_GREEN,
     apply_theme,
     plausibility_chip,
+    HEAT_SCALE,
+    SERIES_COLORS,
     render_header,
     render_kpi,
     style_plotly,
@@ -72,7 +74,7 @@ fig_ts = px.line(
     color="group",
     markers=True,
     labels={"week": "Week", "count": "Detections", "group": "Species group"},
-    color_discrete_sequence=["#2b8a6e", "#d0962a", "#a8507f", "#3d6f99", "#8b918b"],
+    color_discrete_sequence=SERIES_COLORS,
 )
 fig_ts.update_traces(line=dict(width=2.5), marker=dict(size=6))
 style_plotly(fig_ts, height=270, margin=dict(l=20, r=20, t=18, b=28))
@@ -90,12 +92,12 @@ with col_hm:
     )
     fig_hm = px.imshow(
         hm,
-        color_continuous_scale="YlGn",
+        color_continuous_scale=HEAT_SCALE,
         aspect="auto",
         labels=dict(x="Site", y="Species", color="Count"),
     )
     style_plotly(fig_hm, height=390, margin=dict(l=12, r=12, t=14, b=40))
-    fig_hm.update_xaxes(tickangle=-35, tickfont=dict(size=10))
+    fig_hm.update_xaxes(tickangle=-35, tickfont=dict(size=10), type="category")
     fig_hm.update_yaxes(tickfont=dict(size=10))
     st.plotly_chart(fig_hm, width="stretch")
 
@@ -112,11 +114,11 @@ with col_un:
             name = row["pred_common"] or row["pred_label"]
             st.markdown(
                 f"<div class='btc-card' style='margin-bottom:0.42rem;padding:0.55rem 0.72rem;'>"
-                f"<div style='display:flex;justify-content:space-between;align-items:center;'>"
-                f"<span style='font-weight:700;font-size:0.86rem;color:{HEADER_GREEN};'>{name}</span>"
-                f"<span style='font-size:0.74rem;color:#4b5750;'>{row['obs_id']} · {row['site_id']}</span>"
+                f"<div style='display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0.15rem 1rem;'>"
+                f"<span style='font-family:var(--btc-display);font-size:1.08rem;color:#e4ede5;'>{name}</span>"
+                f"<span class='btc-id'>{row['obs_id']} / {row['site_id']}</span>"
                 f"</div>"
-                f"<div style='font-size:0.77rem;color:#2a332e;margin-top:0.16rem;'>"
+                f"<div style='font-size:0.77rem;color:#9fb3a8;margin-top:0.2rem;'>"
                 f"Conf <b>{row['confidence']:.0%}</b> · Geo-prior <b>{row['geo_prior']:.2f}</b> · "
                 f"Unusual score <b>{row['unusual_score']:.2f}</b> &nbsp;"
                 f"{plausibility_chip(row['plausibility'])}"

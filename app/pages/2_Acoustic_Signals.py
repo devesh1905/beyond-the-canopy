@@ -76,7 +76,7 @@ fig_hist = px.histogram(
 fig_hist.add_vline(
     x=0.65,
     line_dash="dash",
-    line_color="#4b5750",
+    line_color="#c5e17a",
     annotation_text="Rejection threshold (~0.65)",
     annotation_position="top right",
 )
@@ -109,8 +109,8 @@ else:
             title = row["pred_common"] or "Noise / unknown"
             st.markdown(
                 f"<div class='btc-card' style='margin-bottom:0.35rem;'>"
-                f"<div style='font-weight:700;font-size:0.88rem;color:{HEADER_GREEN};'>{title}</div>"
-                f"<div style='font-size:0.74rem;color:#4b5750;margin:0.15rem 0;'>"
+                f"<div style='font-family:var(--btc-display);font-size:1.15rem;color:#e4ede5;'>{title}</div>"
+                f"<div style='font-size:0.74rem;color:#9fb3a8;margin:0.15rem 0 0.35rem 0;'>"
                 f"{row['obs_id']} · {row['site_id']} · noise {row['noise_score']:.2f} · OOD {row['ood_score']:.2f}σ</div>"
                 f"{bucket_chip(row['bucket'])}"
                 f"</div>",
@@ -135,9 +135,9 @@ else:
         with ncols[idx % 3]:
             st.markdown(
                 f"<div class='btc-card' style='margin-bottom:0.28rem;'>"
-                f"<div style='font-weight:700;font-size:0.84rem;color:{BUCKET_COLORS['noise']};'>"
+                f"<div style='font-weight:500;font-size:0.86rem;color:#a9bac3;'>"
                 f"Rejected: {row['obs_id']}</div>"
-                f"<div style='font-size:0.74rem;color:#4b5750;'>"
+                f"<div style='font-size:0.76rem;color:#9fb3a8;'>"
                 f"{row['site_id']} · noise score <b>{row['noise_score']:.2f}</b></div>"
                 f"</div>",
                 unsafe_allow_html=True,

@@ -165,7 +165,7 @@ if view_mode == "Image grid":
             st.markdown(
                 f"<div style='font-size:0.8rem;line-height:1.25;margin-bottom:0.55rem;'>"
                 f"<b>{title}</b> ({row['confidence']:.0%})<br>"
-                f"<span style='color:#4b5750;'>{row['burst_id']} · {ts_str}</span><br>"
+                f"<span style='color:#9fb3a8;'>{row['burst_id']} · {ts_str}</span><br>"
                 f"{bucket_chip(row['bucket'])}{plausibility_chip(row['plausibility'])}"
                 f"</div>",
                 unsafe_allow_html=True,
