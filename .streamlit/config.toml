@@ -14,3 +14,6 @@ codeFont = "JetBrains Mono:https://fonts.googleapis.com/css2?family=JetBrains+Mo
 [theme.sidebar]
 backgroundColor = "#07100d"
 secondaryBackgroundColor = "#11211b"
+
+[client]
+toolbarMode = "viewer"

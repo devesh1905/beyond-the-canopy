@@ -273,8 +273,12 @@ def main():
         b = bucket[i]
         if b == "noise":
             return f"Rejected as non-animal sound (noise score {ns[i]:.2f})."
-        txt = (f"Closest known species: {nm} ({pconf[i]:.0%} calibrated). "
-               f"90% set has {len(sets[i])} species. Unfamiliarity z = {oz[i]:.1f} (threshold {th.t_ood:.1f}).")
+        k = len(sets[i])
+        set_txt = ("No trained species is plausible at 90% confidence." if k == 0 else
+                   "It is the only species plausible at 90% confidence." if k == 1 else
+                   f"{k} species are plausible at 90% confidence.")
+        txt = (f"Closest known species: {nm} ({pconf[i]:.0%} calibrated). {set_txt} "
+               f"Unfamiliarity z = {oz[i]:.1f} (threshold {th.t_ood:.1f}).")
         if b == "possibly_new":
             txt += " Unlike any trained species" + (f"; part of unknown cluster {cl_id[i]} ({size[i]} obs)." if cl_id[i] >= 0 else ".")
         if p_geo[i] < 0.1:

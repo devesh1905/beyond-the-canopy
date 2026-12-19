@@ -253,7 +253,10 @@ def apply_theme() -> None:
         }}
         ::selection {{ background: {LICHEN}; color: {NIGHT}; }}
         [data-testid="stDecoration"] {{ display: none; }}
-        [data-testid="stHeader"] {{ background: transparent; }}
+        [data-testid="stHeader"] {{ background: transparent; height: 0; min-height: 0; }}
+        [data-testid="stToolbar"], [data-testid="stDeployButton"], [data-testid="stAppDeployButton"],
+        [data-testid="stMainMenu"], [data-testid="stStatusWidget"] {{ display: none !important; }}
+        .js-plotly-plot .modebar-container, .modebar {{ display: none !important; }}
         [data-testid="stCaptionContainer"], .stApp small {{ color: {INK_MUTED}; }}
 
         .block-container {{

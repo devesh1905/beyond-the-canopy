@@ -123,6 +123,8 @@ with col_tbl:
             "priority",
         ]
     ].copy()
+    for c in ("pred_common", "pred_label", "site_id"):
+        table_df[c] = table_df[c].astype(object).where(table_df[c].notna(), "—").astype(str).replace({"None": "—", "nan": "—"})
     table_df["timestamp"] = filt["timestamp_dt"].dt.strftime("%Y-%m-%d %H:%M").fillna("—")
     event = st.dataframe(
         table_df,
@@ -142,7 +144,7 @@ with col_tbl:
                 "Conf",
                 min_value=0.0,
                 max_value=1.0,
-                format="%.0f%%",
+                format="percent",
                 help="Calibrated confidence of the top prediction.",
             ),
             "geo_prior": st.column_config.NumberColumn("Geo", format="%.2f", width="small"),
