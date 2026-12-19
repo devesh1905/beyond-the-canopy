@@ -45,7 +45,7 @@ Camera image ─► MegaDetector v1000 (blank?) ─► crop ─► BioCLIP 2 + D
 | Overlapping calls | **Multi-label** heads, 5 s windows with 1–2 s hop, Mixup/Sumix | Perch's built-in softmax head (splits overlapping calls); MixIT on everything (only on flagged demo clips) |
 | Camera detection | **MegaDetector v1000** (cedar = fast, redwood = accurate) + burst voting; tiling only on empty/borderline frames | — |
 | Image ID | **BioCLIP 2** zero-shot on Nilgiris checklist + Adaption-generated descriptions → small probe; **SpeciesNet** `--country IND` as baseline | BioCLIP 2.5 Huge (too heavy for T4) |
-| Image embedding (clustering) | **DINOv3 ViT-L/16** | DINOv2 (superseded) |
+| Image embedding (clustering) | **BioCLIP 2 first** (ID + heads + OOD + clustering in one). Optional 2nd: **DINOv3 ViT-L/16 via timm** `timm/vit_large_patch16_dinov3.lvd1689m` (not gated) — keep only if it raises DBCV | DINOv2 (superseded); meta's gated HF repo (not needed) |
 | Heads | Cosine/prototype + logit-adjusted LR/MLP; 3–5 head mini-ensemble; **Cleanlab** label cleaning; GroupKFold by site | Plain softmax LR |
 | Smoothing | Audio: weights [0.1, 0.2, 0.4, 0.2, 0.1] over neighbouring windows; Camera: pool across burst | — |
 | Unlabelled data | **1 round pseudo-labelling** (keep only if BirdNET & Perch agree; sharpen p²) + active learning (label 20–50, retrain) | — |
@@ -113,7 +113,7 @@ Full task list with blockers → [progress.html](progress.html).
 |---|---|---|
 | Kaggle CLI install | Claude | All Kaggle tasks |
 | Accept BirdCLEF 2024 rules | You | Audio data + embeddings |
-| DINOv3 approval + `hf auth login` | You | Image clustering embeddings |
+| ~~DINOv3 approval~~ | — | Not needed: timm copy is ungated |
 | Full Adaption referral link + all members register | Team | All Adaption tasks (credits) |
 | Adaption API docs / access method | You | Scripted Adaption use (else web app via Brave) |
 | Colab route decision | You | Backup GPU only — not critical |
