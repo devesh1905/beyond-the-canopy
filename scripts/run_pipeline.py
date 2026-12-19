@@ -108,6 +108,7 @@ def main():
     ap.add_argument("--modality", default="audio")
     ap.add_argument("--min-per-class", type=int, default=5)
     ap.add_argument("--holdout", type=float, default=0.2)
+    ap.add_argument("--extra", nargs="*", default=[], help="extra query sets name=path.parquet (e.g. stress tests)")
     ap.add_argument("--seg", type=int, default=30, help="soundscape segment length (s)")
     ap.add_argument("--alpha", type=float, default=0.1, help="conformal miscoverage (0.1 -> 90%% sets)")
     ap.add_argument("--max-umap", type=int, default=6000)
@@ -203,6 +204,10 @@ def main():
     if a.soundscape:
         s_ids, Xs, nbs = pooled(a.soundscape, seg=a.seg)
         parts.append(("soundscape", s_ids, Xs, nbs, np.array([None] * len(s_ids), object)))
+    for spec in a.extra:
+        nm, path = spec.split("=", 1)
+        e_ids, Xe, nbe = pooled(path)
+        parts.append((nm, e_ids, Xe, nbe, np.array([None] * len(e_ids), object)))
     qset = np.concatenate([[p[0]] * len(p[1]) for p in parts])
     q_ids = np.concatenate([p[1] for p in parts])
     Q = np.vstack([p[2] for p in parts]).astype(np.float32)
