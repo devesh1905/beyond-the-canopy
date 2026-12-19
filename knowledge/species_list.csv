@@ -1,0 +1,371 @@
+scientific_name,common_name,group,family,gbif_n_records,in_birdclef2024,selection_reason
+Duttaphrynus melanostictus,Common Sunda Toad,Amphibia,Bufonidae,289,False,amphibia_ge3
+Rhacophorus malabaricus,Malabar Flying Frog,Amphibia,Rhacophoridae,165,False,amphibia_ge3
+Pseudophilautus wynaadensis,Dark-eared Bush Frog,Amphibia,Rhacophoridae,160,False,amphibia_ge3
+Raorchestes signatus,Boulenger's Bubble-Nest Frog,Amphibia,Rhacophoridae,110,False,amphibia_ge3
+Clinotarsus curtipes,Bicolored Frog,Amphibia,Ranidae,109,False,amphibia_ge3
+Rhacophorus lateralis,Boulenger's Small Flying Frog,Amphibia,Rhacophoridae,93,False,amphibia_ge3
+Pedostibes tuberculosus,Malabar Tree Toad,Amphibia,Bufonidae,84,False,amphibia_ge3
+Raorchestes akroparallagi,Variable Bush Frog,Amphibia,Rhacophoridae,82,False,amphibia_ge3
+Uperodon variegatus,Eluru Dot Frog,Amphibia,Microhylidae,70,False,amphibia_ge3
+Raorchestes ochlandrae,Kakkayam Bubble-nest Frog,Amphibia,Rhacophoridae,64,False,amphibia_ge3
+Raorchestes ponmudi,Large Ponmudi Bush Frog,Amphibia,Rhacophoridae,64,False,amphibia_ge3
+Uperodon triangularis,Malabar Dot Frog,Amphibia,Microhylidae,61,False,amphibia_ge3
+Polypedates maculatus,Chunam Frog,Amphibia,Rhacophoridae,60,False,amphibia_ge3
+Polypedates occidentalis,Charpa Tree Frog,Amphibia,Rhacophoridae,52,False,amphibia_ge3
+Raorchestes anili,Anil's Bush Frog,Amphibia,Rhacophoridae,48,False,amphibia_ge3
+Hoplobatrachus tigerinus,Indian Bullfrog,Amphibia,Dicroglossidae,47,False,amphibia_ge3
+Micrixalus saxicola,Black Torrent Frog,Amphibia,Micrixalidae,43,False,amphibia_ge3
+Uperodon taprobanicus,Ceylon Kaloula,Amphibia,Microhylidae,42,False,amphibia_ge3
+Ghatixalus variabilis,Green Frog of the Neelgherries,Amphibia,Rhacophoridae,41,False,amphibia_ge3
+Euphlyctis cyanophlyctis,Common skittering frog,Amphibia,Dicroglossidae,28,False,amphibia_ge3
+Raorchestes tinniens,Nilgiri Bubble-nest Frog,Amphibia,Rhacophoridae,27,False,must_have;amphibia_ge3
+Raorchestes chromasynchysi,Confusing Green Bush Frog,Amphibia,Rhacophoridae,25,False,amphibia_ge3
+Uperodon montanus,Jerdon's Narrow-mouthed Frog,Amphibia,Microhylidae,23,False,amphibia_ge3
+Duttaphrynus parietalis,Indian Toad,Amphibia,Bufonidae,20,False,amphibia_ge3
+Micrixalus phyllophilus,Nilgiri Dancing Frog,Amphibia,Micrixalidae,19,False,amphibia_ge3
+Raorchestes nerostagona,Kalpatta Yellow Bush Frog,Amphibia,Rhacophoridae,19,False,amphibia_ge3
+Indosylvirana intermedia,,Amphibia,Ranidae,18,False,amphibia_ge3
+Raorchestes glandulosus,Beautiful Bush Frog,Amphibia,Rhacophoridae,17,False,amphibia_ge3
+Minervarya rufescens,Malabar Wart Frog,Amphibia,Dicroglossidae,16,False,amphibia_ge3
+Indosylvirana flavescens,,Amphibia,Ranidae,13,False,amphibia_ge3
+Indosylvirana temporalis,,Amphibia,Ranidae,13,False,amphibia_ge3
+Uperodon systoma,Balloon Frog,Amphibia,Microhylidae,12,False,amphibia_ge3
+Raorchestes coonoorensis,Coonoor Bush Frog,Amphibia,Rhacophoridae,11,False,amphibia_ge3
+Raorchestes honnametti,Honnametti Bush Frog,Amphibia,Rhacophoridae,10,False,amphibia_ge3
+Microhyla ornata,Ant Frog,Amphibia,Microhylidae,9,False,amphibia_ge3
+Microhyla sholigari,Karnataka Rice Frog,Amphibia,Microhylidae,9,False,amphibia_ge3
+Minervarya agricola,Common Indian Cricket Frog,Amphibia,Dicroglossidae,9,False,amphibia_ge3
+Pseudophilautus variabilis,Variable Bubble-nest Frog,Amphibia,Rhacophoridae,9,False,amphibia_ge3
+Raorchestes tuberohumerus,Knob-handed bush frog,Amphibia,Rhacophoridae,8,False,amphibia_ge3
+Microhyla rubra,Densely spotted microhylid frog,Amphibia,Microhylidae,7,False,amphibia_ge3
+Nyctibatrachus vrijeuni,Sugantha-giri Wrinkled Fro,Amphibia,Nyctibatrachidae,7,False,amphibia_ge3
+Indirana beddomii,Beddome's Frog,Amphibia,Ranixalidae,6,False,amphibia_ge3
+Fejervarya limnocharis,Asian Grass Frog/Common Pond Frog/Field Frog/Grass Frog/Indian Rice Frog,Amphibia,Dicroglossidae,5,False,amphibia_ge3
+Ichthyophis beddomei,Beddome's Caecilian,Amphibia,Ichthyophiidae,5,False,amphibia_ge3
+Indirana paramakri,Rocky-terrain Leaping Frog,Amphibia,Ranixalidae,5,False,amphibia_ge3
+Nyctibatrachus kempholeyensis,Kempholey Night Frog,Amphibia,Nyctibatrachidae,5,False,amphibia_ge3
+Nyctibatrachus grandis,Wayanad Night Frog,Amphibia,Nyctibatrachidae,4,False,amphibia_ge3
+Hydrophylax malabaricus,,Amphibia,Ranidae,3,False,amphibia_ge3
+Minervarya nilagirica,Mudduraja cricket frog,Amphibia,Dicroglossidae,3,False,amphibia_ge3
+Raorchestes charius,Chari's Bush Frog,Amphibia,Rhacophoridae,3,False,amphibia_ge3
+Raorchestes ravii,Karnataka bubble-nest frog,Amphibia,Rhacophoridae,3,False,amphibia_ge3
+Nyctibatrachus indraneili,Indraneil's night frog,Amphibia,Nyctibatrachidae,0,False,must_have
+Acridotheres tristis,Common Myna,Aves,Sturnidae,68807,True,birdclef2024_x_gbif
+Corvus splendens,House Crow,Aves,Corvidae,67399,True,birdclef2024_x_gbif
+Pycnonotus cafer,Red-vented Bulbul,Aves,Pycnonotidae,63620,True,birdclef2024_x_gbif
+Corvus macrorhynchos,Large-billed Crow,Aves,Corvidae,60509,True,birdclef2024_x_gbif
+Pycnonotus jocosus,Red-whiskered Bulbul,Aves,Pycnonotidae,59843,True,birdclef2024_x_gbif
+Orthotomus sutorius,Common Tailorbird,Aves,Cisticolidae,54900,True,birdclef2024_x_gbif
+Psilopogon viridis,White-cheeked Barbet,Aves,Megalaimidae,54270,True,birdclef2024_x_gbif
+Halcyon smyrnensis,White-throated Kingfisher,Aves,Alcedinidae,53219,True,birdclef2024_x_gbif
+Pavo cristatus,Indian Peafowl,Aves,Phasianidae,53065,True,birdclef2024_x_gbif
+Centropus sinensis,Greater Coucal,Aves,Cuculidae,48077,True,birdclef2024_x_gbif
+Columba livia,Rock Pigeon,Aves,Columbidae,45529,True,birdclef2024_x_gbif
+Eudynamys scolopaceus,Asian Koel,Aves,Cuculidae,44088,True,birdclef2024_x_gbif
+Leptocoma zeylonica,Purple-rumped Sunbird,Aves,Nectariniidae,41910,True,birdclef2024_x_gbif
+Psittacula krameri,Rose-ringed Parakeet,Aves,Psittacidae,41235,True,birdclef2024_x_gbif
+Dicrurus macrocercus,Black Drongo,Aves,Dicruridae,41026,True,birdclef2024_x_gbif
+Ardeola grayii,Indian Pond-Heron,Aves,Ardeidae,40960,True,birdclef2024_x_gbif
+Dendrocitta vagabunda,Rufous Treepie,Aves,Corvidae,35629,True,birdclef2024_x_gbif
+Haliastur indus,Brahminy Kite,Aves,Accipitridae,31697,True,birdclef2024_x_gbif
+Cinnyris asiaticus,Purple Sunbird,Aves,Nectariniidae,30152,True,birdclef2024_x_gbif
+Vanellus indicus,Red-wattled Lapwing,Aves,Charadriidae,29221,True,birdclef2024_x_gbif
+Merops orientalis,Green Bee-eater,Aves,Meropidae,29131,True,birdclef2024_x_gbif
+Milvus migrans,Black Kite,Aves,Accipitridae,28458,True,birdclef2024_x_gbif
+Cypsiurus balasiensis,Asian Palm-Swift,Aves,Apodidae,27217,True,birdclef2024_x_gbif
+Prinia socialis,Ashy Prinia,Aves,Cisticolidae,27082,True,birdclef2024_x_gbif
+Dicaeum erythrorhynchos,Pale-billed Flowerpecker,Aves,Dicaeidae,27000,True,birdclef2024_x_gbif
+Dinopium benghalense,Black-rumped Flameback,Aves,Picidae,26551,True,birdclef2024_x_gbif
+Saxicola caprata,Pied Bushchat,Aves,Muscicapidae,26241,True,birdclef2024_x_gbif
+Acridotheres fuscus,Jungle Myna,Aves,Sturnidae,23585,True,birdclef2024_x_gbif
+Motacilla maderaspatensis,White-browed Wagtail,Aves,Motacillidae,22913,True,birdclef2024_x_gbif
+Egretta garzetta,Little Egret/Western Reef-Heron,Aves,Ardeidae,22307,True,birdclef2024_x_gbif
+Dicrurus paradiseus,Greater Racket-tailed Drongo,Aves,Dicruridae,22198,True,birdclef2024_x_gbif
+Psilopogon haemacephalus,Coppersmith Barbet,Aves,Megalaimidae,22133,True,birdclef2024_x_gbif
+Aegithina tiphia,Common Iora,Aves,Aegithinidae,21900,True,birdclef2024_x_gbif
+Acrocephalus dumetorum,Blyth's Reed Warbler,Aves,Acrocephalidae,21732,True,birdclef2024_x_gbif
+Loriculus vernalis,Vernal Hanging-Parrot,Aves,Psittacidae,21154,True,birdclef2024_x_gbif
+Passer domesticus,House Sparrow,Aves,Passeridae,20857,True,birdclef2024_x_gbif
+Oriolus xanthornus,Black-hooded Oriole,Aves,Oriolidae,18515,True,birdclef2024_x_gbif
+Gallus sonneratii,Gray Junglefowl,Aves,Phasianidae,18269,True,birdclef2024_x_gbif
+Ortygornis pondicerianus,Grey Francolin,Aves,Phasianidae,18036,True,birdclef2024_x_gbif
+Amaurornis phoenicurus,White-breasted Waterhen,Aves,Rallidae,17028,True,birdclef2024_x_gbif
+Pycnonotus luteolus,White-browed Bulbul,Aves,Pycnonotidae,15907,True,birdclef2024_x_gbif
+Dicrurus aeneus,Bronzed Drongo,Aves,Dicruridae,15515,True,birdclef2024_x_gbif
+Psittacula cyanocephala,Plum-headed Parakeet,Aves,Psittacidae,14990,True,birdclef2024_x_gbif
+Phylloscopus trochiloides,Greenish Warbler,Aves,Phylloscopidae,14797,True,birdclef2024_x_gbif
+Oriolus kundoo,Indian Golden Oriole,Aves,Oriolidae,14306,True,birdclef2024_x_gbif
+Cecropis daurica,Eastern Red-rumped Swallow,Aves,Hirundinidae,13314,True,birdclef2024_x_gbif
+Spilornis cheela,Crested Serpent-Eagle,Aves,Accipitridae,13209,True,birdclef2024_x_gbif
+Coracias benghalensis,Indian Roller,Aves,Coraciidae,13042,True,birdclef2024_x_gbif
+Anas poecilorhyncha,spot-billed duck,Aves,Anatidae,13001,True,birdclef2024_x_gbif
+Ardea cinerea,Gray/Purple Heron,Aves,Ardeidae,12780,True,birdclef2024_x_gbif
+Psittacula columboides,Malabar Parakeet,Aves,Psittacidae,12770,True,birdclef2024_x_gbif
+Pericrocotus flammeus,Orange Minivet,Aves,Campephagidae,12365,True,birdclef2024_x_gbif
+Motacilla cinerea,Gray Wagtail,Aves,Motacillidae,12245,True,birdclef2024_x_gbif
+Dicrurus leucophaeus,Ashy Drongo,Aves,Dicruridae,12071,True,birdclef2024_x_gbif
+Alcedo atthis,Common Kingfisher,Aves,Alcedinidae,11899,True,birdclef2024_x_gbif
+Cyornis tickelliae,Tickell's Blue Flycatcher,Aves,Muscicapidae,11183,True,birdclef2024_x_gbif
+Ardea alba,Great Egret,Aves,Ardeidae,11049,True,birdclef2024_x_gbif
+Terpsiphone paradisi,Indian Paradise-Flycatcher,Aves,Monarchidae,11040,True,birdclef2024_x_gbif
+Hirundo rustica,Barn Swallow,Aves,Hirundinidae,10980,True,birdclef2024_x_gbif
+Ardea purpurea,Purple Heron,Aves,Ardeidae,10757,True,birdclef2024_x_gbif
+Merops philippinus,Blue-tailed Bee-eater,Aves,Meropidae,10708,True,birdclef2024_x_gbif
+Upupa epops,Eurasian Hoopoe,Aves,Upupidae,10283,True,birdclef2024_x_gbif
+Cinnyris lotenius,Long-billed Sunbird,Aves,Nectariniidae,10273,True,birdclef2024_x_gbif
+Lanius cristatus,Brown Shrike,Aves,Laniidae,9805,True,birdclef2024_x_gbif
+Anhinga melanogaster,Oriental Darter,Aves,Anhingidae,9774,True,birdclef2024_x_gbif
+Lonchura punctulata,Scaly-breasted Munia,Aves,Estrildidae,9586,True,birdclef2024_x_gbif
+Streptopelia decaocto,Eurasian Collared-Dove,Aves,Columbidae,9493,True,birdclef2024_x_gbif
+Anastomus oscitans,Asian Openbill,Aves,Ciconiidae,9338,True,birdclef2024_x_gbif
+Chloropsis aurifrons,Golden-fronted Leafbird,Aves,Chloropseidae,9288,True,birdclef2024_x_gbif
+Merops leschenaulti,Chestnut-headed Bee-eater,Aves,Meropidae,9199,True,birdclef2024_x_gbif
+Pericrocotus cinnamomeus,Small Minivet,Aves,Campephagidae,8899,True,birdclef2024_x_gbif
+Artamus fuscus,Ashy Woodswallow,Aves,Artamidae,8852,True,birdclef2024_x_gbif
+Sturnia pagodarum,Brahminy Starling,Aves,Sturnidae,8825,True,birdclef2024_x_gbif
+Dicaeum concolor,Nilgiri Flowerpecker,Aves,Dicaeidae,8797,True,birdclef2024_x_gbif
+Gracula indica,Southern Hill Myna,Aves,Sturnidae,8389,True,birdclef2024_x_gbif
+Tachybaptus ruficollis,Little Grebe,Aves,Podicipedidae,8137,True,birdclef2024_x_gbif
+Actitis hypoleucos,Common Sandpiper,Aves,Scolopacidae,8109,True,birdclef2024_x_gbif
+Pernis ptilorhynchus,Oriental Honey-buzzard,Aves,Accipitridae,7682,True,birdclef2024_x_gbif
+Phylloscopus nitidus,Green Warbler,Aves,Phylloscopidae,7636,True,birdclef2024_x_gbif
+Leptocoma minima,Crimson-backed Sunbird,Aves,Nectariniidae,7524,True,birdclef2024_x_gbif
+Prinia hodgsonii,Gray-breasted Prinia,Aves,Cisticolidae,7481,True,birdclef2024_x_gbif
+Pellorneum ruficeps,Puff-throated Babbler,Aves,Pellorneidae,7366,True,birdclef2024_x_gbif
+Fulica atra,Eurasian Coot,Aves,Rallidae,7359,True,birdclef2024_x_gbif
+Turdus simillimus,Indian Blackbird,Aves,Turdidae,7252,True,birdclef2024_x_gbif
+Pomatorhinus horsfieldii,Indian Scimitar-Babbler,Aves,Timaliidae,7210,True,birdclef2024_x_gbif
+Anthus rufulus,Paddyfield Pipit,Aves,Motacillidae,7178,True,birdclef2024_x_gbif
+Prinia inornata,Plain Prinia,Aves,Cisticolidae,6790,True,birdclef2024_x_gbif
+Lonchura striata,White-rumped Munia,Aves,Estrildidae,6771,True,birdclef2024_x_gbif
+Tringa glareola,Wood Sandpiper,Aves,Scolopacidae,6688,True,birdclef2024_x_gbif
+Pelargopsis capensis,Stork-billed Kingfisher,Aves,Alcedinidae,6631,True,birdclef2024_x_gbif
+Athene brama,Spotted Owlet,Aves,Strigidae,6582,True,birdclef2024_x_gbif
+Sitta frontalis,Velvet-fronted Nuthatch,Aves,Sittidae,6535,True,birdclef2024_x_gbif
+Myophonus horsfieldii,Malabar Whistling-Thrush,Aves,Muscicapidae,6418,True,birdclef2024_x_gbif
+Nycticorax nycticorax,Black-crowned Night-Heron,Aves,Ardeidae,6348,True,birdclef2024_x_gbif
+Dendrocygna javanica,Lesser Whistling-Duck,Aves,Anatidae,5689,True,birdclef2024_x_gbif
+Gallinula chloropus,Eurasian Moorhen,Aves,Rallidae,5671,True,birdclef2024_x_gbif
+Mycteria leucocephala,Painted Stork,Aves,Ciconiidae,5357,True,birdclef2024_x_gbif
+Himantopus himantopus,Black-winged Stilt,Aves,Recurvirostridae,5229,True,birdclef2024_x_gbif
+Plegadis falcinellus,Glossy Ibis,Aves,Threskiornithidae,5203,True,birdclef2024_x_gbif
+Hypothymis azurea,Black-naped Monarch,Aves,Monarchidae,5075,True,birdclef2024_x_gbif
+Ocyceros griseus,Malabar Gray Hornbill,Aves,Bucerotidae,5037,True,birdclef2024_x_gbif
+Yungipicus nanus,Brown-capped Pygmy Woodpecker,Aves,Picidae,4685,True,birdclef2024_x_gbif
+Apus affinis,Little Swift,Aves,Apodidae,4576,True,birdclef2024_x_gbif
+Culicicapa ceylonensis,Gray-headed Canary-Flycatcher,Aves,Stenostiridae,4465,True,birdclef2024_x_gbif
+Metopidius indicus,Bronze-winged Jacana,Aves,Jacanidae,4425,True,birdclef2024_x_gbif
+Glaucidium radiatum,Jungle Owlet,Aves,Strigidae,4337,True,birdclef2024_x_gbif
+Pitta brachyura,Indian Pitta,Aves,Pittidae,4208,True,birdclef2024_x_gbif
+Picus xanthopygaeus,Streak-throated Woodpecker,Aves,Picidae,4165,True,birdclef2024_x_gbif
+Eumyias albicaudatus,Nilgiri Flycatcher,Aves,Muscicapidae,4100,True,must_have;birdclef2024_x_gbif
+Psilopogon malabaricus,Malabar Barbet,Aves,Megalaimidae,4072,True,birdclef2024_x_gbif
+Chalcophaps indica,Asian Emerald Dove,Aves,Columbidae,3906,True,birdclef2024_x_gbif
+Motacilla flava,Western Yellow Wagtail,Aves,Motacillidae,3886,True,birdclef2024_x_gbif
+Hypsipetes ganeesa,Square-tailed Bulbul,Aves,Pycnonotidae,3839,True,birdclef2024_x_gbif
+Ceryle rudis,Pied Kingfisher,Aves,Alcedinidae,3746,True,birdclef2024_x_gbif
+Tringa ochropus,Green Sandpiper,Aves,Scolopacidae,3646,True,birdclef2024_x_gbif
+Galloperdix spadicea,Red Spurfowl,Aves,Phasianidae,3624,True,birdclef2024_x_gbif
+Ficedula nigrorufa,Black-and-rufous Flycatcher,Aves,Muscicapidae,3528,True,birdclef2024_x_gbif
+Hemipus picatus,Bar-winged Flycatcher-shrike,Aves,Tephrodornithidae,3471,True,birdclef2024_x_gbif
+Elanus caeruleus,Black-shouldered Kite,Aves,Accipitridae,3152,True,birdclef2024_x_gbif
+Micropternus brachyurus,Rufous Woodpecker,Aves,Picidae,3147,True,birdclef2024_x_gbif
+Carpodacus erythrinus,Common Rosefinch,Aves,Fringillidae,2984,True,birdclef2024_x_gbif
+Treron affinis,Gray-fronted Green-Pigeon,Aves,Columbidae,2905,True,birdclef2024_x_gbif
+Cisticola juncidis,Zitting Cisticola,Aves,Cisticolidae,2895,True,birdclef2024_x_gbif
+Picus chlorolophus,Lesser Yellownape,Aves,Picidae,2730,True,birdclef2024_x_gbif
+Alcippe poioicephala,Brown-cheeked Fulvetta,Aves,Pellorneidae,2419,True,birdclef2024_x_gbif
+Phylloscopus magnirostris,Large-billed Leaf Warbler,Aves,Phylloscopidae,2220,True,birdclef2024_x_gbif
+Ketupa zeylonensis,Brown Fish-Owl,Aves,Strigidae,1966,True,birdclef2024_x_gbif
+Columba elphinstonii,Nilgiri Wood-Pigeon,Aves,Columbidae,1927,True,must_have;birdclef2024_x_gbif
+Tringa nebularia,Common Greenshank,Aves,Scolopacidae,1884,True,birdclef2024_x_gbif
+Pastor roseus,Rosy Starling,Aves,Sturnidae,1833,True,birdclef2024_x_gbif
+Tephrodornis sylvicola,Malabar Woodshrike,Aves,Tephrodornithidae,1820,True,birdclef2024_x_gbif
+Phylloscopus affinis,Tickell's Leaf Warbler,Aves,Phylloscopidae,1811,True,birdclef2024_x_gbif
+Chlidonias hybrida,Whiskered Tern,Aves,Laridae,1810,True,birdclef2024_x_gbif
+Cacomantis passerinus,Gray-bellied Cuckoo,Aves,Cuculidae,1788,True,birdclef2024_x_gbif
+Arachnothera longirostra,Little Spiderhunter,Aves,Nectariniidae,1661,True,birdclef2024_x_gbif
+Harpactes fasciatus,Malabar Trogon,Aves,Trogonidae,1479,True,birdclef2024_x_gbif
+Spatula querquedula,Garganey,Aves,Anatidae,1467,True,birdclef2024_x_gbif
+Dendrocitta leucogastra,White-bellied Treepie,Aves,Corvidae,1307,True,birdclef2024_x_gbif
+Otus bakkamoena,Indian Scops-Owl,Aves,Strigidae,1298,True,birdclef2024_x_gbif
+Hemicircus canente,Heart-spotted Woodpecker,Aves,Picidae,1269,True,birdclef2024_x_gbif
+Ducula badia,Mountain Imperial-Pigeon,Aves,Columbidae,1119,True,birdclef2024_x_gbif
+Circus aeruginosus,Eurasian Marsh-Harrier,Aves,Accipitridae,1062,True,birdclef2024_x_gbif
+Caprimulgus indicus,Jungle Nightjar,Aves,Caprimulgidae,974,True,birdclef2024_x_gbif
+Dendronanthus indicus,Forest Wagtail,Aves,Motacillidae,904,True,birdclef2024_x_gbif
+Tringa stagnatilis,Marsh Sandpiper,Aves,Scolopacidae,868,True,birdclef2024_x_gbif
+Cyornis pallidipes,White-bellied Blue Flycatcher,Aves,Muscicapidae,851,True,birdclef2024_x_gbif
+Dryocopus javensis,White-bellied Woodpecker,Aves,Picidae,836,True,birdclef2024_x_gbif
+Ninox scutulata,Brown Boobook,Aves,Strigidae,658,True,birdclef2024_x_gbif
+Strix leptogrammica,Brown Wood-Owl,Aves,Strigidae,536,True,birdclef2024_x_gbif
+Anthus nilghiriensis,Nilgiri Pipit,Aves,Motacillidae,385,False,must_have
+Picumnus innominatus,Speckled Piculet,Aves,Picidae,362,True,birdclef2024_x_gbif
+Charadrius alexandrinus,Kentish Plover,Aves,Charadriidae,281,True,birdclef2024_x_gbif
+Dinopium javanense,Common Flameback,Aves,Picidae,281,True,birdclef2024_x_gbif
+Buceros bicornis,Great Hornbill,Aves,Bucerotidae,25,True,birdclef2024_x_gbif
+Chrysocolaptes guttacristatus,Greater Flameback,Aves,Picidae,15,True,birdclef2024_x_gbif
+Bubulcus ibis,Cattle Egret,Aves,Ardeidae,9,True,birdclef2024_x_gbif
+Accipiter badius,Shikra,Aves,Accipitridae,8,True,birdclef2024_x_gbif
+Mirafra affinis,Jerdon's Bushlark,Aves,Alaudidae,8,True,birdclef2024_x_gbif
+Bubo nipalensis,Spot-bellied Eagle-Owl,Aves,Strigidae,3,True,birdclef2024_x_gbif
+Charadrius dubius,Little Ringed Plover,Aves,Charadriidae,2,True,birdclef2024_x_gbif
+Accipiter trivirgatus,Crested Goshawk,Aves,Accipitridae,1,True,birdclef2024_x_gbif
+Montecincla cachinnans,Nilgiri laughingthrush,Aves,Leiothrichidae,0,False,must_have
+Sholicola major,Nilgiri blue robin,Aves,Muscicapidae,0,False,must_have
+Funambulus palmarum,Indian Palm Squirrel,Mammalia,Sciuridae,661,False,mammalia_ge3
+Axis axis,chital,Mammalia,Cervidae,655,False,mammalia_ge3
+Elephas maximus,Asian elephant,Mammalia,Elephantidae,650,False,must_have;mammalia_ge3
+Macaca radiata,bonnet macaque,Mammalia,Cercopithecidae,564,False,mammalia_ge3
+Ratufa indica,Indian Giant Squirrel,Mammalia,Sciuridae,538,False,mammalia_ge3
+Bos frontalis,Gayal,Mammalia,Bovidae,480,False,mammalia_ge3
+Semnopithecus priam,Tufted Gray Langur,Mammalia,Cercopithecidae,227,False,mammalia_ge3
+Rusa unicolor,sambar,Mammalia,Cervidae,224,False,mammalia_ge3
+Sus scrofa,wild boar,Mammalia,Suidae,194,False,mammalia_ge3
+Panthera tigris,tiger,Mammalia,Felidae,182,False,must_have;mammalia_ge3
+Muntiacus muntjak,Indian muntjac,Mammalia,Cervidae,132,False,mammalia_ge3
+Cuon alpinus,dhole,Mammalia,Canidae,116,False,mammalia_ge3
+Herpestes vitticollis,stripe necked mongoose,Mammalia,Herpestidae,103,False,mammalia_ge3
+Herpestes edwardsi,Indian gray mongoose,Mammalia,Herpestidae,98,False,mammalia_ge3
+Panthera pardus,leopard,Mammalia,Felidae,97,False,mammalia_ge3
+Semnopithecus hypoleucos,Black-footed Gray Langur,Mammalia,Cercopithecidae,93,False,mammalia_ge3
+Semnopithecus johnii,Nilgiri langur,Mammalia,Cercopithecidae,84,False,must_have;mammalia_ge3
+Bandicota indica,Greater Bandicoot Rat,Mammalia,Muridae,80,False,mammalia_ge3
+Lepus nigricollis,Indian Hare,Mammalia,Leporidae,75,False,mammalia_ge3
+Canis lupus,gray wolf,Mammalia,Canidae,70,False,mammalia_ge3
+Melursus ursinus,sloth bear,Mammalia,Ursidae,69,False,mammalia_ge3
+Felis catus,cat,Mammalia,Felidae,65,False,mammalia_ge3
+Pteropus medius,Indian Flying Fox,Mammalia,Pteropodidae,65,False,mammalia_ge3
+Rattus rattus,black rat,Mammalia,Muridae,49,False,mammalia_ge3
+Funambulus sublineatus,Dusky Palm Squirrel,Mammalia,Sciuridae,44,False,mammalia_ge3
+Funambulus tristriatus,Jungle Palm Squirrel,Mammalia,Sciuridae,38,False,mammalia_ge3
+Hystrix indica,Indian Crested Porcupine,Mammalia,Hystricidae,33,False,mammalia_ge3
+Herpestes smithii,ruddy mongoose,Mammalia,Herpestidae,32,False,mammalia_ge3
+Bos taurus,cow,Mammalia,Bovidae,28,False,mammalia_ge3
+Bubalus bubalis,Water Buffalo (Feral),Mammalia,Bovidae,25,False,mammalia_ge3
+Canis aureus,golden jackal,Mammalia,Canidae,24,False,mammalia_ge3
+Petaurista philippensis,Indian Giant Flying Squirrel,Mammalia,Sciuridae,24,False,mammalia_ge3
+Paradoxurus jerdoni,Jerdons palm civet,Mammalia,Viverridae,20,False,mammalia_ge3
+Hemitragus hylocrius,Nilgiri Tahr,Mammalia,Bovidae,19,False,mammalia_ge3
+Lutrogale perspicillata,Smooth-coated otter,Mammalia,Mustelidae,19,False,mammalia_ge3
+Antilope cervicapra,blackbuck,Mammalia,Bovidae,17,False,mammalia_ge3
+Felis chaus,jungle cat,Mammalia,Felidae,17,False,mammalia_ge3
+Macaca silenus,lion-tailed macaque,Mammalia,Cercopithecidae,17,False,must_have;mammalia_ge3
+Paradoxurus hermaphroditus,Asian palm civet,Mammalia,Viverridae,17,False,mammalia_ge3
+Viverricula indica,Small Indian Civet,Mammalia,Viverridae,14,False,mammalia_ge3
+Martes gwatkinsii,Nilgiri Marten,Mammalia,Mustelidae,12,False,must_have;mammalia_ge3
+Moschiola indica,Indian Chevrotain,Mammalia,Tragulidae,10,False,mammalia_ge3
+Capra hircus,domestic goat,Mammalia,Bovidae,9,False,mammalia_ge3
+Mus famulus,Servant Mouse,Mammalia,Muridae,8,False,mammalia_ge3
+Semnopithecus entellus,northern plains gray langur,Mammalia,Cercopithecidae,7,False,mammalia_ge3
+Prionailurus bengalensis,leopard cat,Mammalia,Felidae,6,False,mammalia_ge3
+Suncus montanus,Asian Highland Shrew,Mammalia,Soricidae,6,False,mammalia_ge3
+Equus asinus,donkey,Mammalia,Equidae,5,False,mammalia_ge3
+Megaderma spasma,lesser false vampire bat,Mammalia,Megadermatidae,5,False,mammalia_ge3
+Equus caballus,horse,Mammalia,Equidae,4,False,mammalia_ge3
+Herpestes fuscus,Indian Brown Mongoose,Mammalia,Herpestidae,4,False,mammalia_ge3
+Hipposideros speoris,Schneider's Leaf-nosed Bat,Mammalia,Hipposideridae,4,False,mammalia_ge3
+Petinomys fuscocapillus,Travancore Flying Squirrel,Mammalia,Sciuridae,4,False,mammalia_ge3
+Presbytis johnii,,Mammalia,Cercopithecidae,4,False,mammalia_ge3
+Suncus dayi,Day's Shrew,Mammalia,Soricidae,4,False,mammalia_ge3
+Anathana ellioti,Madras Tree Shrew,Mammalia,Tupaiidae,3,False,mammalia_ge3
+Macaca mulatta,rhesus monkey,Mammalia,Cercopithecidae,3,False,mammalia_ge3
+Ovis aries,domestic sheep,Mammalia,Bovidae,3,False,mammalia_ge3
+Suncus murinus,Asian house shrew,Mammalia,Soricidae,3,False,mammalia_ge3
+Bos gaurus,Gaur,Mammalia,Bovidae,0,False,must_have
+Nilgiritragus hylocrius,Nilgiri tahr,Mammalia,Bovidae,0,False,must_have
+Calotes versicolor,Variable agama,Squamata,Agamidae,356,False,squamata_ge3
+Craspedocephalus malabaricus,Malabar Pit Viper,Squamata,Viperidae,141,False,squamata_ge3
+Ahaetulla malabarica,Malabar Vine Snake,Squamata,Colubridae,82,False,squamata_ge3
+Ptyas mucosa,Dhaman,Squamata,Colubridae,79,False,squamata_ge3
+Chamaeleo zeylanicus,Indian Chameleon,Squamata,Chamaeleonidae,66,False,squamata_ge3
+Eutropis carinata,Common Skink,Squamata,Scincidae,65,False,squamata_ge3
+Fowlea piscator,Andaman Keelback,Squamata,Colubridae,62,False,squamata_ge3
+Monilesaurus ellioti,Elliot's Forest Lizard,Squamata,Agamidae,60,False,squamata_ge3
+Salea horsfieldii,Horsfield's Spiny Lizard,Squamata,Agamidae,57,False,squamata_ge3
+Draco dussumieri,Indian flying dragon,Squamata,Agamidae,55,False,squamata_ge3
+Psammophilus dorsalis,Peninsular Rock Agama,Squamata,Agamidae,54,False,squamata_ge3
+Hypnale hypnale,Hump-nosed Moccasin,Squamata,Viperidae,51,False,squamata_ge3
+Varanus bengalensis,Bengal monitor,Squamata,Varanidae,51,False,squamata_ge3
+Coelognathus helena,Trinket Snake,Squamata,Colubridae,47,False,squamata_ge3
+Xylophis perroteti,Perrotet's Mountain Snake,Squamata,Pareidae,46,False,squamata_ge3
+Lycodon travancoricus,Travancore Wolf Snake,Squamata,Colubridae,45,False,squamata_ge3
+Plectrurus perroteti,Nilgiri Burrowing Snake,Squamata,Uropeltidae,45,False,squamata_ge3
+Oligodon taeniolatus,Streaked Kukuri Snake,Squamata,Colubridae,36,False,squamata_ge3
+Python molurus,Indian Rock Python,Squamata,Pythonidae,36,False,squamata_ge3
+Naja naja,Indian cobra,Squamata,Elapidae,34,False,squamata_ge3
+Rhabdophis plumbicolor,Green Keelback,Squamata,Colubridae,31,False,squamata_ge3
+Cnemaspis gracilis,Graceful Day Gecko,Squamata,Gekkonidae,30,False,squamata_ge3
+Daboia russelii,Russel's Viper,Squamata,Viperidae,30,False,squamata_ge3
+Boiga nuchalis,Collared Cat Snake,Squamata,Colubridae,29,False,squamata_ge3
+Calotes nemoricola,Nilgiri Forest Lizard,Squamata,Agamidae,29,False,squamata_ge3
+Cnemaspis zacharyi,Lakkidi Rock Gecko,Squamata,Gekkonidae,27,False,squamata_ge3
+Dendrelaphis tristis,Common Bronzeback Tree Snake,Squamata,Colubridae,27,False,squamata_ge3
+Hemidactylus frenatus,Common House Gecko,Squamata,Gekkonidae,27,False,squamata_ge3
+Calotes calotes,Common Green Forest Lizard,Squamata,Agamidae,26,False,squamata_ge3
+Calliophis nigrescens,Black Coral Snake,Squamata,Elapidae,24,False,squamata_ge3
+Indotyphlops braminus,"Braminy Bling Snake, Flower Pot Snake",Squamata,Typhlopidae,23,False,squamata_ge3
+Ahaetulla oxyrhyncha,,Squamata,Colubridae,21,False,squamata_ge3
+Boiga thackerayi,Thackeray's cat snake,Squamata,Colubridae,20,False,squamata_ge3
+Bungarus caeruleus,Common Krait,Squamata,Elapidae,20,False,squamata_ge3
+Hemidactylus leschenaultii,(Indian) Bark Gecko,Squamata,Gekkonidae,20,False,squamata_ge3
+Hemidactylus parvimaculatus,Spotted house gecko,Squamata,Gekkonidae,19,False,squamata_ge3
+Rhinophis melanoleucus,Bicoloured shieldtail,Squamata,Uropeltidae,19,False,squamata_ge3
+Uropeltis bhupathyi,Bhupathy's Shieldtail,Squamata,Uropeltidae,17,False,squamata_ge3
+Ahaetulla nasuta,Green Vine Snake,Squamata,Colubridae,16,False,squamata_ge3
+Cnemaspis monticola,Kerala Round-eyed Gecko,Squamata,Gekkonidae,16,False,squamata_ge3
+Monilesaurus rouxii,Forest Blood Sucker,Squamata,Agamidae,16,False,squamata_ge3
+Chrysopelea ornata,Golden Flying Snake,Squamata,Colubridae,14,False,squamata_ge3
+Hemidactylus triedrus,Blotched house gecko,Squamata,Gekkonidae,14,False,squamata_ge3
+Lycodon fasciolatus,Banded Racer,Squamata,Colubridae,14,False,squamata_ge3
+Oligodon arnensis,Banded Kukri,Squamata,Colubridae,14,False,squamata_ge3
+Riopa punctata,Common Dotted Garden Skink,Squamata,Scincidae,13,False,squamata_ge3
+Ahaetulla perroteti,Western Ghats Bronzeback,Squamata,Colubridae,12,False,squamata_ge3
+Cnemaspis indica,Indian Day Gecko,Squamata,Gekkonidae,12,False,squamata_ge3
+Rhinophis karinthandani,Karinthandan Earth Snake,Squamata,Uropeltidae,12,False,squamata_ge3
+Calliophis bibroni,Bibron's Coral Snake,Squamata,Elapidae,11,False,squamata_ge3
+Eryx johnii,Baluchistani Blind Snake,Squamata,Boidae,11,False,squamata_ge3
+Monilesaurus montanus,Montane Forest Lizard,Squamata,Agamidae,11,False,squamata_ge3
+Eryx conicus,Common Sand Boa,Squamata,Boidae,10,False,squamata_ge3
+Hemiphyllodactylus nilgiriensis,Nilgiris slender gecko,Squamata,Gekkonidae,10,False,squamata_ge3
+Kaestlea bilineata,Two-lined Ground Skink,Squamata,Scincidae,10,False,squamata_ge3
+Oligodon affinis,Kukri Snake,Squamata,Colubridae,10,False,squamata_ge3
+Amphiesma stolatum,Buff Striped Keelback,Squamata,Colubridae,9,False,squamata_ge3
+Dendrelaphis ashoki,Ashok's Bronzeback Tree Snake,Squamata,Colubridae,9,False,squamata_ge3
+Lycodon aulicus,"Indian wolf snake, Common wolf snake",Squamata,Colubridae,9,False,squamata_ge3
+Cnemaspis umashaankeri,Umashaanker’s Dwarf Gecko,Squamata,Gekkonidae,8,False,squamata_ge3
+Dravidogecko septentrionalis,Wayanad Dravid Gecko,Squamata,Gekkonidae,8,False,squamata_ge3
+Hebius monticola,Wynad Keelback,Squamata,Colubridae,8,False,squamata_ge3
+Rhabdops olivaceus,Olive Trapezoid Snake,Squamata,Colubridae,8,False,squamata_ge3
+Ahaetulla sahyadrensis,Indian Brown Vine Snake,Squamata,Colubridae,7,False,squamata_ge3
+Oligodon venustus,Jerdon's Kukri Snake,Squamata,Colubridae,7,False,squamata_ge3
+Cnemaspis wynadensis,Wyanad Forest Gecko,Squamata,Gekkonidae,6,False,squamata_ge3
+Eutropis bibronii,Seashore Skink,Squamata,Scincidae,6,False,squamata_ge3
+Boiga trigonata,Common Cat Snake,Squamata,Colubridae,5,False,squamata_ge3
+Cnemaspis nilagirica,Nilgiri Day Gecko,Squamata,Gekkonidae,5,False,squamata_ge3
+Dendrelaphis grandoculis,Southern Bronzeback,Squamata,Colubridae,5,False,squamata_ge3
+Eutropis macularia,Bronze Mabuya,Squamata,Scincidae,5,False,squamata_ge3
+Hemidactylus whitakeri,Whitaker’s termite hill gecko,Squamata,Gekkonidae,5,False,squamata_ge3
+Plectrurus aureus,Kerala Burrowing Snake,Squamata,Uropeltidae,5,False,squamata_ge3
+Rhinophis sanguineus,Salty earth snake,Squamata,Uropeltidae,5,False,squamata_ge3
+Ristella beddomii,Beddome's Cat Skink,Squamata,Scincidae,5,False,squamata_ge3
+Sphenomorphus dussumieri,Dussumier's Forest Skink,Squamata,Scincidae,5,False,squamata_ge3
+Calliophis melanurus,Indian Coral Snake,Squamata,Elapidae,4,False,squamata_ge3
+Cnemaspis littoralis,Coastal Day Gecko,Squamata,Gekkonidae,4,False,squamata_ge3
+Craspedocephalus strigatus,Horseshoe (pit-) viper,Squamata,Viperidae,4,False,squamata_ge3
+Dendrelaphis girii,Giri's Bronzeback,Squamata,Colubridae,4,False,squamata_ge3
+Echis carinatus,Phoorsa,Squamata,Viperidae,4,False,squamata_ge3
+Hebius beddomei,Beddome's Keelback,Squamata,Colubridae,4,False,squamata_ge3
+Liopeltis calamaria,Calamaria Reed Snake,Squamata,Colubridae,4,False,squamata_ge3
+Uropeltis ellioti,Elliot's Earth Snake,Squamata,Uropeltidae,4,False,squamata_ge3
+Boiga forsteni,Forsten's Cat Snake,Squamata,Colubridae,3,False,squamata_ge3
+Cnemaspis sisparensis,Anaikatti Day Gecko,Squamata,Gekkonidae,3,False,squamata_ge3
+Cyrtodactylus speciosus,Erode Bent-toed Gecko,Squamata,Gekkonidae,3,False,squamata_ge3
+Hemidactylus brookii,Brook's gekko,Squamata,Gekkonidae,3,False,squamata_ge3
+Hemiphyllodactylus jnana,Bangalore Slender Gecko,Squamata,Gekkonidae,3,False,squamata_ge3
+Ophisops leschenaultii,Leschenault's Lacerta,Squamata,Lacertidae,3,False,squamata_ge3
+Psammophilus blanfordanus,Blanford's Rock Agama,Squamata,Agamidae,3,False,squamata_ge3
+Rhinophis fergusonianus,Cardamom Hills Earth Snake,Squamata,Uropeltidae,3,False,squamata_ge3
+Sibynophis subpunctatus,Jerdon's Many-tooth Snake,Squamata,Colubridae,3,False,squamata_ge3
+Calotes grandisquamis,Large-scaled forest lizard,Squamata,Agamidae,0,False,must_have
