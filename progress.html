@@ -371,7 +371,7 @@ const DATA = {
       {t:"Occlusion maps (audio) + Grad-CAM (image crops)", s:"todo", needs:["kagglecli"], est:1.5, who:"Claude"},
       {t:"SHAP on tabular features only", s:"todo", est:0.5, who:"Claude"},
       {t:"A5 · Adaption AutoScientist: train 'Canopy Analyst' explainer", s:"doing", needs:["adkey","adref","adapi"], adaption:true, est:4, who:"P4 + Adaption", eta:"1,440-row SFT set built + Adaption adapt run (15 cr) running; AutoScientist next"},
-      {t:"A6 · Adaption model evaluation (faithfulness vs base LLM)", s:"doing", needs:["adkey","adref","adapi"], adaption:true, est:1.5, who:"P4 + Adaption", eta:"faithfulness checker ready (scripts/build_analyst_sft.py --check)"},
+      {t:"A6 · Adaption model evaluation (faithfulness vs base LLM)", s:"doing", needs:["adkey","adref","adapi"], adaption:true, est:1.5, who:"P4 + Adaption", eta:"AutoScientist LoRA (Qwen3.5-2B) in hand; scripts/eval_local_analyst.py ready + dry-run OK; blocked on 4.5 GB base-weight download (~250 KB/s, resumable)"},
       {t:"Investigation priority ranking", s:"done", est:0.5, who:"Sonnet-B", eta:"~30–45 min (Sonnet-B)"},
     ]},
     {name:"Phase 6 — Dashboard & pitch", win:[28,48], tasks:[
