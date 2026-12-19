@@ -1,0 +1,48 @@
+# Beyond the Canopy: pitch (3 min) and demo script (4 min)
+
+Team HackHere · Ooty Hacks 2026 · Mission 02
+
+Numbers marked ⟨…⟩ are filled from `outputs/metrics.json` and `data/adaption/a6_scores.json` after the final run.
+
+## Pitch (3 minutes)
+
+**1. The problem (30 s).**
+The Nilgiris hold hundreds of species found nowhere else, monitored by a handful of people with recorders and camera traps. The bottleneck isn't collecting data. It's that thousands of hours of audio and images go unreviewed. And when a tool *does* label them, it guesses confidently even on species it has never seen.
+
+**2. What we built (45 s).**
+Beyond the Canopy listens and looks, and is honest about what it doesn't know:
+- **Recognises** known species from bird audio (Perch 2.0) and camera traps (MegaDetector + BioCLIP 2).
+- **Says "I don't know"** in a calibrated way: every prediction carries a 90% conformal set and an unfamiliarity score. Anything outside what it has learned routes to *possibly new*, not a wrong label.
+- **Rejects noise**: rain, chainsaws, engines and empty frames.
+- **Groups unknowns** into clusters, so a scientist reviews one cluster instead of 200 clips.
+- **Checks ecology**: GBIF and a curated table of 370 Nilgiris species flag observations that are implausible here, and it hides the exact location of endangered species.
+- **Ranks what to look at first** in a review queue with one-click human feedback.
+
+**3. Proof, measured on data it never saw (45 s).**
+We held out 20% of species entirely, and held out recordists for the known ones.
+- Known species top-1 ⟨audio⟩ · camera-trap zero-shot top-1 0.64 / top-5 0.84
+- Unknown-species detection AUROC ⟨…⟩ · noise rejection AUROC ⟨…⟩
+- 90% prediction sets actually cover ⟨≈0.9⟩ of the time
+- Stress tests (rain at 0 dB, chainsaw at −5 dB, IR night, motion blur, half-cropped animal): degraded inputs route to *uncertain*, never to a confident wrong answer.
+
+**4. Adaption Labs: the Canopy Analyst (40 s).**
+Raw scores aren't useful to a forest officer. We built 1,600 evidence-card → explanation pairs, enriched them with Adaption (dedup, rephrasing, reasoning traces, hallucination controls), and fine-tuned a small model with AutoScientist to write the explanation.
+- Untrusted base model (Gemma 4 via Adaption): faithful 1.00, right decision 0.84, **plain language 0.28**, **right priority 0.50**.
+- Canopy Analyst: ⟨…⟩. Every number and species it mentions is checked against the evidence card.
+
+**5. Close (20 s).**
+It runs on a laptop GPU, works with only audio or only images, and tells the ranger what to look at first. Next: deploy it with field teams on real Nilgiris recorders, and feed their reviews back as training data.
+
+## Demo script (4 minutes, dashboard)
+
+| t | Page | Do | Say |
+|---|---|---|---|
+| 0:00 | Home | Point at the KPI row and bucket donut | "Every observation lands in one of four buckets: known, uncertain, possibly new, noise." |
+| 0:30 | Species Results | Open one *known* row, then one *uncertain* | "Here it's sure: a one-species 90% set. Here it says three species are plausible, so it doesn't pick one." |
+| 1:10 | Acoustic Signals | Play a clean clip, then `rain_0db` and `saw_m5db` of the same bird | "Same bird under rain: still identified. Under a chainsaw: it backs off to uncertain instead of guessing." |
+| 1:50 | Camera Traps | Toggle the bbox overlay; show the `ir_night` and `blank` stress frames | "MegaDetector finds the animal, BioCLIP names it. An empty frame is caught as noise." |
+| 2:30 | Unknown Clusters | Pick the biggest cluster | "These recordings don't match any species it was trained on, and they look like each other. One review instead of 40." |
+| 3:00 | Trends & Ecology | Show a geo-prior flag and a masked endangered location | "It knows what belongs in the Nilgiris, and it never shows where an endangered animal was recorded." |
+| 3:30 | Investigate First | Click *Confirm* on the top item | "Top of the queue: the most unusual, conflicting or new things. Every click is saved as training data." |
+
+**Backup if something breaks:** switch the sidebar Data source to *Mock*. Every page works offline.
