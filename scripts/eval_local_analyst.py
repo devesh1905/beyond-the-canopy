@@ -1,7 +1,7 @@
 """Adaption A6, local half: run Qwen3.5-2B (base, or + the Adaption-trained Canopy Analyst LoRA) on the
 same 160 eval cards as scripts/adaption_baseline.py and score it with the same functions.
 
-  # trained (Adaption AutoScientist LoRA in models/canopy_analyst/)
+  # trained (default: v2 LoRA, Adaption AutoScientist recipe retrained on Kaggle T4; v1 Adaption LoRA in models/canopy_analyst/)
   python scripts/eval_local_analyst.py --adapter models/canopy_analyst
   # untrained base, same size, same prompts -> clean before/after
   python scripts/eval_local_analyst.py --base-only
@@ -56,7 +56,7 @@ def main():
     ap.add_argument("--base", default=str(local) if (local / "model.safetensors-00001-of-00001.safetensors").exists()
                     and (local / "model.safetensors-00001-of-00001.safetensors").stat().st_size == 4548221488
                     else "Qwen/Qwen3.5-2B")
-    ap.add_argument("--adapter", default=str(ROOT / "models/canopy_analyst"))
+    ap.add_argument("--adapter", default=str(ROOT / "models/canopy_analyst_v2_kaggle/canopy_analyst_v2"))
     ap.add_argument("--base-only", action="store_true", help="skip the LoRA (untrained baseline)")
     ap.add_argument("--eval", default=str(DATA / "adaption/canopy_analyst_eval.csv"))
     ap.add_argument("--out", default=None)
