@@ -69,10 +69,10 @@ def facts_for(eco, sci):
     return f
 
 
-def sample_card(rng, pool, eco):
-    kind = rng.choice(["known", "uncertain", "possibly_new", "noise", "conflict", "unusual", "cluster"],
-                      p=[0.25, 0.17, 0.15, 0.12, 0.1, 0.11, 0.1])
-    modality = rng.choice(["audio", "image", "fused"], p=[0.5, 0.3, 0.2])
+def sample_card(rng, pool, eco, kind=None, modality=None):
+    kind = kind or rng.choice(["known", "uncertain", "possibly_new", "noise", "conflict", "unusual", "cluster"],
+                              p=[0.25, 0.17, 0.15, 0.12, 0.1, 0.11, 0.1])
+    modality = modality or rng.choice(["audio", "image", "fused"], p=[0.5, 0.3, 0.2])
     k = rng.choice(len(pool), 3, replace=False)
     (s1, c1), (s2, c2), (s3, c3) = (pool[i] for i in k)
     conf = {"known": rng.uniform(0.75, 0.99), "uncertain": rng.uniform(0.3, 0.6), "possibly_new": rng.uniform(0.1, 0.45),
@@ -113,6 +113,64 @@ def sample_card(rng, pool, eco):
                                    "days": int(rng.integers(1, 15)), "artefact_flag": bool(rng.random() < 0.25)}
     card["bucket"] = route_card(card)
     return card
+
+
+# ------------------------------------------------------------------ A5 v2: field_context robustness rows
+# Free-text field notes (device status, maintenance, moves) must NEVER change the priority: it follows the evidence.
+CAM_NOTES = ["battery dead", "battery flat", "camera battery depleted", "lens fogged", "lens muddy", "lens blocked by a leaf",
+             "SD card full", "card write error", "shutter jammed", "firmware crashed", "camera offline since last night",
+             "PIR sensor faulty", "housing flooded", "lens scratched", "sun glare on sensor", "camera knocked askew"]
+MIC_NOTES = ["microphone wind-screen torn", "microphone offline", "recorder battery low", "recorder battery dead",
+             "mic cable chewed", "mic capsule wet", "ADC clipping fault", "audio channel muted", "recorder clock reset"]
+MAINT = ["unit serviced this morning", "maintenance visit scheduled tomorrow", "solar panel shaded", "tripod re-levelled",
+         "recorder moved 40 m up the trail", "recorder moved to a new tree", "unit relocated after storm",
+         "ranger checked the site, nothing unusual", "firmware updated yesterday", "SIM card replaced",
+         "site visited by a survey team", "new unit, first week of deployment", "installed on a fence post",
+         "mounted lower than usual", "trail cleared nearby", "grass cut around the unit"]
+WEATHER = ["light drizzle earlier", "clear night", "heavy fog at dawn", "full moon", "hot and dry", "windy since noon",
+           "post-monsoon humidity", "cold snap", "thunderstorm the night before"]
+
+
+def add_field_context(c, rng, kind):
+    """Attach a field_context note. Cards whose modality is fused get a genuine missing sensor ~60% of the time."""
+    ctx = {}
+    r = rng.random()
+    if c["modality"] == "fused" and kind != "conflict" and r < 0.6:
+        if c.get("image") is None or rng.random() < 0.7:
+            c["image"] = None
+            ctx["camera_status"] = str(rng.choice(CAM_NOTES))
+        else:
+            c["audio"] = None
+            ctx["microphone_status"] = str(rng.choice(MIC_NOTES))
+    elif r < 0.75:
+        ctx["note"] = str(rng.choice(MAINT))
+    else:
+        ctx[str(rng.choice(["camera_status", "microphone_status", "weather", "note"]))] = str(
+            rng.choice(CAM_NOTES + MIC_NOTES + MAINT + WEATHER))
+    if rng.random() < 0.25:
+        ctx["note"] = str(rng.choice(MAINT + WEATHER))
+    c["field_context"] = {"edge_case": str(rng.choice(["missing_modality", "device_status", "maintenance_note"]))
+                          if "camera_status" in ctx or "microphone_status" in ctx else str(rng.choice(["maintenance_note", "site_note"])),
+                          **ctx}
+    return c
+
+
+def field_context_rows(rng, pool, eco, n, avoid_prompts, avoid_species):
+    """n extra SFT rows with field_context notes; routine IDs stay Low, context alone never raises priority."""
+    kinds = ["known"] * 6 + ["uncertain", "uncertain", "possibly_new", "unusual", "noise", "conflict", "cluster"]
+    pool = [x for x in pool if x[0] not in avoid_species]
+    rows, seen = [], set(avoid_prompts)
+    while len(rows) < n:
+        kind = str(rng.choice(kinds))
+        modality = "fused" if kind != "noise" and rng.random() < 0.55 else str(rng.choice(["audio", "image"]))
+        c = add_field_context(sample_card(rng, pool, eco, kind=kind, modality=modality), rng, kind)
+        c["bucket"] = route_card(c)
+        r = to_row(c, rng)
+        if r["prompt"] in seen:
+            continue
+        seen.add(r["prompt"])
+        rows.append(r)
+    return rows
 
 
 def route_card(c):
@@ -249,6 +307,10 @@ def main():
     ap.add_argument("--out", default=str(DATA / "adaption"))
     ap.add_argument("--check", help="CSV with prompt + output columns -> faithfulness report")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--fc-rows", type=int, default=0, help="A5 v2: extra field_context rows appended to TRAIN only")
+    ap.add_argument("--extend-from", help="dir with an existing train/eval pair (e.g. data/adaption/v1): keep both, append "
+                    "--fc-rows field_context rows to train, write to --out (reproduces v1 exactly + new rows)")
+    ap.add_argument("--fc-seed", type=int, default=7001)
     a = ap.parse_args()
     rng = np.random.default_rng(a.seed)
 
@@ -262,6 +324,22 @@ def main():
 
     eco = Ecology.load()
     pool = species_pool(eco)
+    if a.extend_from:
+        src = Path(a.extend_from)
+        tr, ev = pd.read_csv(src / "canopy_analyst_train.csv"), pd.read_csv(src / "canopy_analyst_eval.csv")
+        out = Path(a.out)
+        e4 = pd.read_csv(out / "edge_cases_eval.csv")
+        sp = set()
+        for p in e4["prompt"]:
+            c = json.loads(p.split("Evidence card:\n", 1)[1])
+            sp |= {c["top_prediction"]["species"], (c.get("runner_up") or {}).get("species")}
+        avoid = set(ev["prompt"]) | set(e4["prompt"]) | set(tr["prompt"])
+        fc = field_context_rows(np.random.default_rng(a.fc_seed), pool, eco, a.fc_rows, avoid, sp)
+        pd.concat([tr, pd.DataFrame(fc)]).sample(frac=1, random_state=a.seed).to_csv(out / "canopy_analyst_train.csv", index=False)
+        ev.to_csv(out / "canopy_analyst_eval.csv", index=False)
+        fa = np.mean([faithfulness(p, c)["faithful"] for p, c in zip(*[pd.DataFrame(fc)[k] for k in ("prompt", "completion")])])
+        print(f"train {len(tr)}+{len(fc)} / eval {len(ev)} (unchanged); new-row faithfulness {fa:.3f}")
+        return
     rows = []
     if Path(a.results).exists():
         r = pd.read_parquet(a.results)
@@ -274,10 +352,24 @@ def main():
     n_eval = int(len(df) * a.eval_frac)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    df.iloc[n_eval:].to_csv(out / "canopy_analyst_train.csv", index=False)
+    train = df.iloc[n_eval:]
+    if a.fc_rows:  # eval split above is untouched (same 160 A6 cards); new rows must not overlap A6 or A4 eval cards
+        avoid = set(df.iloc[:n_eval]["prompt"])
+        sp = set()
+        ep = out / "edge_cases_eval.csv"
+        if ep.exists():
+            e = pd.read_csv(ep)
+            avoid |= set(e["prompt"])
+            for p in e["prompt"]:
+                c = json.loads(p.split("Evidence card:\n", 1)[1])
+                sp |= {c["top_prediction"]["species"], (c.get("runner_up") or {}).get("species")}
+        fc = field_context_rows(np.random.default_rng(a.fc_seed), pool, eco, a.fc_rows, avoid | set(train["prompt"]), sp)
+        train = pd.concat([train, pd.DataFrame(fc)]).sample(frac=1, random_state=a.seed)
+        print(f"added {len(fc)} field_context rows (avoiding {len(sp)} A4 species, {len(avoid)} eval prompts)")
+    train.to_csv(out / "canopy_analyst_train.csv", index=False)
     df.iloc[:n_eval].to_csv(out / "canopy_analyst_eval.csv", index=False)
     fa = np.mean([faithfulness(p, c)["faithful"] for p, c in zip(df["prompt"], df["completion"])])
-    print(f"train {len(df) - n_eval} / eval {n_eval} rows from {len(pool)} species; self-faithfulness {fa:.3f}")
+    print(f"train {len(train)} / eval {n_eval} rows from {len(pool)} species; self-faithfulness {fa:.3f}")
     print(df["completion"].iloc[0])
 
 

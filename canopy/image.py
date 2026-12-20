@@ -79,3 +79,50 @@ def pool_by_seq(df: pd.DataFrame, emb: np.ndarray, seq_col: str = "seq_id",
     np.add.at(out, codes, x)
     out /= np.bincount(codes)[:, None]
     return list(ids), out
+
+
+# ---------------------------------------------------------------------------------------------
+# DINOv3 (clustering embedder; torch imported lazily so the rest of this module stays torch-free)
+DINOV3_NAME = "vit_large_patch16_dinov3.lvd1689m"
+
+
+def crops_from_df(df: pd.DataFrame, pad: float = 0.10):
+    """PIL crops for rows of an embed_images.py parquet (bbox = normalised [x, y, w, h])."""
+    from PIL import Image
+    out = []
+    for p, bb in zip(df["path"], df["bbox"]):
+        im = Image.open(p).convert("RGB")
+        W, H = im.size
+        x, y, w, h = bb
+        x0, y0 = max(0, int((x - w * pad) * W)), max(0, int((y - h * pad) * H))
+        x1, y1 = min(W, int((x + w + w * pad) * W)), min(H, int((y + h + h * pad) * H))
+        out.append(im.crop((x0, y0, x1, y1)) if x1 - x0 > 1 and y1 - y0 > 1 else im)
+    return out
+
+
+def embed_dinov3(images, device: str = "cuda", batch: int = 8) -> np.ndarray:
+    """DINOv3 ViT-L/16 CLS embeddings (1024-d, float32) for a list of PIL images. Small batches, OOM -> CPU."""
+    import timm
+    import torch
+    model = timm.create_model(DINOV3_NAME, pretrained=True, num_classes=0).eval()
+    cfg = timm.data.resolve_data_config({}, model=model)
+    tf = timm.data.create_transform(**cfg)
+    dev = device
+    model = model.to(dev)
+    out, i = [], 0
+    while i < len(images):
+        x = torch.stack([tf(im) for im in images[i:i + batch]])
+        try:
+            with torch.no_grad(), torch.autocast(dev, dtype=torch.float16, enabled=(dev == "cuda")):
+                f = model(x.to(dev))
+        except torch.cuda.OutOfMemoryError:
+            torch.cuda.empty_cache()
+            if batch > 1:
+                batch = max(1, batch // 2)
+                continue
+            dev = "cpu"
+            model = model.to("cpu")
+            continue
+        out.append(f.float().cpu().numpy())
+        i += len(x)
+    return np.vstack(out)
