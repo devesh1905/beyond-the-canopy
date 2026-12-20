@@ -399,7 +399,7 @@ const DATA = {
 };
 /* ===== END DATA ===== */
 
-const KEY = "canopy-tracker-v1";
+const KEY = "canopy-tracker-v2";  // v1 clicks could hide later file updates
 const T0 = new Date("2026-12-19T17:00:00+05:30");   // project clock start (Phase 0)
 const HOURS = 48;
 const DEADLINE = new Date(T0.getTime() + HOURS*3600e3);
@@ -420,10 +420,12 @@ let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e){ saved = {}; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch(e){} };
 const connById = Object.fromEntries(DATA.connectors.map(c=>[c.id,c]));
-const connStatus = c => saved["c:"+c.id] || c.status;
+// A click is saved as "value|file status at click time"; once the file changes, the file wins.
+const override = (v, base) => { if (!v) return null; const [val, b] = String(v).split("|"); return (b === undefined || b === base) ? val : null; };
+const connStatus = c => override(saved["c:"+c.id], c.status) || c.status;
 const connOk = id => connById[id] ? connStatus(connById[id]) === "ready" : true;
 const taskKey = (pi,ti) => `t:${pi}:${ti}`;
-const rawTask = (t,pi,ti) => saved[taskKey(pi,ti)] || t.s;
+const rawTask = (t,pi,ti) => override(saved[taskKey(pi,ti)], t.s) || t.s;
 function effTask(t,pi,ti){
   const s = rawTask(t,pi,ti);
   if (s === "done") return {s, missing:[]};
@@ -675,10 +677,10 @@ function render(){
 function activate(target){
   const c = target.closest("[data-conn]");
   if (c){ const id=c.dataset.conn, cur=connStatus(connById[id]);
-    saved["c:"+id]=CONN_CYCLE[(CONN_CYCLE.indexOf(cur)+1)%CONN_CYCLE.length]; save(); render(); return true; }
+    saved["c:"+id]=CONN_CYCLE[(CONN_CYCLE.indexOf(cur)+1)%CONN_CYCLE.length]+"|"+connById[id].status; save(); render(); return true; }
   const t = target.closest("[data-task]");
   if (t){ const [pi,ti]=t.dataset.task.split(":").map(Number), task=DATA.phases[pi].tasks[ti];
-    const cur=rawTask(task,pi,ti); saved[taskKey(pi,ti)]=TASK_CYCLE[(TASK_CYCLE.indexOf(cur)+1)%TASK_CYCLE.length]; save(); render(); return true; }
+    const cur=rawTask(task,pi,ti); saved[taskKey(pi,ti)]=TASK_CYCLE[(TASK_CYCLE.indexOf(cur)+1)%TASK_CYCLE.length]+"|"+task.s; save(); render(); return true; }
   const h = target.closest("[data-toggle]");
   if (h){ const pi=h.dataset.toggle; const isOpen = h.parentElement.classList.contains("open");
     saved["open:"+pi] = !isOpen; save(); render(); return true; }

@@ -121,5 +121,33 @@ def merge():
     print(f"{len(df)} -> {OUT}")
 
 
+def chat(model="gemma-4-26b-a4b-it", workers=4):
+    """Fallback when the adapt job stalls: one Adaption responses call per species, same blueprint."""
+    from concurrent.futures import ThreadPoolExecutor
+    c = client()
+    src = pd.read_csv(IN)
+
+    def ask(row):
+        prompt = (f"{BLUEPRINT}\n\n{row.prompt}\nSourced notes (may be partial): {row.completion}\n"
+                  "Write the entry now.")
+        err = None
+        for k in range(4):
+            try:
+                r = c.responses.create(model=model, input=prompt, max_output_tokens=400, temperature=0.2)
+                return (getattr(r, "output_text", None) or str(r)).strip()
+            except Exception as e:
+                err = e
+                time.sleep(5 * (k + 1))
+        return f"[error: {err}]"
+
+    t = time.time()
+    with ThreadPoolExecutor(workers) as ex:
+        src["field_description"] = list(ex.map(ask, src.itertuples()))
+    ok = ~src["field_description"].str.startswith("[error")
+    src["source"] = f"Adaption responses API ({model})"
+    src.loc[ok, ["scientific_name", "field_description", "source"]].to_csv(OUT, index=False)
+    print(f"{ok.sum()}/{len(src)} species written to {OUT} in {time.time() - t:.0f}s")
+
+
 if __name__ == "__main__":
-    {"build": build, "estimate": estimate, "run": run, "merge": merge}[sys.argv[1]]()
+    {"build": build, "estimate": estimate, "run": run, "merge": merge, "chat": chat}[sys.argv[1]]()
