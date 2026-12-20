@@ -99,8 +99,20 @@ block (time, number of overlapping callers, masking source, camera mode, elevati
 
 Both jobs stayed at status `running` with no progress for more than 80 minutes. At the same time the A1 adapt
 job was moving, but slowly: 0% for 45 min, then done in 6 min. Adaption's generation pipeline looked stalled
-tonight. We left both jobs running server-side, uncancelled. If they finish, `run` + `build` will download them
-and fold their rows into the eval set. The account balance fell by 8.02 credits over A4: the two quotes
+tonight. We left both jobs running server-side, uncancelled.
+
+**Late outcome, 10:10 IST.**
+- **invent failed** and produced no rows.
+- **augment succeeded** with 178 rows (`data/adaption/edge_augment_out.csv`): our 28 originals plus 150
+  `similar` rows. None of the 150 kept our evidence-card schema, so **0/150 passed validation** (`finish()`).
+  - `top_prediction` became a plain string such as "Tiger Roar", and the confidence key changed.
+  - `prediction_set_90`, `unfamiliarity_z`, `noise_score` and `geo_prior` were dropped.
+  - The routing bucket became invented free text (`apex_predator`, `high_confidence_standard`…).
+  - The completions do keep the Priority / Next step format (150/150).
+
+The rows can't be routed or scored like the other cards, so they are **not** in the 119-card set below. They
+are another sign that, for a strict structured format, generating from our own seeds with validation beats
+style-similar generation. The account balance fell by 8.02 credits over A4: the two quotes
 (probably reserved), plus about 0.02 for the LLM calls below.
 
 **Fallback, still Adaption-assisted (`generate`).** This produced 119 cards, 17 per edge case:
