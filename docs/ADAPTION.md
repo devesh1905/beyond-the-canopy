@@ -147,3 +147,21 @@ Per edge case (LoRA vs base): decision / priority agreement
   *reasoning* hallucination, not a fact hallucination.
 - Next step: add `field_context` cards, especially missing-modality cards, to the A5 training set and retrain.
   Also add a priority-consistency check to the scorer.
+
+## Priority guardrail (post-hoc, `canopy/analyst_guard.py`)
+
+The A4 stress test showed the LoRA can over-escalate priority when a free-text `field_context` note (for example
+"battery dead") is present. `enforce_priority(text, card)` fixes this at inference time. It derives the priority band
+from the card's own numbers (bucket, unfamiliarity z, cluster artefact flag, geo prior, audio-image conflict) with the
+same rules as the SFT reference answers, ignores `field_context`, and rewrites only the `Priority:` line when the
+level differs; the explanation is untouched. `eval_local_analyst.py --guard` (default on) applies it and also scores the
+raw outputs (`--rescore CSV` re-scores saved outputs without a GPU). Tests: `tests/test_analyst_guard.py`.
+
+| LoRA v1 | A6 (160) priority | A4 (119) priority | A4 missing-modality priority | faithful / decision |
+|---|---|---|---|---|
+| raw | 0.938 | 0.782 | 0.529 | 1.00 / 0.992 (A4), 1.00 / 1.00 (A6) |
+| + guard | 1.000 | 1.000 | 1.000 | unchanged |
+
+Caveat: the guard reproduces the reference rules, so a priority agreement of 1.0 is by construction. It shows that
+the model's wording is unchanged and that the stated priority can no longer be moved by free text; it does not measure
+new reasoning ability. The v2 retrain (A5 v2, field_context rows in the SFT set) is the model-side fix.
