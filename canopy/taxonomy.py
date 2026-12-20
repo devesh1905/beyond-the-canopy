@@ -53,10 +53,30 @@ ALIASES = {
     "monkey": "Primates", "primate": "Primates", "civet": "Viverridae", "mongoose": "Herpestidae",
     "cat": "Felis catus", "dog": "Canis familiaris", "cow": "Bos taurus", "cattle": "Bos taurus",
     "pig": "Sus scrofa", "wild boar": "Sus scrofa", "goat": "Capra hircus", "buffalo": "Bubalus bubalis",
-    "rabbit": "Leporidae", "hare": "Lepus", "fox": "Vulpes", "skunk": "Mephitidae", "badger": "Mustelidae",
+    "rabbit": "Leporidae", "hare": "Lepus", "fox": "Vulpes", "skunk": "Mephitidae", "badger": "Taxidea taxus",
     "raccoon": "Procyon lotor", "opossum": "Didelphis virginiana", "elephant": "Elephas maximus", "gaur": "Bos gaurus",
     "tiger": "Panthera tigris", "leopard": "Panthera pardus", "sambar": "Rusa unicolor",
 }
+
+
+# GBIF's backbone still lists these under their old genus; IOC / eBird (and Adaption's A1 audit) use the
+# current name. Applied on top of the GBIF match (taxon_key is kept), so both old and new spellings converge.
+CURRENT_NAMES = {
+    "Cuculus varius": "Hierococcyx varius", "Pycnonotus gularis": "Rubigula gularis",
+    "Luscinia brunnea": "Larvivora brunnea", "Muscicapa latirostris": "Muscicapa dauurica",
+}
+# Squamata is an ORDER inside class Reptilia (GBIF's vernacular match files it as a CLASS).
+RANK_FIXES = {"Squamata": {"rank": "ORDER", "class": "Reptilia", "order": "Squamata"}}
+
+
+def postfix(out: dict) -> dict:
+    """Apply CURRENT_NAMES / RANK_FIXES to a match result (idempotent, safe on cached/empty entries)."""
+    if not out:
+        return out
+    out = dict(out)
+    out["label"] = CURRENT_NAMES.get(out.get("label"), out.get("label"))
+    out.update(RANK_FIXES.get(out.get("label"), {}))
+    return out
 
 
 def _vernacular(name: str) -> str | None:
@@ -79,7 +99,7 @@ def match(name: str, kingdom: str = "Animalia") -> dict:
     key = f"{kingdom}|{clean(name).lower()}"
     cache = _load()
     if key in cache:
-        return cache[key]
+        return postfix(cache[key])
     query = clean(name)
     query = ALIASES.get(query.lower(), query)
     if not _BINOMIAL.match(query):           # looks like a common name
@@ -107,7 +127,7 @@ def match(name: str, kingdom: str = "Animalia") -> dict:
         }
     with _lock:
         cache[key] = out
-    return out
+    return postfix(out)
 
 
 def normalise_frame(df, name_col: str = "label_raw", prefer_col: str = "label", workers: int = 8):

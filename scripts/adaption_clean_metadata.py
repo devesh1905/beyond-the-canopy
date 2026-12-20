@@ -73,8 +73,11 @@ def parse_type(t):
         toks = [s.strip().lower() for s in ast.literal_eval(t) if s and s.strip()]
     except (ValueError, SyntaxError, TypeError):
         toks = []
-    voc = sorted({VOC[x] for x in toks if x in VOC} | ({"other"} if any(x not in VOC and x not in SEX and x not in STAGE
-                                                                          and x != "uncertain" for x in toks) else set()))
+    from canopy.loaders import call_type_tokens
+    extra_calls = {v for x in toks if x not in VOC for v in call_type_tokens(x)}
+    voc = sorted({VOC[x] for x in toks if x in VOC} | extra_calls
+                 | ({"other"} if any(x not in VOC and x not in SEX and x not in STAGE and x != "uncertain"
+                                     and not call_type_tokens(x) for x in toks) else set()))
     sexes = {SEX[x] for x in toks if x in SEX}
     sex = None if not sexes else ("mixed" if {"male", "female"} <= sexes else sorted(sexes)[0])
     st = [STAGE[x] for x in toks if x in STAGE]

@@ -6,6 +6,7 @@ Each loader is defensive: it only uses columns that exist, so the organisers' da
 from __future__ import annotations
 
 import ast
+import re
 import json
 from pathlib import Path
 
@@ -31,6 +32,18 @@ def _s(x):
 
 
 # ---------------------------------------------------------------- BirdCLEF 2024 (Western Ghats)
+_CALL_SPECIFIC = ("flight", "nocturnal", "alarm", "begging")
+
+
+def call_type_tokens(tag: str) -> set[str]:
+    """One Xeno-canto `type` tag -> vocalisation labels. Free-text such as 'male call' or '+ call juvenile'
+    still counts as a plain call (an exact-token rule used to send these to 'other')."""
+    t = str(tag).strip().lower()
+    if t == "call" or (re.search(r"\bcall\b", t) and not any(w in t for w in _CALL_SPECIFIC)):
+        return {"call"}
+    return set()
+
+
 def load_birdclef2024(root: str | Path) -> pd.DataFrame:
     """root = competition folder with train_metadata.csv, train_audio/, unlabeled_soundscapes/."""
     root = Path(root)
