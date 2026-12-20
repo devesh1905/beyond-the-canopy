@@ -165,3 +165,32 @@ raw outputs (`--rescore CSV` re-scores saved outputs without a GPU). Tests: `tes
 Caveat: the guard reproduces the reference rules, so a priority agreement of 1.0 is by construction. It shows that
 the model's wording is unchanged and that the stated priority can no longer be moved by free text; it does not measure
 new reasoning ability. The v2 retrain (A5 v2, field_context rows in the SFT set) is the model-side fix.
+
+## A5 v2: retrain with field_context rows
+
+**What changed.** The A5 SFT set gets 220 extra rows with free-text `field_context` notes (`build_analyst_sft.py
+--extend-from data/adaption/v1 --fc-rows 220`): dead or flat batteries, fogged lenses, SD/firmware faults, muted or
+wet microphones, maintenance visits, moved recorders, weather. A missing camera or microphone appears in the majority
+of them. The reference priority still follows the evidence only (96 routine confident IDs stay Low, 41 of them
+audio-only with a dead camera). New rows exclude every A6 eval prompt, every A4 eval prompt and every species in the A4
+eval cards; the A6 eval file is byte-identical to v1. Train set: 1440 + 220 = 1660 rows.
+
+**Run.** Raw upload (dataset `1660 rows`, `processing_mode="raw"`), then AutoScientist, same settings as v1
+(`Qwen/Qwen3.5-2B`, instruction/instruction). Run id `f33f11f8-2708-4a58-881c-416b680e40f5`, started about 08:06 on
+20 Dec, status `succeeded` at about 09:33 with 2/3 iterations, best win rate 0.724 (v1: 0.723). It sat at iteration 0
+for about 80 minutes and then completed, so a long apparent stall is not a failure. The SDK has no credit quote for
+AutoScientist and no balance call, so credits are not recorded here. Script: `scripts/adaption_retrain_analyst.py`.
+LoRA in `models/canopy_analyst_v2/` (v1 kept in `models/canopy_analyst/`).
+
+**Results** (local RTX 4050, greedy, no guardrail, same scorer):
+
+| | A6 faithful | A6 decision | A6 plain | A6 priority | A4 faithful | A4 decision | A4 priority | A4 missing-modality priority |
+|---|---|---|---|---|---|---|---|---|
+| v1 | 1.00 | 1.00 | 1.00 | 0.938 | 1.00 | 0.992 | 0.782 | 0.529 |
+| v2 | 1.00 | 1.00 | 1.00 | 0.919 | 0.998 | 0.992 | 0.950 | 0.941 |
+
+v2 fixes the weak spot (missing-modality priority 0.53 to 0.94, A4 overall 0.78 to 0.95) and lifts every other
+edge case except audio-image conflict and sister species (see `a4_scores.json`). It is 3 cards lower than v1 on A6
+priority (0.919 vs 0.938), and one A4 out-of-range card has an unsupported number (A4 faithfulness 0.998). By the
+pre-agreed rule (v2 at least as good on A6) v2 is therefore **not made the default**; v1 stays the default and v2 is
+selected with `--adapter models/canopy_analyst_v2`. With the priority guardrail on, both models score 1.0 on priority.
