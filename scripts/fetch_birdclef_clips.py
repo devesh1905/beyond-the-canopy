@@ -48,11 +48,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--pause", type=float, default=0.5)
+    ap.add_argument("--list", type=Path, default=LIST, help="file of <species>/<file>.ogg lines to fetch")
     a = ap.parse_args()
     import subprocess
 
     done = have()
-    todo = [f for f in order([l.strip() for l in LIST.read_text().splitlines() if l.strip()]) if f not in done]
+    todo = [f for f in order([l.strip() for l in a.list.read_text().splitlines() if l.strip()]) if f not in done]
     print(f"{len(done)} on disk, {len(todo)} to fetch", flush=True)
     lock = threading.Lock()
     state = {"ok": 0, "fail": 0, "backoff": 0.0, "bytes": 0, "t0": time.time()}
