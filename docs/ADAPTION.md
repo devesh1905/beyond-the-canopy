@@ -67,3 +67,83 @@ source of truth for secondary-species lists, where it hallucinates replacements.
 `canopy/taxonomy.py` `ALIASES` (`badger` → `Taxidea taxus`, `lizard` → `Squamata` at order level) and the cached
 GBIF entries should be refreshed. Today `ALIASES` already maps `opossum` to `Didelphis virginiana`, but an older
 cache entry still returns *Philander opossum*. Rule output stays the source of truth for secondary labels.
+
+## A4 · Adaption Invent: synthetic edge cases for stress-testing the Canopy Analyst
+
+Script: `scripts/adaption_edge_cases.py` (`seed` → `estimate` → `run` → `build`, or the fallback `generate`, then
+`eval_local_analyst.py` ×2, then `score`).
+
+**Goal.** Build hard, realistic evidence cards in the same format as `canopy_analyst_eval.csv` and check whether
+the Adaption-trained explainer still behaves on them. The seven edge cases are:
+- dawn-chorus overlap
+- rain or chainsaw masking
+- IR night blur
+- sister-species confusion (Green vs Greenish Warbler, Nilgiri vs White-bellied Blue Robin…)
+- a missing camera or microphone
+- audio–image conflict
+- an endemic species far outside its elevation range
+
+**Seeds.** We hand-built 28 cards, 4 per edge case, with real Nilgiris species. Each card has a `field_context`
+block (time, number of overlapping callers, masking source, camera mode, elevation…).
+- The routing bucket is recomputed with the pipeline's own `route_card`.
+- The reference answer is rendered by the same faithful template used for the A5 training data, so
+  `adaption_baseline.score` applies unchanged.
+
+**Adaption jobs (submitted, then stalled).**
+
+| job | id | quote |
+|---|---|---|
+| seed upload (raw) | `5b770189-f198-40e8-a381-7352a0b33d5a` (28 rows, succeeded) | 0 |
+| `datasets.augment(similar_rows=150)` | `b63e0252-394b-4ac0-96d0-ea4499133e2e` | 2 credits |
+| `datasets.invent(rows=60, dataset_prompt=…)` → subdomains wildlife / birds / reptiles & amphibians | `830829cb-f77a-4d06-88b6-d6bbeebc5cce` | 6 credits |
+
+Both jobs stayed at status `running` with no progress for more than 80 minutes. At the same time the A1 adapt
+job was moving, but slowly: 0% for 45 min, then done in 6 min. Adaption's generation pipeline looked stalled
+tonight. We left both jobs running server-side, uncancelled. If they finish, `run` + `build` will download them
+and fold their rows into the eval set. The account balance fell by 8.02 credits over A4: the two quotes
+(probably reserved), plus about 0.02 for the LLM calls below.
+
+**Fallback, still Adaption-assisted (`generate`).** This produced 119 cards, 17 per edge case:
+- **28 hand seeds.**
+- **56 cards proposed by Adaption's responses API** (`gemma-4-26b-a4b-it`). We made 14 calls (2 seed examples
+  per case, 4 new cards each). All 56 passed schema validation and were re-routed and re-referenced. But only 9
+  of 56 use names that are all on our species checklists. The rest include invented or foreign species
+  (*Trogon borealis*, *Crocuta crocuta*, garbled binomials). They are still useful faithfulness traps, because the
+  explainer has to repeat the card and not "correct" it, but we also report a checklist-only subset.
+- **35 seeded variants.** These swap in another hard look-alike pair and jitter every number within the
+  seed's regime.
+
+The set splits into these buckets: 53 known, 38 uncertain, 18 noise, 10 possibly_new.
+
+**Results.** Local RTX 4050, bf16, greedy, batch 4, `USE_HUB_KERNELS=NO`. The same scorer as A6
+(`data/adaption/a4_scores.json`):
+
+| model (119 edge cards) | faithful | format | decision | plain language | priority agrees |
+|---|---|---|---|---|---|
+| Qwen3.5-2B base (untrained) | 1.00 | 1.00 | 0.706 | 0.866 | 0.160 |
+| **Canopy Analyst** (Qwen3.5-2B + Adaption AutoScientist LoRA) | 1.00 | 1.00 | **0.992** | **1.00** | **0.782** |
+
+Per edge case (LoRA vs base): decision / priority agreement
+
+| edge case | LoRA decision | base decision | LoRA priority | base priority |
+|---|---|---|---|---|
+| dawn chorus | 1.00 | 0.82 | 0.88 | 0.06 |
+| rain / chainsaw masking | 1.00 | 1.00 | 0.94 | 0.41 |
+| IR night blur | 1.00 | 0.94 | 0.88 | 0.12 |
+| sister species | 1.00 | 0.71 | 0.76 | 0.00 |
+| missing modality | 1.00 | 0.88 | **0.53** | 0.00 |
+| audio–image conflict | 1.00 | 0.12 | 0.76 | 0.41 |
+| out-of-range endemic | 0.94 | 0.47 | 0.71 | 0.12 |
+| checklist-only subset (72) | 0.986 | 0.653 | 0.819 | 0.153 |
+
+**What the stress test found.**
+- The LoRA holds up out of distribution. It made no unsupported numbers or species on any card, including the
+  invented-species traps, and it got 99% of decisions right. On audio–image conflicts the base model
+  mis-states the decision 88% of the time.
+- Its weak spot is **missing modality** (priority agrees 53%). The new `field_context` key (for example
+  `"camera_status": "battery dead"`) pushes it to over-escalate a routine audio-only identification to
+  "High: confident detection of an unexpected species". In one case it also invents a reason ("ecologically
+  unusual … geo prior 0.61"). Every number is in the card, so the faithfulness metric cannot catch this. It is a
+  *reasoning* hallucination, not a fact hallucination.
+- Next step: add `field_context` cards, especially missing-modality cards, to the A5 training set and retrain.
+  Also add a priority-consistency check to the scorer.
