@@ -14,6 +14,7 @@ Beyond the Canopy listens and looks, and is honest about what it doesn't know:
 - **Recognises** known species from bird audio (Perch 2.0) and camera traps (MegaDetector + BioCLIP 2).
 - **Says "I don't know"** in a calibrated way: every prediction carries a 90% conformal set and an unfamiliarity score. Anything outside what it has learned routes to *possibly new*, not a wrong label.
 - **Rejects noise**: rain, chainsaws, engines and empty frames.
+- **Fuses sound and sight**: pairing a call with a photo of the same bird lifts top-1 from 87% (audio) and 90% (photo) to **98%**; if one input is missing or is pure noise, it falls back to the other instead of failing. (Synthetic pairs of clean inputs, so treat +8 points as the best case.)
 - **Groups unknowns** into clusters, so a scientist reviews one cluster instead of 200 clips.
 - **Checks ecology**: GBIF and a curated table of 370 Nilgiris species flag observations that are implausible here, and it hides the exact location of endangered species.
 - **Ranks what to look at first** in a review queue with one-click human feedback.
