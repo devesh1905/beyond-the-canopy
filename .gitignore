@@ -35,3 +35,5 @@ web/public/media/
 web/public/media-mock/
 web/next-env.d.ts
 web/*.tsbuildinfo
+
+kaggle/analyst_v2_data/*.csv

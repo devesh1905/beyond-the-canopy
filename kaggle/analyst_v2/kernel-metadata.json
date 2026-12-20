@@ -1,0 +1,14 @@
+{
+  "id": "devesh1905/canopy-analyst-v2-lora",
+  "title": "canopy-analyst-v2-lora",
+  "code_file": "train_analyst_v2.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": ["devesh1905/canopy-analyst-sft-v2"],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}

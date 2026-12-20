@@ -206,3 +206,30 @@ edge case except audio-image conflict and sister species (see `a4_scores.json`).
 priority (0.919 vs 0.938), and one A4 out-of-range card has an unsupported number (A4 faithfulness 0.998). By the
 pre-agreed rule (v2 at least as good on A6) v2 is therefore **not made the default**; v1 stays the default and v2 is
 selected with `--adapter models/canopy_analyst_v2`. With the priority guardrail on, both models score 1.0 on priority.
+
+## A5 v2 (Kaggle T4): same data, trained outside Adaption
+
+**Why.** At about 08:41 the AutoScientist v2 run still showed iteration 0, so a fallback was started in parallel.
+This LoRA was trained on a free Kaggle T4, **not on Adaption**. The training data (1660 rows, v1 + 220 `field_context`
+rows) was built for Adaption and uploaded to it; AutoScientist later did finish (see above), so this is an extra
+candidate, not a replacement for that run.
+
+**Run.** Kernel `devesh1905/canopy-analyst-v2-lora` (private, T4, `kaggle/analyst_v2/train_analyst_v2.py`) on the
+private dataset `devesh1905/canopy-analyst-sft-v2` (the exact `data/adaption/canopy_analyst_train.csv`). Same
+hyperparameters as the AutoScientist winner: LoRA r=16, alpha 32, dropout 0.05, all attention and MLP projections of the
+language model, 3 epochs, lr 1e-4 cosine, completion-only loss, Qwen3.5 chat template with thinking off. Differences:
+fp16 autocast with fp32 LoRA weights (the T4 has no bf16), effective batch 16, max length 524 tokens, 312 optimizer
+steps. Training took 2612 s (44 min); Kaggle's queue was empty. Adapter keys are identical to v1, so it loads with
+`eval_local_analyst.py --adapter models/canopy_analyst_v2_kaggle/canopy_analyst_v2` (gitignored).
+
+**Results** (local RTX 4050, greedy, **no guardrail**, same scorer; `scripts/compare_analyst_adapters.py`):
+
+| | A6 faithful | A6 decision | A6 plain | A6 priority | A4 faithful | A4 decision | A4 priority | A4 missing-modality priority |
+|---|---|---|---|---|---|---|---|---|
+| v1 (AutoScientist) | 1.00 | 1.00 | 1.00 | 0.938 | 1.00 | 0.992 | 0.782 | 0.529 |
+| v2 (AutoScientist) | 1.00 | 1.00 | 1.00 | 0.919 | 0.992 | 0.992 | 0.950 | 0.941 |
+| v2 (Kaggle T4) | 1.00 | 1.00 | 1.00 | 1.000 | 1.00 | 0.992 | 0.983 | 1.000 |
+
+**Decision.** The Kaggle v2 meets the pre-agreed rule (A6 at least as good as v1, missing-modality priority improved),
+so it is the preferred adapter. One caveat: single run, single seed, and 160/119 cards, so the 0.919 vs 1.000 A6
+priority gap between the two v2 models is a few cards. The priority guardrail stays on regardless.
