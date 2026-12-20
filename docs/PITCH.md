@@ -32,6 +32,7 @@ Raw scores aren't useful to a forest officer. We built 1,600 evidence-card → e
 - Base model (Gemma 4 26B via Adaption): faithful 1.00, right decision 0.84, **plain language 0.28**, **right priority 0.50**.
 - The same 2B model untrained: right decision 0.72, **right priority 0.11**.
 - **Canopy Analyst (2B, trained with Adaption AutoScientist): faithful 1.00, right decision 1.00, plain language 1.00, right priority 0.94**, at 1.3 s per answer on a laptop GPU. A 2B model beats a 26B one at this job. (Decision and plain-language are partly wording checks it learned from our references, so lead with faithfulness and priority.) Every number and species it mentions is checked against the evidence card.
+- **Adaption runs through the whole pipeline:** it cleaned our raw metadata (A1: 95% agreement with our rules, plus 11 real fixes such as outdated bird names), helped build the 370-species Nilgiris knowledge table (A2/A3), trained the Canopy Analyst (A5), and stress-tested it on 119 hard cases (A4): right decision 0.99 vs 0.71 untrained, right priority 0.78 vs 0.16.
 
 **5. Close (20 s).**
 It runs on a laptop GPU, works with only audio or only images, and tells the ranger what to look at first. Next: deploy it with field teams on real Nilgiris recorders, and feed their reviews back as training data.
