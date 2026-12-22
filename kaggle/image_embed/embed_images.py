@@ -13,6 +13,7 @@ Example (local):
   .venv-img\\Scripts\\python.exe kaggle\\image_embed\\embed_images.py --dev-cct
 """
 import argparse
+import hashlib
 import json
 import sys
 import time
@@ -31,6 +32,7 @@ for cand in (HERE.parent.parent, HERE, Path("/kaggle/working"), Path("/kaggle/in
         break
 from canopy import image as cimg  # noqa: E402
 
+TEXT = HERE.parent.parent / "weights/image_text.npz"
 CAT = {"1": "animal", "2": "person", "3": "vehicle"}
 
 
@@ -56,6 +58,7 @@ def parse():
     ap.add_argument("--robust", action="store_true",
                     help="score 4 views per animal with 4 prompts per species and a light local-abundance prior "
                          "(label CSV needs the columns in weights/image_labels.csv)")
+    ap.add_argument("--save-text", action="store_true", help="store the species-name embeddings in weights/")
     return ap.parse_args()
 
 
@@ -97,6 +100,21 @@ def small(im, side=448):
     im = im.copy()
     im.thumbnail((side, side))
     return im
+
+
+def text_key(prompt_sets, model_name):
+    return hashlib.sha256(json.dumps([model_name, prompt_sets], ensure_ascii=False).encode()).hexdigest()
+
+
+def saved_text(prompt_sets, model_name):
+    """Species-name embeddings shipped with the repo, used only if they were made from exactly these prompts."""
+    if not TEXT.exists():
+        return None
+    with np.load(TEXT, allow_pickle=False) as z:
+        if str(z["key"]) != text_key(prompt_sets, model_name):
+            return None
+        t = z["text"].astype(np.float32)
+    return t / np.linalg.norm(t, axis=1, keepdims=True)
 
 
 def main():
@@ -142,13 +160,20 @@ def main():
     t_load = time.time() - t0
     print(f"models loaded in {t_load:.0f}s")
 
-    with torch.no_grad(), amp:
-        text = 0
-        for ps in prompt_sets:
-            tf = [torch.nn.functional.normalize(model.encode_text(tok(ps[i:i + 256]).to(dev)).float(), dim=-1)
-                  for i in range(0, len(ps), 256)]
-            text = text + torch.cat(tf)
-        text = torch.nn.functional.normalize(text, dim=-1)
+    text = saved_text(prompt_sets, a.bioclip)
+    if text is not None:
+        text = torch.tensor(text, device=dev)
+    else:
+        print("reading the species names (several minutes without a GPU)", flush=True)
+        with torch.no_grad(), amp:
+            text = 0
+            for ps in prompt_sets:
+                tf = [torch.nn.functional.normalize(model.encode_text(tok(ps[i:i + 256]).to(dev)).float(), dim=-1)
+                      for i in range(0, len(ps), 256)]
+                text = text + torch.cat(tf)
+            text = torch.nn.functional.normalize(text, dim=-1)
+        if a.save_text:
+            np.savez_compressed(TEXT, key=text_key(prompt_sets, a.bioclip), text=text.cpu().numpy().astype(np.float16))
     scale = float(model.logit_scale.exp()) if hasattr(model, "logit_scale") else 100.0
     sci, com = lab.scientific.to_numpy(), lab.common.fillna("").to_numpy()
 

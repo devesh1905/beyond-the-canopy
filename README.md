@@ -19,7 +19,7 @@ python predict.py --input FOLDER --out predictions.csv
 possibly_new, noise), species, confidence, top 5 and the 90% prediction set. Unreadable files get `bucket` = `error` and a
 reason; they never stop the run. If the folder holds the Ghost Population tables, it writes those results to `ghost/`
 beside the output file. No GPU needed. The first run downloads the public Perch 2.0 model (409 MB); photos also download
-MegaDetector and BioCLIP 2 (about 2 GB).
+MegaDetector and BioCLIP 2 (about 2 GB). Without a GPU, photos take about 10 seconds each on our laptop.
 
 Recordings are read from start to end (up to 2 hours), and long ones are judged on their clearest moments.
 `all_species` lists every species heard, `predictions_events.csv` gives the start and end of each one, and

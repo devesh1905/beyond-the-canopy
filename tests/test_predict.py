@@ -66,3 +66,16 @@ def test_photo_buckets():
     b = predict.photo_bucket
     assert [b(.95, "animal"), b(.6, "animal"), b(.2, "animal")] == ["known", "uncertain", "possibly_new"]
     assert [b(.3, "none"), b(.9, "none"), b(.7, "person")] == ["noise", "uncertain", "noise"]
+
+
+def test_shipped_species_names_match_the_photo_label_list():
+    import hashlib
+    import json
+
+    import pandas as pd
+
+    from canopy.image import prompt_sets
+    prompts = prompt_sets(pd.read_csv(ROOT / "weights/image_labels.csv"))
+    key = hashlib.sha256(json.dumps(["hf-hub:imageomics/bioclip-2", prompts], ensure_ascii=False).encode()).hexdigest()
+    with np.load(ROOT / "weights/image_text.npz") as z:  # else rerun embed_images.py --robust --save-text
+        assert str(z["key"]) == key and len(z["text"]) == len(prompts[0])
