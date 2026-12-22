@@ -13,6 +13,7 @@ export function SpecimenTag({
   fields,
   chips,
   note,
+  noteBy,
   aside,
   children,
   className,
@@ -24,6 +25,8 @@ export function SpecimenTag({
   fields: { label: string; value: ReactNode }[];
   chips?: ReactNode;
   note?: string | null;
+  /** Who wrote the note, shown above it. */
+  noteBy?: string;
   aside?: ReactNode;
   children?: ReactNode;
   className?: string;
@@ -52,7 +55,12 @@ export function SpecimenTag({
         ))}
       </dl>
       {chips ? <div className="mt-4 flex flex-wrap gap-1.5">{chips}</div> : null}
-      {note ? <p className="mt-4 max-w-[65ch] border-t border-rule pt-3 text-sm leading-relaxed text-ink">{note}</p> : null}
+      {note ? (
+        <div className="mt-4 border-t border-rule pt-3">
+          {noteBy ? <p className="text-[13px] text-muted">{noteBy}</p> : null}
+          <p className="mt-1 max-w-[65ch] whitespace-pre-line text-sm leading-relaxed text-ink">{note}</p>
+        </div>
+      ) : null}
       {children}
     </article>
   );

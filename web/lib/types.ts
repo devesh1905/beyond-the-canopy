@@ -29,7 +29,10 @@ export interface Observation {
   cluster_id: number | null;
   priority: number | null;
   neighbors: string[] | null;
+  /** Summary filled in by the pipeline from a template. */
   explanation: string | null;
+  /** Written by the Canopy Analyst model, for the cards that have one. */
+  analyst_note?: string | null;
   eval_set?: string | null;
   true_label?: string | null;
   bboxes?: number[][] | string | null;

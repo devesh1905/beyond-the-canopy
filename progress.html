@@ -386,8 +386,10 @@ const DATA = {
     ]},
     {name:"Bonus mission — The Ghost Population", win:[28,48], tasks:[
       {t:"Clean the six mission datasets", s:"done", est:0.5, who:"Claude", eta:"1,153 duplicate rows, 443 dead surveys and all bad values handled; every repair counted"},
-      {t:"Presence probability per site, species and wave", s:"done", est:1, who:"Claude", eta:"AUROC 0.978 on unseen CAL sites; 92% correct vs 82% raw"},
-      {t:"Real losses vs ghost losses", s:"done", est:0.5, who:"Claude", eta:"BLIND: raw record 181 losses, model supports 120 (77 confirmed); 41 ghosts. CAL: 45 of 49 confirmed were real"},
+      {t:"Presence probability per site, species and wave", s:"done", est:1, who:"Claude", eta:"AUROC 0.979 on unseen CAL sites; 92.5% correct vs 82.5% raw"},
+      {t:"Real losses vs ghost losses", s:"done", est:0.5, who:"Claude", eta:"BLIND: raw record 181 losses, model supports 123 (78 confirmed); 45 ghosts. CAL: 49 of 54 confirmed were real"},
+      {t:"One-command predict.py for an automatic evaluator (audio, photos, tables)", s:"done", est:1, who:"Claude", eta:"one row per file, unreadable files reported, never stops; 182 species"},
+      {t:"Real Canopy Analyst text on the top review cards, claims corrected", s:"done", est:1, who:"Claude", eta:"model-written notes are labelled; the rest say Pipeline summary"},
       {t:"Field-site plan within 30 units", s:"done", est:0.5, who:"Claude", eta:"16 sites, 30 units, at least 4 per region; 2.5x the average random plan"},
       {t:"Ghost population dashboard page", s:"done", est:1, who:"Claude", eta:"localhost:3007/ghost; docs/GHOST_POPULATION.md; submission/ghost/"},
     ]},

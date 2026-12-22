@@ -1,14 +1,14 @@
 {
  "validation": {
-  "presence_auroc": 0.9782,
-  "presence_accuracy": 0.9217,
-  "presence_brier": 0.0558,
-  "presence_logloss": 0.1854,
-  "loss_auroc": 0.9504,
-  "loss_average_precision": 0.8285,
-  "loss_precision": 0.7527,
-  "loss_recall": 0.6931,
-  "loss_called": 93,
+  "presence_auroc": 0.9793,
+  "presence_accuracy": 0.925,
+  "presence_brier": 0.0542,
+  "presence_logloss": 0.1808,
+  "loss_auroc": 0.952,
+  "loss_average_precision": 0.8352,
+  "loss_precision": 0.7629,
+  "loss_recall": 0.7327,
+  "loss_called": 97,
   "true_losses": 101,
   "naive_accuracy": 0.8246,
   "naive_loss_precision": 0.518,
@@ -16,33 +16,33 @@
   "naive_losses_called": 139,
   "repeat_folds": {
    "presence_auroc": [
-    0.9782,
-    0.9796
+    0.9793,
+    0.9797
    ],
    "loss_auroc": [
-    0.9504,
+    0.9518,
     0.9529
    ],
    "loss_precision": [
-    0.7527,
-    0.7826
+    0.7629,
+    0.7732
    ],
    "loss_recall": [
-    0.6931,
-    0.7228
+    0.7327,
+    0.7426
    ]
   },
   "by_region": {
    "CENTRAL": {
-    "presence_auroc": 0.9802,
-    "presence_accuracy": 0.9187,
-    "presence_brier": 0.0549,
-    "presence_logloss": 0.1767,
-    "loss_auroc": 0.9593,
-    "loss_average_precision": 0.8909,
-    "loss_precision": 0.8,
+    "presence_auroc": 0.9801,
+    "presence_accuracy": 0.9225,
+    "presence_brier": 0.0553,
+    "presence_logloss": 0.1789,
+    "loss_auroc": 0.9589,
+    "loss_average_precision": 0.8904,
+    "loss_precision": 0.8205,
     "loss_recall": 0.7619,
-    "loss_called": 40,
+    "loss_called": 39,
     "true_losses": 42,
     "naive_accuracy": 0.8525,
     "naive_loss_precision": 0.6471,
@@ -50,15 +50,15 @@
     "naive_losses_called": 51
    },
    "NORTH": {
-    "presence_auroc": 0.9703,
-    "presence_accuracy": 0.915,
-    "presence_brier": 0.0627,
-    "presence_logloss": 0.2177,
-    "loss_auroc": 0.9416,
-    "loss_average_precision": 0.7462,
-    "loss_precision": 0.6786,
-    "loss_recall": 0.6333,
-    "loss_called": 28,
+    "presence_auroc": 0.9733,
+    "presence_accuracy": 0.92,
+    "presence_brier": 0.0593,
+    "presence_logloss": 0.208,
+    "loss_auroc": 0.948,
+    "loss_average_precision": 0.7608,
+    "loss_precision": 0.7097,
+    "loss_recall": 0.7333,
+    "loss_called": 31,
     "true_losses": 30,
     "naive_accuracy": 0.7875,
     "naive_loss_precision": 0.3621,
@@ -66,15 +66,15 @@
     "naive_losses_called": 58
    },
    "SOUTH": {
-    "presence_auroc": 0.984,
-    "presence_accuracy": 0.9313,
-    "presence_brier": 0.0498,
-    "presence_logloss": 0.1617,
-    "loss_auroc": 0.9502,
-    "loss_average_precision": 0.798,
-    "loss_precision": 0.76,
-    "loss_recall": 0.6552,
-    "loss_called": 25,
+    "presence_auroc": 0.985,
+    "presence_accuracy": 0.9325,
+    "presence_brier": 0.0481,
+    "presence_logloss": 0.1556,
+    "loss_auroc": 0.9512,
+    "loss_average_precision": 0.8169,
+    "loss_precision": 0.7407,
+    "loss_recall": 0.6897,
+    "loss_called": 27,
     "true_losses": 29,
     "naive_accuracy": 0.8337,
     "naive_loss_precision": 0.6,
@@ -84,95 +84,95 @@
   },
   "leave_region_out": {
    "CENTRAL": {
-    "presence_auroc": 0.9789,
-    "loss_auroc": 0.9583
+    "presence_auroc": 0.9797,
+    "loss_auroc": 0.9586
    },
    "NORTH": {
-    "presence_auroc": 0.9697,
-    "loss_auroc": 0.9339
+    "presence_auroc": 0.973,
+    "loss_auroc": 0.9453
    },
    "SOUTH": {
-    "presence_auroc": 0.9847,
-    "loss_auroc": 0.9546
+    "presence_auroc": 0.9854,
+    "loss_auroc": 0.9544
    }
   },
   "calibration": [
    {
-    "predicted": 0.022,
-    "actual": 0.03,
-    "n": 940
+    "predicted": 0.021,
+    "actual": 0.027,
+    "n": 941
    },
    {
-    "predicted": 0.149,
-    "actual": 0.129,
-    "n": 132
+    "predicted": 0.143,
+    "actual": 0.151,
+    "n": 126
    },
    {
-    "predicted": 0.246,
-    "actual": 0.298,
-    "n": 57
+    "predicted": 0.249,
+    "actual": 0.224,
+    "n": 67
    },
    {
-    "predicted": 0.347,
-    "actual": 0.426,
-    "n": 61
+    "predicted": 0.346,
+    "actual": 0.424,
+    "n": 59
    },
    {
-    "predicted": 0.449,
-    "actual": 0.453,
-    "n": 53
+    "predicted": 0.447,
+    "actual": 0.481,
+    "n": 54
    },
    {
-    "predicted": 0.544,
-    "actual": 0.531,
-    "n": 49
+    "predicted": 0.545,
+    "actual": 0.545,
+    "n": 44
    },
    {
-    "predicted": 0.649,
-    "actual": 0.689,
-    "n": 45
+    "predicted": 0.66,
+    "actual": 0.69,
+    "n": 42
    },
    {
-    "predicted": 0.754,
-    "actual": 0.694,
-    "n": 62
+    "predicted": 0.75,
+    "actual": 0.75,
+    "n": 60
    },
    {
-    "predicted": 0.852,
-    "actual": 0.852,
-    "n": 108
+    "predicted": 0.856,
+    "actual": 0.864,
+    "n": 103
    },
    {
     "predicted": 0.988,
-    "actual": 0.996,
-    "n": 893
+    "actual": 0.991,
+    "n": 904
    }
   ],
-  "ece": 0.0131,
+  "ece": 0.0082,
   "verdicts": {
    "Confirmed loss": {
-    "n": 49,
-    "correct": 45,
+    "n": 54,
+    "correct": 49,
     "claim": "really lost"
    },
    "Probable loss": {
-    "n": 44,
+    "n": 43,
     "correct": 25,
     "claim": "really lost"
    },
    "Ghost loss": {
-    "n": 33,
-    "correct": 31,
+    "n": 34,
+    "correct": 32,
     "claim": "not a loss"
    },
    "False gain": {
-    "n": 35,
+    "n": 32,
     "correct": 30,
     "claim": "not a gain"
    },
    "Real gain": {
-    "n": 56,
-    "correct": 39,
+    "n": 55,
+    "correct": 41,
     "claim": "really gained"
    }
   }
@@ -208,22 +208,22 @@
     0.345
    ],
    "corrected": [
-    0.5874157819749385,
-    0.5823793395094855,
-    0.4838522786090498,
-    0.4499601935950717
+    0.5924168271352978,
+    0.5820192673832438,
+    0.48370447555041407,
+    0.44894754824156863
    ],
    "low": [
     0.57,
     0.56,
     0.46,
-    0.42
+    0.415
    ],
    "high": [
     0.615,
-    0.605,
+    0.6,
     0.51,
-    0.485
+    0.47524999999999995
    ]
   },
   {
@@ -236,22 +236,22 @@
     0.195
    ],
    "corrected": [
-    0.5421440332126005,
-    0.5284397608568311,
-    0.4811979807628404,
-    0.43961024047240693
+    0.5479350101918302,
+    0.5289785230411376,
+    0.4823681132056631,
+    0.4419399960350718
    ],
    "low": [
-    0.52,
+    0.525,
     0.505,
-    0.44475000000000003,
-    0.39975000000000005
+    0.45,
+    0.41
    ],
    "high": [
-    0.56025,
-    0.55525,
-    0.52,
-    0.475
+    0.565,
+    0.55025,
+    0.515,
+    0.48
    ]
   },
   {
@@ -264,22 +264,22 @@
     0.53
    ],
    "corrected": [
-    0.5448085509837328,
-    0.5299366596574728,
-    0.5340907891493529,
-    0.5049203979546292
+    0.5487588547254839,
+    0.5285424824514207,
+    0.5353460822117573,
+    0.5064349355724046
    ],
    "low": [
-    0.525,
-    0.505,
+    0.53,
+    0.50975,
     0.51,
-    0.475
+    0.47975
    ],
    "high": [
     0.56,
+    0.55025,
     0.555,
-    0.56,
-    0.535
+    0.53
    ]
   },
   {
@@ -292,22 +292,22 @@
     0.345
    ],
    "corrected": [
-    0.5137632723960777,
-    0.5050466279205879,
-    0.4446412331327465,
-    0.4120828010395309
+    0.5169460417858538,
+    0.5054252607229756,
+    0.4465285650001036,
+    0.41224834954324086
    ],
    "low": [
-    0.49,
-    0.48,
-    0.42,
-    0.38
+    0.495,
+    0.485,
+    0.425,
+    0.37975000000000003
    ],
    "high": [
-    0.535,
-    0.53025,
-    0.47524999999999995,
-    0.455
+    0.54,
+    0.53,
+    0.47024999999999995,
+    0.44
    ],
    "truth": [
     0.51,
@@ -326,22 +326,22 @@
     0.28
    ],
    "corrected": [
-    0.4881914012500412,
-    0.47949634073709346,
-    0.44913490596839134,
-    0.4284384820643161
+    0.4881179898833982,
+    0.4778095482465116,
+    0.4479549849377956,
+    0.422236953452431
    ],
    "low": [
-    0.46475000000000005,
+    0.465,
     0.455,
-    0.41,
-    0.37
+    0.415,
+    0.37975000000000003
    ],
    "high": [
     0.505,
-    0.505,
-    0.48,
-    0.465
+    0.5,
+    0.47524999999999995,
+    0.45525
    ],
    "truth": [
     0.5,
@@ -360,22 +360,22 @@
     0.58
    ],
    "corrected": [
-    0.5351396262626833,
-    0.5454739831261098,
-    0.5441914248103136,
-    0.5316311034931317
+    0.5423301753153481,
+    0.5451676736151306,
+    0.5442579907911803,
+    0.5344726508263125
    ],
    "low": [
+    0.52,
     0.51,
-    0.515,
     0.525,
-    0.49975
+    0.51
    ],
    "high": [
-    0.565,
+    0.5652499999999999,
     0.5752499999999999,
-    0.57,
-    0.5702499999999999
+    0.565,
+    0.57
    ],
    "truth": [
     0.54,
@@ -388,21 +388,21 @@
  "region_priorities": [
   {
    "region": "CENTRAL",
-   "expected_losses": 49.023,
-   "weighted_losses": 122.939,
-   "unresolved_value": 82.783
+   "expected_losses": 49.945,
+   "weighted_losses": 126.023,
+   "unresolved_value": 82.204
   },
   {
    "region": "NORTH",
-   "expected_losses": 41.781,
-   "weighted_losses": 101.468,
-   "unresolved_value": 94.211
+   "expected_losses": 41.82,
+   "weighted_losses": 102.516,
+   "unresolved_value": 93.778
   },
   {
    "region": "SOUTH",
-   "expected_losses": 35.522,
-   "weighted_losses": 87.964,
-   "unresolved_value": 59.425
+   "expected_losses": 35.525,
+   "weighted_losses": 88.517,
+   "unresolved_value": 59.964
   }
  ],
  "plan": {
@@ -431,23 +431,23 @@
    "NORTH": 7,
    "SOUTH": 4
   },
-  "value": 107.253,
-  "value_all_blind": 236.418,
-  "random_plan_value": 42.644,
+  "value": 106.27,
+  "value_all_blind": 235.945,
+  "random_plan_value": 42.437,
   "cal_dry_run": {
-   "uncertainty_removed": 72.3,
-   "random_mean": 24.85,
+   "uncertainty_removed": 72.51,
+   "random_mean": 24.27,
    "beats_random_share": 1.0
   }
  },
  "blind_verdicts": {
-  "No change": 307,
-  "Confirmed loss": 77,
-  "Real gain": 59,
-  "Unresolved": 49,
-  "Probable loss": 43,
-  "Ghost loss": 41,
-  "False gain": 24
+  "No change": 308,
+  "Confirmed loss": 78,
+  "Real gain": 58,
+  "Probable loss": 45,
+  "Ghost loss": 45,
+  "Unresolved": 41,
+  "False gain": 25
  },
  "blind_raw_losses": 181,
  "blind_raw_gains": 82,

@@ -56,6 +56,9 @@ def export(src: Path, dst: Path, media_dst: Path):
         f = src / f"{name}.parquet"
         if f.exists():
             df = pd.read_parquet(f)
+            notes = src / "analyst_notes.json"  # scripts/run_analyst_cards.py
+            if name == "results" and notes.exists():
+                df["analyst_note"] = df["obs_id"].map(json.loads(notes.read_text(encoding="utf-8"))["notes"])
             (dst / f"{name}.json").write_text(json.dumps(records(df)))
             n[name] = len(df)
     for name in ["metrics.json", "stress_report.json"]:

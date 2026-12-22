@@ -190,7 +190,8 @@ export function InvestigateView({ queue }: { queue: Observation[] }) {
                         <GeoSkipped obs={o} />
                       </>
                     }
-                    note={plain(o.explanation)}
+                    note={plain(o.analyst_note ?? o.explanation)}
+                    noteBy={o.analyst_note ? "Canopy Analyst" : "Pipeline summary"}
                   />
                   <div className="flex flex-wrap gap-2" role="group" aria-label={`Review ${o.obs_id}`}>
                     <button

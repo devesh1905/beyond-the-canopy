@@ -70,7 +70,8 @@ export function ObservationDetail({
             {obs.eval_set ? <Chip title="Which evaluation split this row belongs to.">Eval set: {obs.eval_set.replace(/_/g, " ")}</Chip> : null}
           </>
         }
-        note={plain(obs.explanation)}
+        note={plain(obs.analyst_note ?? obs.explanation)}
+        noteBy={obs.analyst_note ? "Canopy Analyst" : "Pipeline summary"}
       />
 
       <section aria-label="Media" className="min-w-0">

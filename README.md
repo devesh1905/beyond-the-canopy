@@ -8,6 +8,23 @@ A multimodal biodiversity platform. It recognises known species from forest audi
 - **Progress:** open `progress.html` in a browser
 - **Research:** [research_report.md](research_report.md) · [research_prompts.md](research_prompts.md)
 
+## Predict on your own files
+
+```
+pip install -r requirements.txt              # audio and tables; add requirements-images.txt for photos
+python predict.py --input FOLDER --out predictions.csv
+```
+
+`FOLDER` can hold recordings, camera-trap photos, or both. It writes one row per file: `bucket` (known, uncertain,
+possibly_new, noise), species, confidence, top 5 and the 90% prediction set. Unreadable files get `bucket` = `error` and a
+reason; they never stop the run. If the folder holds the Ghost Population tables, it writes those results to `ghost/`
+beside the output file. No GPU needed. The first run downloads the public Perch 2.0 model (409 MB); photos also download
+MegaDetector and BioCLIP 2 (about 2 GB).
+
+Measured with 36 species and unseen recordists held out: top-1 0.874, top-5 0.956, unknown-species AUROC 0.903, 98.9% of
+noise clips rejected. The shipped model is then fitted on all 182 species. The photo scores have not been tested on
+Nilgiris camera traps; on Californian ones, zero-shot top-1 was 0.64.
+
 ## Setup
 ```powershell
 uv sync                     # core deps (pandas, pyarrow, requests, soundfile)
@@ -29,7 +46,7 @@ Credentials go in your user profile and never in this repo:
 ## Bonus mission: The Ghost Population
 Separates real species loss from loss of detection and picks the field sites. Unzip the mission datasets into `data/ps2/`, then:
 ```
-uv run python scripts/run_ghost.py        # offline, about 45 s; writes submission/ghost/ and the /ghost page
+uv run python scripts/run_ghost.py        # offline, 1 to 2 min; writes submission/ghost/ and the /ghost page
 ```
 Method, results and limits: [docs/GHOST_POPULATION.md](docs/GHOST_POPULATION.md).
 

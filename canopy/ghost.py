@@ -170,8 +170,10 @@ class _Logit:
 
 # ---------------------------------------------------------------- model
 class GhostModel:
-    def __init__(self, temper: float = 1.0, C_det: float = 0.3, C_state: float = 0.1, use_score: bool = True):
+    def __init__(self, temper: float = 1.0, C_det: float = 0.3, C_state: float = 0.1, use_score: bool = True,
+                 rounds: int = 2, soft_state: bool = True):
         self.temper, self.C_det, self.C_state, self.use_score = temper, C_det, C_state, use_score
+        self.rounds, self.soft_state = rounds, soft_state
 
     def fit(self, t, o, cal_sites, weights: dict[str, float] | None = None):
         """weights: optional per-site weights (bootstrap counts); default 1 for every site."""
@@ -205,7 +207,42 @@ class GhostModel:
                 rows[prev][0].append(Xk[m]); rows[prev][1].append(W[m, k]); rows[prev][2].append(sw[m])
         self.gain = _Logit(self.C_state).fit(np.vstack(rows[0][0]), np.concatenate(rows[0][1]), np.concatenate(rows[0][2]))
         self.stay = _Logit(self.C_state).fit(np.vstack(rows[1][0]), np.concatenate(rows[1][1]), np.concatenate(rows[1][2]))
+        rest = sorted(set(t["sites"].site_id) - set(cal_sites))
+        for _ in range(self.rounds if rest else 0):
+            self._learn_from_unlabelled(t, o, rest, (X[ok], y[ok], z[ok], dw[ok]), (W, sw, si, sp))
         return self
+
+    def _learn_from_unlabelled(self, t, o, rest, det, state):
+        """One EM round: estimate presence at unlabelled sites from their own surveys, then refit on labelled and
+        estimated rows together. Uses observations only; labels of these sites are never read."""
+        X, y, z, dw = det
+        W, sw, si, sp = state
+        idx, P = self.paths(t, o, rest)
+        p = presence(P)
+        d = o[o.y.notna()].merge(pd.concat([idx.assign(wave=w, pz=p[:, k]) for k, w in enumerate(WAVES)]),
+                                 on=["site_id", "species_id", "wave"])
+        Xu, yu, pu = _survey_x(d), d.y.to_numpy(), d.pz.to_numpy()
+        Xa, ya = np.vstack([X, Xu]), np.concatenate([y, yu])
+        if self.soft_state:
+            ui, us = idx.site_id.to_numpy(), idx.species_id.to_numpy()
+            p0, soft = p[:, 0], {0: ([], [], []), 1: ([], [], [])}
+            X0, X0u = _state_x(t, si, sp, 0, False), _state_x(t, ui, us, 0, False)
+            for k in (1, 2, 3):
+                Xk, Xku = _state_x(t, si, sp, k, True), _state_x(t, ui, us, k, True)
+                for prev in (0, 1):
+                    m = W[:, k - 1] == prev
+                    soft[prev][0].append(Xk[m]); soft[prev][1].append(W[m, k]); soft[prev][2].append(sw[m])
+                    for now in (0, 1):
+                        w = P[:, (PATHS[:, k - 1] == prev) & (PATHS[:, k] == now)].sum(1)
+                        soft[prev][0].append(Xku); soft[prev][1].append(np.full(len(w), now)); soft[prev][2].append(w)
+        self.hit = _Logit(self.C_det).fit(Xa, ya, np.concatenate([dw * (z == 1), pu]) + 1e-9)
+        self.fa = _Logit(self.C_det).fit(Xa, ya, np.concatenate([dw * (z == 0), 1 - pu]) + 1e-9)
+        if self.soft_state:
+            n = len(p0)
+            self.init = _Logit(self.C_state).fit(np.vstack([X0, X0u, X0u]), np.concatenate([W[:, 0], np.ones(n), np.zeros(n)]),
+                                                 np.concatenate([sw, p0, 1 - p0]))
+            self.gain, self.stay = (_Logit(self.C_state).fit(np.vstack(soft[v][0]), np.concatenate(soft[v][1]),
+                                                             np.concatenate(soft[v][2])) for v in (0, 1))
 
     @staticmethod
     def _score_x(s):

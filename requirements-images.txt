@@ -1,0 +1,6 @@
+-r requirements.txt
+torch>=2.3
+torchvision
+open_clip_torch>=2.26,<4
+megadetector>=10
+pillow>=10
