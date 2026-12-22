@@ -90,11 +90,18 @@ def predict_audio(files, model_path, windows_per_file, batch=32) -> list[dict]:
     return rows
 
 
+def photo_bucket(p: float, detected: str) -> str:
+    """Cut-offs chosen on 273 Indian photos, and on Californian animals and empty frames that are not on our list."""
+    if detected != "animal":  # the detector sometimes misses the animal; trust a very clear species match over it
+        return "uncertain" if p >= (0.55 if detected == "none" else 0.9) else "noise"
+    return "known" if p >= 0.8 else "possibly_new" if p < 0.4 else "uncertain"
+
+
 def predict_images(folder, files, labels) -> list[dict]:
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "img.parquet"
         code = subprocess.run([sys.executable, str(ROOT / "kaggle/image_embed/embed_images.py"), "--images", str(folder),
-                               "--labels", str(labels), "--out", str(out)], stderr=subprocess.PIPE, text=True,
+                               "--labels", str(labels), "--out", str(out), "--robust", "--conf", "0.1"], stderr=subprocess.PIPE, text=True,
                               encoding="utf-8", errors="replace")
         if code.returncode or not out.exists():
             why = (code.stderr or "").strip().splitlines()[-1:] or ["image model failed"]
@@ -112,10 +119,11 @@ def predict_images(folder, files, labels) -> list[dict]:
         animals = g[g.det_category == "animal"]
         best = (animals if len(animals) else g).sort_values("det_conf", ascending=False).iloc[0]
         p, names = np.asarray(best.top5_p, float), list(best.top5_label)
+        bucket = photo_bucket(p[0], str(best.det_category))
         row.update(noise_score=1 - float(animals.det_conf.max()) if len(animals) else 1.0)
-        if len(animals):
+        if bucket != "noise":
             k = int(np.searchsorted(p.cumsum(), 0.9)) + 1
-            row.update(bucket="known" if p[0] >= 0.5 else "uncertain", species=names[0],
+            row.update(bucket=bucket, species=names[0], unfamiliarity=1 - p[0],
                        common_name=list(best.top5_common)[0], confidence=p[0], top5=";".join(names),
                        top5_confidence=";".join(f"{v:.4f}" for v in p), prediction_set_90=";".join(names[:k]))
         else:

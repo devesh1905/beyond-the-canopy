@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import torch
-from PIL import Image
+from PIL import Image, ImageOps
 
 HERE = Path(__file__).resolve().parent
 for cand in (HERE.parent.parent, HERE, Path("/kaggle/working"), Path("/kaggle/input/canopy")):
@@ -53,6 +53,9 @@ def parse():
     ap.add_argument("--workers", type=int, default=4, help="image-decoding threads")
     ap.add_argument("--max-images", type=int, default=0)
     ap.add_argument("--device", default="auto")
+    ap.add_argument("--robust", action="store_true",
+                    help="score 4 views per animal with 4 prompts per species and a light local-abundance prior "
+                         "(label CSV needs the columns in weights/image_labels.csv)")
     return ap.parse_args()
 
 
@@ -90,6 +93,12 @@ def crop_box(im, bbox, pad):
     return im.crop((x0, y0, x1, y1))
 
 
+def small(im, side=448):
+    im = im.copy()
+    im.thumbnail((side, side))
+    return im
+
+
 def main():
     a = parse()
     dev = ("cuda" if torch.cuda.is_available() else "cpu") if a.device == "auto" else a.device
@@ -107,6 +116,11 @@ def main():
     if a.dev_cct:
         lab = pd.concat([lab, cimg.cct_label_table()], ignore_index=True).drop_duplicates("scientific")
     prompts = [cimg.make_prompt(s, c) for s, c in zip(lab.scientific, lab.common)]
+    prompt_sets, prior = [prompts], None
+    if a.robust:
+        lab = pd.read_csv(a.labels)
+        prompt_sets = cimg.prompt_sets(lab)
+        prior = torch.tensor(0.25 * np.log1p(lab.n_records.fillna(0).to_numpy(np.float32)), device=dev)
     print(f"label set: {len(lab)} species ({lab.group.value_counts().to_dict()})")
 
     items = list_items(a)
@@ -129,17 +143,18 @@ def main():
     print(f"models loaded in {t_load:.0f}s")
 
     with torch.no_grad(), amp:
-        tf = []
-        for i in range(0, len(prompts), 256):
-            f = model.encode_text(tok(prompts[i:i + 256]).to(dev))
-            tf.append(torch.nn.functional.normalize(f.float(), dim=-1))
-        text = torch.cat(tf)
+        text = 0
+        for ps in prompt_sets:
+            tf = [torch.nn.functional.normalize(model.encode_text(tok(ps[i:i + 256]).to(dev)).float(), dim=-1)
+                  for i in range(0, len(ps), 256)]
+            text = text + torch.cat(tf)
+        text = torch.nn.functional.normalize(text, dim=-1)
     scale = float(model.logit_scale.exp()) if hasattr(model, "logit_scale") else 100.0
     sci, com = lab.scientific.to_numpy(), lab.common.fillna("").to_numpy()
 
     # ---- pass 1: detection (decode images in a thread pool)
     t1 = time.time()
-    rows, crops = [], []   # crops: PIL images aligned with rows
+    rows, crops, views = [], [], []   # crops: PIL images aligned with rows; views: extra framings (--robust)
 
     def load(it):
         try:
@@ -162,10 +177,12 @@ def main():
                 rows.append(dict(base, crop_idx=-1, bbox=[0., 0., 1., 1.], det_conf=float(r.get("max_detection_conf", 0.0)),
                                  det_category="none", is_noise=True))
                 crops.append(im.copy())
+                views.append([ImageOps.mirror(im)])
             for k, d in enumerate(sorted(animals + others, key=lambda d: -d["conf"])):
                 rows.append(dict(base, crop_idx=k, bbox=[float(v) for v in d["bbox"]], det_conf=float(d["conf"]),
                                  det_category=CAT.get(d["category"], d["category"]), is_noise=d["category"] != "1"))
                 crops.append(crop_box(im, d["bbox"], a.pad))
+                views.append([ImageOps.mirror(crops[-1]), crop_box(im, d["bbox"], 0.35), small(im)] if a.robust else [])
             if (n + 1) % 50 == 0:
                 print(f"  detect {n + 1}/{len(items)}  {(n + 1) / (time.time() - t1):.1f} img/s", flush=True)
     t_det = time.time() - t1
@@ -177,7 +194,16 @@ def main():
         for i in range(0, len(crops), a.batch):
             x = torch.stack([preprocess(c) for c in crops[i:i + a.batch]]).to(dev)
             f = torch.nn.functional.normalize(model.encode_image(x).float(), dim=-1)
-            p = (scale * f @ text.T).softmax(-1)
+            z = f
+            if a.robust:
+                batch = views[i:i + a.batch]
+                owner = [k for k, vs in enumerate(batch) for _ in vs]
+                v = torch.stack([preprocess(c) for vs in batch for c in vs])
+                v = torch.cat([torch.nn.functional.normalize(model.encode_image(v[j:j + a.batch].to(dev)).float(), dim=-1)
+                               for j in range(0, len(v), a.batch)])
+                z = torch.nn.functional.normalize(f.index_add(0, torch.tensor(owner, device=dev), v), dim=-1)
+            logits = scale * z @ text.T
+            p = (logits if prior is None else logits + prior).softmax(-1)
             pv, pi = p.topk(min(5, p.shape[1]), dim=-1)
             embs.append(f.cpu().numpy().astype(np.float16)); top_i.append(pi.cpu().numpy()); top_p.append(pv.cpu().numpy())
     if dev == "cuda":

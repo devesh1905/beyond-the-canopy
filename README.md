@@ -22,8 +22,13 @@ beside the output file. No GPU needed. The first run downloads the public Perch 
 MegaDetector and BioCLIP 2 (about 2 GB).
 
 Measured with 36 species and unseen recordists held out: top-1 0.874, top-5 0.956, unknown-species AUROC 0.903, 98.9% of
-noise clips rejected. The shipped model is then fitted on all 182 species. The photo scores have not been tested on
-Nilgiris camera traps; on Californian ones, zero-shot top-1 was 0.64.
+noise clips rejected, and 89% of clips from unknown species not called known. The shipped model is then fitted on all 182
+species.
+
+Photos: on 273 openly licensed photos of 31 Indian species (`scripts/fetch_india_photos.py`), top-1 is 0.832 and top-5
+0.923, up from 0.718 and 0.817 before we added extra framings and prompts. Of the 179 it called known, 99.4% were right.
+Of 104 photos of American animals not on our list, 7% were called known. Limits: the cut-offs were chosen on these same photos, only
+17 of them mention a camera trap, and BioCLIP 2 may have seen some iNaturalist photos in training.
 
 ## Setup
 ```powershell

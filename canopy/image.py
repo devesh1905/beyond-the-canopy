@@ -61,6 +61,16 @@ def make_prompt(scientific: str, common) -> str:
     return f"a photo of {scientific}."
 
 
+def prompt_sets(lab: pd.DataFrame) -> list[list[str]]:
+    """Four phrasings per species (averaged by the caller). Needs scientific, common, taxonomy, checklist_name."""
+    com = lab.common.fillna("").astype(str).str.strip()
+    tax = lab.taxonomy + " " + lab.scientific
+    return [[make_prompt(s, c) for s, c in zip(lab.checklist_name, com)],
+            [f"a photo of {s}." for s in lab.scientific],
+            [f"a photo of {t} with common name {c}." if c else f"a photo of {t}." for t, c in zip(tax, com)],
+            [f"a photo of {c or s}." for s, c in zip(lab.scientific, com)]]
+
+
 def pool_by_seq(df: pd.DataFrame, emb: np.ndarray, seq_col: str = "seq_id",
                 include_blank: bool = False, include_noise: bool = False) -> tuple[list, np.ndarray]:
     """Average (L2-normalised) crop embeddings per burst/sequence. Rows without a seq_id fall back to obs_id.

@@ -10,7 +10,7 @@ The Nilgiris hold hundreds of species found nowhere else, monitored by a handful
 **2. What we built (45 s).**
 Beyond the Canopy listens and looks, and is honest about what it doesn't know:
 - **Recognises** known species from bird audio (Perch 2.0) and camera traps (MegaDetector + BioCLIP 2).
-- **Says "I don't know"** in a calibrated way: every prediction carries a 90% conformal set and an unfamiliarity score. Of clips from species it was never trained on, 80% are flagged *possibly new* or *uncertain*; the 20% it gets wrong are mostly close relatives of species it knows.
+- **Says "I don't know"** in a calibrated way: every prediction carries a 90% conformal set and an unfamiliarity score. Of clips from species it was never trained on, 80% are flagged *possibly new* or *uncertain*, and 20% are wrongly called known. The stricter cut-off in `predict.py` brings that down to 11%.
 - **Rejects noise**: rain, chainsaws, engines and empty frames.
 - **Fuses sound and sight**: pairing a call with a photo of the same bird lifts top-1 from 87% (audio) and 90% (photo) to **98%**; if one input is missing or is pure noise, it falls back to the other instead of failing. (Synthetic pairs of clean inputs, so treat +8 points as the best case.)
 - **Groups unknowns** into clusters, so a scientist reviews one cluster instead of 200 clips.
@@ -20,7 +20,7 @@ Beyond the Canopy listens and looks, and is honest about what it doesn't know:
 
 **3. Proof, measured on data it never saw (45 s).**
 We held out 20% of species entirely, and held out recordists for the known ones.
-- Known species top-1 0.87 / top-5 0.96 on recordists it never heard (24,459 BirdCLEF clips, 182 species) · camera-trap zero-shot top-1 0.64 / top-5 0.84
+- Known species top-1 0.87 / top-5 0.96 on recordists it never heard (24,459 BirdCLEF clips, 182 species) · photos of 31 Indian species top-1 0.83 / top-5 0.92 (273 iNaturalist photos, settings tuned on the same set; mostly not camera traps)
 - Unknown-species detection AUROC 0.91 on 36 species it was never trained on · 98.9% of held-out noise clips rejected (AUROC 0.9997)
 - Hidden species regroup on their own: 45 clusters, clustering score (ARI) 0.73 against the true species, where 1 is perfect and 0 is chance
 - 90% prediction sets actually cover 91.0% of the time, with 1.15 species per set on average

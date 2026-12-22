@@ -9,6 +9,10 @@ import numpy as np
 from .heads import energy, l2n
 
 
+# On 36 species it never heard, 0.8 instead of 0.5 cuts wrong "known" calls from 20% to 11%, for 5% fewer right ones.
+KNOWN_CONFIDENCE = 0.8
+
+
 class AudioModel:
     def __init__(self, weights: dict):
         self.w = dict(weights)
@@ -45,7 +49,7 @@ class AudioModel:
         ood, conf, top = self.ood(X), p.max(1), p.argmax(1)
         inset = (1 - p) <= w["qhat"]
         n = inset.sum(1)
-        bucket = np.select([noise > 0.5, (n == 0) | (ood > w["t_ood"]), (n > 1) | (conf < 0.5)],
+        bucket = np.select([noise > 0.5, (n == 0) | (ood > w["t_ood"]), (n > 1) | (conf < KNOWN_CONFIDENCE)],
                            ["noise", "possibly_new", "uncertain"], "known")
         return dict(label=w["classes"][top], common=w["common"][top], confidence=conf, probs=p, bucket=bucket,
                     unfamiliarity=ood, noise_score=noise,
