@@ -1,6 +1,6 @@
 "use client";
 
-import { AudioLines, Camera, Flag, Menu, Orbit, Rows3, TrendingUp, Trees, X } from "lucide-react";
+import { AudioLines, Camera, Flag, Ghost, Menu, Orbit, Rows3, TrendingUp, Trees, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
@@ -14,6 +14,7 @@ export const NAV = [
   { href: "/camera", label: "Camera traps", icon: Camera },
   { href: "/clusters", label: "Unknown clusters", icon: Orbit },
   { href: "/trends", label: "Trends and ecology", icon: TrendingUp },
+  { href: "/ghost", label: "Ghost population", icon: Ghost },
   { href: "/investigate", label: "Investigate first", icon: Flag },
 ] as const;
 

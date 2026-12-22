@@ -384,6 +384,13 @@ const DATA = {
       {t:"Stress-test demos: rain/chainsaw, dawn chorus, missing modality, IR blur, held-out endemic, audio-image conflict", s:"done", est:2, who:"Team", eta:"audio 11/15 + image stress routed safely (stress_report.json); missing modality + noisy audio in multimodal eval; dawn chorus, sister species, conflict, out-of-range endemic in A4 (119 cards)"},
       {t:"Demo script + rehearsal", s:"done", est:1.5, who:"Team", eta:"docs/DEMO_SCRIPT.md: click-by-click, no bird knowledge needed"},
     ]},
+    {name:"Bonus mission — The Ghost Population", win:[28,48], tasks:[
+      {t:"Clean the six mission datasets", s:"done", est:0.5, who:"Claude", eta:"1,153 duplicate rows, 443 dead surveys and all bad values handled; every repair counted"},
+      {t:"Presence probability per site, species and wave", s:"done", est:1, who:"Claude", eta:"AUROC 0.978 on unseen CAL sites; 92% correct vs 82% raw"},
+      {t:"Real losses vs ghost losses", s:"done", est:0.5, who:"Claude", eta:"BLIND: raw record 181 losses, model supports 120 (77 confirmed); 41 ghosts. CAL: 45 of 49 confirmed were real"},
+      {t:"Field-site plan within 30 units", s:"done", est:0.5, who:"Claude", eta:"16 sites, 30 units, at least 4 per region; 2.5x the average random plan"},
+      {t:"Ghost population dashboard page", s:"done", est:1, who:"Claude", eta:"localhost:3007/ghost; docs/GHOST_POPULATION.md; submission/ghost/"},
+    ]},
   ],
   /* Scorecard: how we prove each judging requirement. status: pending | synthetic | real */
   scorecard: [

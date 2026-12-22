@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import type {
   AnalystRun,
   Cluster,
+  GhostData,
   Meta,
   Metrics,
   Observation,
@@ -126,6 +127,9 @@ export function getAnalyst(source: Source): { runs: AnalystRun[]; borrowed: bool
   }
   return { runs: [], borrowed: false };
 }
+
+/** Bonus mission results, written by scripts/run_ghost.py. Not part of the mock set. */
+export const getGhost = () => readJson<GhostData | null>(dataFile("live", "ghost.json"), null);
 
 export interface StressClip {
   case: string;

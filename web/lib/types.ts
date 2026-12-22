@@ -125,3 +125,79 @@ export interface FeedbackRow {
   label: string;
   timestamp: string;
 }
+
+/** Bonus mission: data/ghost.json, written by scripts/run_ghost.py. Waves are W0 to W3. */
+export type GhostVerdict =
+  | "Confirmed loss" | "Probable loss" | "Ghost loss" | "Unresolved" | "Real gain" | "False gain" | "No change";
+
+export interface GhostRow {
+  site: string;
+  species: string;
+  guild: string;
+  region: string;
+  weight: number;
+  verdict: GhostVerdict;
+  /** Detections per wave, uncorrected. */
+  raw: number[];
+  /** Probability of presence per wave, with its 90% range. */
+  p: number[];
+  low: number[];
+  high: number[];
+  loss: number;
+  lossLow: number;
+  lossHigh: number;
+  wave: string;
+  /** Active recorder and camera minutes per wave. */
+  audio: number[];
+  camera: number[];
+  f2: boolean;
+  canopy: number[];
+  disturbance: number[];
+}
+
+export interface GhostRegion {
+  split: "BLIND" | "CAL";
+  region: string;
+  raw: number[];
+  corrected: number[];
+  low: number[];
+  high: number[];
+  truth?: number[];
+}
+
+export interface GhostSite {
+  site_id: string;
+  region: string;
+  audit_cost: number;
+  value: number;
+  expected_losses: number;
+  selected: boolean;
+  selection_stability: number;
+  check_species: string;
+}
+
+export interface GhostData {
+  validation: {
+    presence_auroc: number;
+    presence_accuracy: number;
+    loss_auroc: number;
+    loss_precision: number;
+    loss_recall: number;
+    naive_accuracy: number;
+    naive_loss_precision: number;
+    naive_loss_recall: number;
+    ece: number;
+    verdicts: Record<string, { n: number; correct: number; claim: string }>;
+  };
+  cleaning: Record<string, number>;
+  false_alarm_rate: Record<string, number>;
+  regions: GhostRegion[];
+  region_priorities: { region: string; expected_losses: number; weighted_losses: number; unresolved_value: number }[];
+  plan: { budget: number; spent: number; sites: string[]; value: number; random_plan_value: number };
+  blind_verdicts: Partial<Record<GhostVerdict, number>>;
+  blind_raw_losses: number;
+  coverage: { region: string; wave: string; modality: string; minutes: number; f2: number }[];
+  priorities: { region: string; species_id: string; guild: string; conservation_weight: number; occupied_W0: number; occupied_W3: number; expected_losses: number; priority: number }[];
+  rows: GhostRow[];
+  sites: GhostSite[];
+}

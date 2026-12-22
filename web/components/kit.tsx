@@ -88,7 +88,8 @@ export function PageHeader({
 }: {
   title: string;
   lede: string;
-  info: SourceInfo;
+  /** Leave out on pages that do not read the observation set. */
+  info?: SourceInfo;
   children?: ReactNode;
 }) {
   return (
@@ -97,14 +98,16 @@ export function PageHeader({
       <div className="relative">
         <h1 className="font-display text-[clamp(2rem,4vw,3.1rem)] leading-[1.05] text-ink">{title}</h1>
         <p className="mt-3 max-w-[62ch] text-[17px] leading-relaxed text-muted">{lede}</p>
-        <p className="mt-4 text-sm text-muted" role="status">
-          <span className={cn("font-medium", info.source === "live" ? "text-accent" : "text-ink")}>
-            {info.source === "live" ? "Live" : "Mock"}
-          </span>{" "}
-          {info.source === "live" ? "outputs/" : "outputs/mock/"}, {info.count.toLocaleString("en-US")} observations
-          {info.generatedAt ? `, exported ${when(info.generatedAt)}` : ""}
-          {info.fellBack ? ". Live files are missing, so the demo set is shown." : ""}
-        </p>
+        {info ? (
+          <p className="mt-4 text-sm text-muted" role="status">
+            <span className={cn("font-medium", info.source === "live" ? "text-accent" : "text-ink")}>
+              {info.source === "live" ? "Live" : "Mock"}
+            </span>{" "}
+            {info.source === "live" ? "outputs/" : "outputs/mock/"}, {info.count.toLocaleString("en-US")} observations
+            {info.generatedAt ? `, exported ${when(info.generatedAt)}` : ""}
+            {info.fellBack ? ". Live files are missing, so the demo set is shown." : ""}
+          </p>
+        ) : null}
       </div>
     </header>
   );

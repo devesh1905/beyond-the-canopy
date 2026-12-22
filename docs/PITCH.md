@@ -18,6 +18,7 @@ Beyond the Canopy listens and looks, and is honest about what it doesn't know:
 - **Groups unknowns** into clusters, so a scientist reviews one cluster instead of 200 clips.
 - **Checks ecology**: GBIF and a curated table of 370 Nilgiris species flag observations that are implausible here, and it hides the exact location of endangered species.
 - **Ranks what to look at first** in a review queue with one-click human feedback.
+- **Tells real decline from silence** (bonus mission): of 181 losses in the raw record, 120 hold up once coverage and firmware are accounted for, and 41 are ghosts. Presence calls are 92% correct on unseen sites, against 82% for the raw record.
 
 **3. Proof, measured on data it never saw (45 s).**
 We held out 20% of species entirely, and held out recordists for the known ones.

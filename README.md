@@ -26,6 +26,13 @@ Credentials go in your user profile and never in this repo:
 - Adaption: the `ADAPTION_API_KEY` environment variable
 - Hugging Face: `hf auth login`
 
+## Bonus mission: The Ghost Population
+Separates real species loss from loss of detection and picks the field sites. Unzip the mission datasets into `data/ps2/`, then:
+```
+uv run python scripts/run_ghost.py        # offline, about 45 s; writes submission/ghost/ and the /ghost page
+```
+Method, results and limits: [docs/GHOST_POPULATION.md](docs/GHOST_POPULATION.md).
+
 ## Phase 0: data
 ```powershell
 uv run python scripts/fetch_gbif.py                       # Nilgiris species checklist (GBIF, no key)

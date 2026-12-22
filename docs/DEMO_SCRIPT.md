@@ -18,6 +18,7 @@ Backup if anything breaks: add `?src=mock` to the URL (mock data), or run the St
 | 8 | **Acoustic** page, a card with rain or chainsaw | "Stress test: heavy chainsaw noise. It goes to *uncertain* or *noise*, never a confident wrong answer." |
 | 9 | **Camera** page | "Same for camera traps: night IR, blur, half-cropped animals drop in confidence instead of flipping." |
 | 10 | **Trends** page | "Over time this shows what's changing at each site." |
+| 10b | **Ghost population** page, then the **Ghost loss** tab | "The bonus mission. The raw record shows 181 species losses. But recorders ran less in the North, and new firmware in the South raised false alarms. Corrected for that, 120 losses hold up and 41 were ghosts: the species went quiet, but we don't think it left. On sites with known answers, 45 of our 49 confirmed losses were real. And this is the best 30-unit plan for checking the rest in the field." |
 | 11 | Back to **Investigate**, point at the analyst chart | "Adaption runs through the whole pipeline: it cleaned our data, built our species knowledge, and found the recipe for the Canopy Analyst. Our 2B model picks the right priority every time on unseen cards; a 26B model gets 50%. It runs offline on a laptop." |
 | 12 | Close | "Next: real Nilgiris recorders with field teams, and their reviews feed back as training data." |
 
