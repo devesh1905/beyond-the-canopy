@@ -75,7 +75,7 @@ def list_items(a):
                               gold=sorted(g for g in gold.get(im["id"], []) if g)))
     else:
         for p in sorted(Path(a.images).rglob("*")):
-            if p.suffix.lower() in (".jpg", ".jpeg", ".png"):
+            if p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff"):
                 items.append(dict(obs_id=f"{a.prefix}:{p.stem}", path=str(p), seq_id=None, gold=[]))
     if a.max_images:
         items = items[:a.max_images]
@@ -158,7 +158,7 @@ def main():
 
     def load(it):
         try:
-            return Image.open(it["path"]).convert("RGB")
+            return ImageOps.exif_transpose(Image.open(it["path"])).convert("RGB")
         except Exception as e:
             print("skip", it["path"], e)
             return None
@@ -167,14 +167,18 @@ def main():
         for n, (it, im) in enumerate(zip(items, ex.map(load, items))):
             if im is None:
                 continue
-            r = det.generate_detections_one_image(im, image_id=it["obs_id"], detection_threshold=a.conf)
-            dets = [d for d in r.get("detections", []) if d["conf"] >= a.conf]
+            try:
+                r = det.generate_detections_one_image(im, image_id=it["obs_id"], detection_threshold=a.conf)
+            except Exception as e:  # one odd photo must not stop the run
+                print("detector failed on", it["path"], e)
+                r = {}
+            dets = [d for d in r.get("detections") or [] if d["conf"] >= a.conf]
             animals = [d for d in dets if d["category"] == "1"]
             others = [d for d in dets if d["category"] != "1"]
             blank = len(animals) == 0
             base = dict(obs_id=it["obs_id"], seq_id=it["seq_id"], path=it["path"], is_blank=blank, gold=it["gold"])
             if blank and not others:
-                rows.append(dict(base, crop_idx=-1, bbox=[0., 0., 1., 1.], det_conf=float(r.get("max_detection_conf", 0.0)),
+                rows.append(dict(base, crop_idx=-1, bbox=[0., 0., 1., 1.], det_conf=float(r.get("max_detection_conf") or 0.0),
                                  det_category="none", is_noise=True))
                 crops.append(im.copy())
                 views.append([ImageOps.mirror(im)])

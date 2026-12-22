@@ -3,7 +3,7 @@
   python predict.py --input FOLDER --out predictions.csv
 
   audio  .wav .ogg .mp3 .flac      Perch 2.0 + our species model (weights/audio_model.npz)
-  images .jpg .jpeg .png           MegaDetector + BioCLIP 2, against the Nilgiris species list
+  images .jpg .png .webp .bmp .tif MegaDetector + BioCLIP 2, against the Nilgiris species list
   tables sites.csv etc.            occupancy model; writes its files next to --out
 
 One row per file, always, in a fixed column order. A file that cannot be read gets bucket "error" and a reason, and
@@ -18,7 +18,7 @@ import subprocess
 import sys
 import tempfile
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor
+from math import gcd
 from pathlib import Path
 
 import numpy as np
@@ -26,11 +26,12 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
-AUDIO, IMAGES = {".wav", ".ogg", ".mp3", ".flac"}, {".jpg", ".jpeg", ".png"}
+AUDIO, IMAGES = {".wav", ".ogg", ".mp3", ".flac"}, {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff"}
+SR, WIN = 32_000, 5 * 32_000
 PERCH = ROOT / "models/perch_onnx/perch_v2.onnx"
 PERCH_URL = "https://huggingface.co/justinchuby/Perch-onnx/resolve/main/perch_v2.onnx"
 COLUMNS = ["file", "modality", "bucket", "species", "common_name", "confidence", "top5", "top5_confidence",
-           "prediction_set_90", "unfamiliarity", "noise_score", "error"]
+           "prediction_set_90", "all_species", "unlisted_guess", "unfamiliarity", "noise_score", "error"]
 
 
 def perch_model(path: Path) -> Path:
@@ -43,51 +44,70 @@ def perch_model(path: Path) -> Path:
     return path
 
 
-def predict_audio(files, model_path, windows_per_file, batch=32) -> list[dict]:
+def windows_of(path, limit_s: float):
+    """Every 5 s of a recording as (start second, samples), read in blocks so long files stay light on memory.
+    The last window is moved back to end with the file, so a call in the final seconds is not lost."""
+    import soundfile as sf
+    from scipy.signal import resample_poly
+    with sf.SoundFile(path) as fh:
+        sr, block, done, tail = fh.samplerate, 8 * 5 * fh.samplerate, 0, np.zeros(0, np.float32)
+        g, n_out = gcd(sr, SR), 0
+        while done / sr < limit_s:
+            x = fh.read(block, dtype="float32", always_2d=True)
+            if not len(x):
+                break
+            mono = x.mean(1)
+            if np.abs(mono).max() < 0.1 * np.abs(x).max():  # out-of-phase stereo cancels itself
+                mono = x[:, np.abs(x).max(0).argmax()]
+            if not np.isfinite(mono).all():
+                raise ValueError("invalid samples")
+            y = mono if sr == SR else resample_poly(mono, SR // g, sr // g).astype(np.float32)
+            t0, full = done / sr, len(y) // WIN
+            for k in range(full):
+                yield t0 + 5 * k, y[k * WIN:(k + 1) * WIN]
+            rest = len(y) - full * WIN
+            n_out += full
+            if rest >= SR or (rest and not n_out):
+                joined = np.concatenate([tail, y])[-WIN:]
+                yield max(0.0, t0 + len(y) / SR - 5), np.pad(joined, (0, WIN - len(joined)))
+                n_out += 1
+            done, tail = done + len(x), y[-WIN:]
+        if not n_out:
+            raise ValueError("empty audio")
+
+
+def predict_audio(files, model_path, limit_s) -> tuple[list[dict], list[dict]]:
     from canopy.audio_model import AudioModel
-    from embed_perch_local import load, session, windows
+    from embed_perch_local import session
     model = AudioModel.load(ROOT / "weights/audio_model.npz")
     sess = session(perch_model(Path(model_path)))
-    inp, outs = sess.get_inputs()[0].name, [o.name for o in sess.get_outputs()]
+    inp = sess.get_inputs()[0].name
 
-    def read(f):
+    def embed(batch):
+        res = [v for v in sess.run(None, {inp: np.stack(batch).astype(np.float32)}) if v.ndim == 2]
+        return (next(v for v in res if v.shape[1] == 1536).astype(np.float32),
+                next(v for v in res if v.shape[1] > 10_000).astype(np.float16))
+
+    rows, events = [], []
+    for n, f in enumerate(files, 1):
         try:
-            x = load(f)
-            if not len(x) or not np.isfinite(x).all():
-                raise ValueError("empty or invalid audio")
-            return windows(x, windows_per_file), ""
+            starts, E, batch = [], [], []
+            for t, w in windows_of(f, limit_s):
+                starts.append(t)
+                batch.append(w)
+                if len(batch) == 8:
+                    E.append(embed(batch))
+                    batch = []
+            if batch:
+                E.append(embed(batch))
+            row, ev = model.recording(*(np.concatenate(v) for v in zip(*E)), np.array(starts))
+            rows.append(dict(row, file=f, modality="audio"))
+            events += [dict(e, file=f) for e in ev]
         except Exception as e:
-            return [], f"{type(e).__name__}: {e}"
-
-    rows, emb_name = [], None
-    with ThreadPoolExecutor(4) as ex:
-        for i in range(0, len(files), batch):
-            chunk = files[i:i + batch]
-            read_out = list(ex.map(read, chunk))
-            wins = [w for ws, _ in read_out for _, w in ws]
-            owner = np.repeat(np.arange(len(chunk)), [len(ws) for ws, _ in read_out])
-            E = []
-            for s in range(0, len(wins), 16):
-                res = dict(zip(outs, sess.run(None, {inp: np.stack(wins[s:s + 16]).astype(np.float32)})))
-                emb_name = emb_name or next(k for k, v in res.items() if v.ndim == 2 and v.shape[1] == 1536)
-                E.append(res[emb_name])
-            ok = np.unique(owner)
-            if len(ok):
-                E = np.concatenate(E).astype(np.float32)
-                r = model.predict(np.stack([E[owner == j].mean(0) for j in ok]))
-            for j, (f, (_, err)) in enumerate(zip(chunk, read_out)):
-                row = dict(file=f, modality="audio", bucket="error", error=err)
-                if j in ok:
-                    n = int(np.searchsorted(ok, j))
-                    top = np.argsort(-r["probs"][n])[:5]
-                    row.update(bucket=str(r["bucket"][n]), species=r["label"][n], common_name=r["common"][n],
-                               confidence=r["confidence"][n], top5=";".join(model.w["classes"][top]),
-                               top5_confidence=";".join(f"{v:.4f}" for v in r["probs"][n][top]),
-                               prediction_set_90=";".join(r["set"][n]), unfamiliarity=r["unfamiliarity"][n],
-                               noise_score=r["noise_score"][n])
-                rows.append(row)
-            print(f"audio {min(i + batch, len(files))}/{len(files)}", flush=True)
-    return rows
+            rows.append(dict(file=f, modality="audio", bucket="error", error=f"{type(e).__name__}: {e}"))
+        if n % 20 == 0 or n == len(files):
+            print(f"audio {n}/{len(files)}", flush=True)
+    return rows, events
 
 
 def photo_bucket(p: float, detected: str) -> str:
@@ -138,7 +158,7 @@ def main():
     ap.add_argument("--out", default="predictions.csv")
     ap.add_argument("--perch", default=str(PERCH))
     ap.add_argument("--labels", default=str(ROOT / "weights/image_labels.csv"), help="species list for photos")
-    ap.add_argument("--windows", type=int, default=6, help="5 s windows used per recording")
+    ap.add_argument("--max-minutes", type=float, default=120, help="longest stretch read from one recording")
     a = ap.parse_args()
     src, out = Path(a.input), Path(a.out)
     if not src.exists():
@@ -151,13 +171,18 @@ def main():
     files = [src] if src.is_file() else sorted(p for p in src.rglob("*") if p.is_file())
     audio = [str(f) for f in files if f.suffix.lower() in AUDIO]
     images = [str(f) for f in files if f.suffix.lower() in IMAGES]
-    rows = predict_audio(audio, a.perch, a.windows) if audio else []
+    rows, events = predict_audio(audio, a.perch, 60 * a.max_minutes) if audio else ([], [])
     if images:
         rows += predict_images(src if src.is_dir() else src.parent, images, a.labels)
     d = pd.DataFrame(rows, columns=COLUMNS)
     if src.is_dir():
         d["file"] = [Path(os.path.relpath(f, src)).as_posix() for f in d.file]
     d.round(4).to_csv(out, index=False)
+    if audio:
+        ev = pd.DataFrame(events, columns=["file", "start_s", "end_s", "species", "common_name", "confidence"])
+        if src.is_dir():
+            ev["file"] = [Path(os.path.relpath(f, src)).as_posix() for f in ev.file]
+        ev.round(4).to_csv(out.with_name(out.stem + "_events.csv"), index=False)
     print(f"{len(d)} rows -> {out}  {d.bucket.value_counts().to_dict()}")
 
 

@@ -21,9 +21,30 @@ reason; they never stop the run. If the folder holds the Ghost Population tables
 beside the output file. No GPU needed. The first run downloads the public Perch 2.0 model (409 MB); photos also download
 MegaDetector and BioCLIP 2 (about 2 GB).
 
-Measured with 36 species and unseen recordists held out: top-1 0.874, top-5 0.956, unknown-species AUROC 0.903, 98.9% of
-noise clips rejected, and 89% of clips from unknown species not called known. The shipped model is then fitted on all 182
-species.
+Recordings are read from start to end (up to 2 hours), and long ones are judged on their clearest moments.
+`all_species` lists every species heard, `predictions_events.csv` gives the start and end of each one, and
+`unlisted_guess` names the closest species outside our list when a sound looks new.
+
+Sound, clean clips: same held-out clips for the previous and current model (265 clips by unseen recordists, 630 clips of
+36 hidden species, 250 noise clips; `scripts/build_predictor.py --check`).
+
+| | Before | Now |
+|---|---|---|
+| Right species first | 0.785 | **0.842** |
+| Telling hidden species from known ones (AUROC) | 0.909 | **0.952** |
+| Known clips called known | 0.62 | **0.76** |
+| Hidden species wrongly called known | 0.068 | 0.071 |
+
+Of the clips called known, 95% are right (98% before, with a stricter cut-off). No noise clip got through. The cut-offs
+were chosen on these same clips, and Perch 2.0 may have been trained on some of these public recordings, so expect a
+little less on new ones. On 83 made-up mixes of two birds, 90% of the names given are right and both birds are named in
+35% (none before).
+
+Real forest is much harder. On 118 annotated five-minute recordings from the Western Ghats (Zenodo 16881041, CC BY 4.0),
+scored on recording days the model never heard, the right species comes first in 41% of 5 s windows with a listed bird
+(29% before we trained on forest sound). Of whole recordings called known, 56% are right, and only about 1 in 12 of
+the species present is named: faint, distant birds are mostly missed. Treat species lists from long recordings as leads.
+The shipped model is then fitted on all 182 species.
 
 Photos: on 273 openly licensed photos of 31 Indian species (`scripts/fetch_india_photos.py`), top-1 is 0.832 and top-5
 0.923, up from 0.718 and 0.817 before we added extra framings and prompts. Of the 179 it called known, 99.4% were right.

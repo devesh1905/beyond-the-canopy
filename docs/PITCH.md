@@ -10,7 +10,7 @@ The Nilgiris hold hundreds of species found nowhere else, monitored by a handful
 **2. What we built (45 s).**
 Beyond the Canopy listens and looks, and is honest about what it doesn't know:
 - **Recognises** known species from bird audio (Perch 2.0) and camera traps (MegaDetector + BioCLIP 2).
-- **Says "I don't know"** in a calibrated way: every prediction carries a 90% conformal set and an unfamiliarity score. Of clips from species it was never trained on, 80% are flagged *possibly new* or *uncertain*, and 20% are wrongly called known. The stricter cut-off in `predict.py` brings that down to 11%.
+- **Says "I don't know"** in a calibrated way: every prediction carries a 90% conformal set and an unfamiliarity score. Of clips from species it was never trained on, 80% are flagged *possibly new* or *uncertain*, and 20% are wrongly called known. The newer model in `predict.py` brings that down to 7% on a held-out sample.
 - **Rejects noise**: rain, chainsaws, engines and empty frames.
 - **Fuses sound and sight**: pairing a call with a photo of the same bird lifts top-1 from 87% (audio) and 90% (photo) to **98%**; if one input is missing or is pure noise, it falls back to the other instead of failing. (Synthetic pairs of clean inputs, so treat +8 points as the best case.)
 - **Groups unknowns** into clusters, so a scientist reviews one cluster instead of 200 clips.
