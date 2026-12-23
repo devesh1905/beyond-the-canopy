@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Re-runnable design audit for the Beyond the Canopy dashboard (playbook: D:\Downloads\design\audit.md).
+// Re-runnable design audit for the Beyond the Canopy dashboard.
 // Usage: node scripts/design_audit.mjs [base=http://localhost:8504] [--axe path/to/axe.min.js] [--out docs/design-audit.json]
 //        [--pages streamlit|web]  web = the Next.js app in web/ (e.g. base http://localhost:3007); default streamlit
 // Needs puppeteer-core (global npm install is fine) and Chrome/Edge. On every page at 1440 and 390 px:

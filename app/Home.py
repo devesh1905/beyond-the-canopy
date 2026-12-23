@@ -140,7 +140,6 @@ with col_map:
             )
         )
         st.plotly_chart(fig_map, width="stretch")
-        st.caption("Endangered species coordinates are rounded to 0.1° for conservation safety.")
     else:
         st.info("No geospatial coordinates available in this dataset.")
 

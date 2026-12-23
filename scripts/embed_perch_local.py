@@ -29,7 +29,7 @@ ESC_BIO = {"dog", "rooster", "pig", "cow", "frog", "cat", "hen", "insects", "she
 def session(model_path):
     import onnxruntime as ort
     # Reuse CUDA 12 / cuDNN 9 DLLs shipped with an existing torch install (read-only, no download)
-    torch_lib = os.environ.get("TORCH_LIB", r"C:\Users\8adev\.local\share\ad-tools\Lib\site-packages\torch\lib")
+    torch_lib = os.environ.get("TORCH_LIB")  # optional: path to torch's lib folder
     try:
         ort.preload_dlls(directory=torch_lib)
     except Exception as e:

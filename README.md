@@ -4,9 +4,9 @@ Ooty Hacks 2026, Mission 02, team Protectech (OTY006).
 
 A multimodal biodiversity platform. It recognises known species from forest audio and camera-trap images and flags species it doesn't know. It rejects noise, says when it's unsure, explains its answers and ranks what scientists should check first.
 
-- **Plan:** [PLAN.md](PLAN.md)
-- **Progress:** open `progress.html` in a browser
-- **Research:** [research_report.md](research_report.md) · [research_prompts.md](research_prompts.md)
+- **Live demo:** https://beyond-the-canopy-beta.vercel.app
+- **Presentation:** https://beyond-the-canopy-beta.vercel.app/presentation.pdf
+- **Methods:** [sound and photo together](docs/MULTIMODAL.md) · [Ghost Population](docs/GHOST_POPULATION.md) · [Canopy Analyst and Adaption](docs/ADAPTION.md) · [model research](docs/RESEARCH.md)
 
 ## Predict on your own files
 
@@ -63,7 +63,7 @@ uv sync --extra app         # + streamlit dashboard (fallback)
 uv run python scripts/export_web_data.py   # outputs/ -> web/public/data (+ mock)
 cd web; npm install; npm run dev           # http://localhost:3007  (?src=mock for mock data)
 ```
-The React/Next.js app in `web/` is the demo dashboard. `app/` (Streamlit) is the fallback, and `mockups/` holds static coded mock screens.
+The React/Next.js app in `web/` is the demo dashboard. `app/` (Streamlit) is the fallback.
 Credentials go in your user profile and never in this repo:
 - Kaggle: `~/.kaggle/access_token`
 - Adaption: the `ADAPTION_API_KEY` environment variable

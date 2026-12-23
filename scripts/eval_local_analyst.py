@@ -9,14 +9,14 @@ same 160 eval cards as scripts/adaption_baseline.py and score it with the same f
 Writes data/adaption/<out>.csv and appends a row to data/adaption/a6_scores.json.
 Needs torch+CUDA, transformers>=5.x (Qwen3.5) and peft (all present in .venv-img).
 Base weights: Qwen/Qwen3.5-2B (4.55 GB bf16). The adapter config says togethercomputer/Qwen3.5-2B, which is not
-a public repo; it is the same architecture. Uses D:/Buildathon-Toolkit/hf-cache/local/Qwen3.5-2B once that
-download is complete (sha256 aa33250c4fc64891ddfaba3a314fd9542ea371843c387178b425fbcc5ed680b1), else the HF id.
+a public repo; it is the same architecture. Set ANALYST_BASE to use a local copy.
 Greedy decoding, thinking disabled (the adapter's chat template defaults to no <think>).
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -52,10 +52,7 @@ def rescore(a):
 
 def main():
     ap = argparse.ArgumentParser()
-    local = Path("D:/Buildathon-Toolkit/hf-cache/local/Qwen3.5-2B")  # resumable curl download (flaky network)
-    ap.add_argument("--base", default=str(local) if (local / "model.safetensors-00001-of-00001.safetensors").exists()
-                    and (local / "model.safetensors-00001-of-00001.safetensors").stat().st_size == 4548221488
-                    else "Qwen/Qwen3.5-2B")
+    ap.add_argument("--base", default=os.environ.get("ANALYST_BASE", "Qwen/Qwen3.5-2B"), help="Hugging Face id or local folder")
     ap.add_argument("--adapter", default=str(ROOT / "models/canopy_analyst_v2_kaggle/canopy_analyst_v2"))
     ap.add_argument("--base-only", action="store_true", help="skip the LoRA (untrained baseline)")
     ap.add_argument("--eval", default=str(DATA / "adaption/canopy_analyst_eval.csv"))

@@ -24,12 +24,12 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 KNOWLEDGE_DIR = REPO_ROOT / "knowledge"
 SPECIES_LIST_CSV = KNOWLEDGE_DIR / "species_list.csv"
 OUTPUT_CSV = KNOWLEDGE_DIR / "nilgiris_species.csv"
-CACHE_DIR = Path(r"C:\Users\8adev\.gemini\antigravity\brain\01584181-e7e1-48a2-9438-3b651048752a\scratch\knowledge_cache")
+CACHE_DIR = REPO_ROOT / "data" / "knowledge_cache"
 
 USER_AGENT = "BeyondTheCanopyBot/1.0 (Nilgiris biodiversity hackathon; read-only research)"
 
-GBIF_CSV = Path(r"D:\Downloads\Ooty hacks\data\gbif\nilgiris_checklist.csv")
-BIRDCLEF_CSV = Path(r"D:\Downloads\Ooty hacks\data\birdclef2024\train_metadata.csv")
+GBIF_CSV = REPO_ROOT / "data" / "gbif" / "nilgiris_checklist.csv"
+BIRDCLEF_CSV = REPO_ROOT / "data" / "birdclef2024" / "train_metadata.csv"
 
 MUST_HAVES = [
     ("Nilgiritragus hylocrius", "Nilgiri tahr", "Mammalia", "Bovidae"),

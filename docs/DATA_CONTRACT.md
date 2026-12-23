@@ -8,7 +8,7 @@ Everything the dashboard shows comes from these files in `outputs/`. The pipelin
 | obs_id | str | unique id, `source:local_id` |
 | modality | str | `audio` · `image` · `fused` |
 | timestamp | str (ISO) / null | |
-| lat, lon | float / null | coordinates; for endangered species, rounded to 0.1° |
+| lat, lon | float / null | coordinates |
 | site_id | str / null | recorder / camera station |
 | media_path | str / null | audio clip or image file, relative to `outputs/media/` |
 | spectrogram_path | str / null | PNG of the spectrogram, relative to `outputs/media/` |

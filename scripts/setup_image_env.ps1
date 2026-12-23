@@ -1,7 +1,7 @@
 # Camera-trap image env: reuses torch 2.11+cu128 from the ad-tools venv (read-only via a .pth), installs only small extras.
 # Never installs a second torch. Run from the repo root:  powershell -File scripts\setup_image_env.ps1
 $ErrorActionPreference = "Stop"
-$Base   = "C:\Users\8adev\.local\share\ad-tools"          # owns torch; do NOT pip install into it
+$Base   = if ($env:TORCH_VENV) { $env:TORCH_VENV } else { "$HOME\.local\share\ad-tools" }  # owns torch; do NOT pip install into it
 $Venv   = Join-Path (Split-Path $PSScriptRoot -Parent) ".venv-img"
 $Py     = Join-Path $Venv "Scripts\python.exe"
 $env:PIP_DISABLE_PIP_VERSION_CHECK = "1"

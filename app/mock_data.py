@@ -576,7 +576,7 @@ def generate_mock_data(n_obs: int = 420, seed: int = 42) -> None:
         if bucket == "known" and pred_label:
             known_ids_by_species[pred_label].append(obs_id)
 
-        # Coordinates (rounded to 0.1° for endangered species per contract)
+        # Coordinates (mock data rounds endangered species to 0.1°)
         lat = base_lat + float(rng.normal(0, 0.012))
         lon = base_lon + float(rng.normal(0, 0.012))
         if pred_label and SPECIES_META[pred_label]["endangered"]:

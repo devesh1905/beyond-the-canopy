@@ -94,7 +94,6 @@ export default async function Home({ searchParams }: Props) {
                   </li>
                 ))}
               </ul>
-              <p className="mt-2 text-[13px] text-muted">Coordinates of endangered species are rounded to 0.1° before export.</p>
             </>
           ) : (
             <Empty>No observation in this dataset carries coordinates.</Empty>

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Hover-trace bar chart, from the component prompt in docs/design-references.md.
+ * Hover-trace bar chart.
  * Ported for Beyond the Canopy: generic data, no @number-flow (a Motion spring
  * drives the readout), no shadcn chart util, palette tokens, and a keyboard
  * path (arrow keys move the highlight) plus a screen-reader list.

@@ -2,7 +2,7 @@
 
 **Question:** which species are truly disappearing, and which are only no longer being detected?
 
-**Answer, on the 60 BLIND sites:** the raw record shows 181 losses between W0 and W3. The model supports 123 losses (78 confirmed, 45 probable). 45 of the raw losses are ghosts: the species went quiet, but no real loss is likely.
+**Answer, on the 60 BLIND sites:** the raw record shows 181 losses between W0 and W3. Of those, the model supports 110 (72 confirmed, 38 probable), marks 45 as ghosts, where the species went quiet but no real loss is likely, and leaves 26 unresolved. It also finds 13 losses the raw record missed (6 confirmed, 7 probable).
 
 | Region | Raw change | Corrected change | What misled the record |
 |---|---|---|---|

@@ -1,8 +1,8 @@
 """Extract BirdNET v2.4 (fp16 LiteRT) embeddings, top-5 predictions, and nonbio_score.
 
 Reads audio READ-ONLY from:
-    D:\Downloads\Ooty hacks\data\birdclef2024\train_audio\**\*.ogg
-    D:\Downloads\Ooty hacks\data\esc50\audio\*.wav (skipped if missing)
+    data/birdclef2024/train_audio/**/*.ogg
+    data/esc50/audio/*.wav (skipped if missing)
 
 Writes:
     outputs/birdnet/birdnet_train.parquet
@@ -41,10 +41,10 @@ TRAIN_PARQUET = OUT_DIR / "birdnet_train.parquet"
 ESC50_PARQUET = OUT_DIR / "birdnet_esc50.parquet"
 SUMMARY_JSON = OUT_DIR / "embed_summary.json"
 
-BIRDCLEF_AUDIO_DIR = Path(r"D:\Downloads\Ooty hacks\data\birdclef2024\train_audio")
-EBIRD_TAXONOMY_CSV = Path(r"D:\Downloads\Ooty hacks\data\birdclef2024\eBird_Taxonomy_v2021.csv")
-ESC50_AUDIO_DIR = Path(r"D:\Downloads\Ooty hacks\data\esc50\audio")
-ESC50_META_CSV = Path(r"D:\Downloads\Ooty hacks\data\esc50\meta\esc50.csv")
+BIRDCLEF_AUDIO_DIR = REPO_ROOT / "data" / "birdclef2024" / "train_audio"
+EBIRD_TAXONOMY_CSV = REPO_ROOT / "data" / "birdclef2024" / "eBird_Taxonomy_v2021.csv"
+ESC50_AUDIO_DIR = REPO_ROOT / "data" / "esc50" / "audio"
+ESC50_META_CSV = REPO_ROOT / "data" / "esc50" / "meta" / "esc50.csv"
 
 ESC50_SKIP_CATEGORIES = {
     "dog",

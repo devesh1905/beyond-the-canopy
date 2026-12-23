@@ -42,7 +42,7 @@ def main():
     ap.add_argument("--queue", type=int, default=120)
     ap.add_argument("--per-group", type=int, default=15)
     ap.add_argument("--batch", type=int, default=8)
-    ap.add_argument("--base", default="D:/Buildathon-Toolkit/hf-cache/local/Qwen3.5-2B")
+    ap.add_argument("--base", default=os.environ.get("ANALYST_BASE", "Qwen/Qwen3.5-2B"))
     ap.add_argument("--adapter", default=str(ROOT / "models/canopy_analyst_v2_kaggle/canopy_analyst_v2"))
     a = ap.parse_args()
 

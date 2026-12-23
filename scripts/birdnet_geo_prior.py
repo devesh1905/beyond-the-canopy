@@ -20,7 +20,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 OUT_CSV = REPO_ROOT / "knowledge" / "birdnet_geo_prior.csv"
 SUMMARY_CSV = REPO_ROOT / "outputs" / "birdnet" / "birdnet_geo_prior_summary.csv"
 KNOWLEDGE_CSV = REPO_ROOT / "knowledge" / "nilgiris_species.csv"
-BIRDCLEF_META_CSV = Path(r"D:\Downloads\Ooty hacks\data\birdclef2024\train_metadata.csv")
+BIRDCLEF_META_CSV = REPO_ROOT / "data" / "birdclef2024" / "train_metadata.csv"
 
 SITES = [
     ("Ooty", 11.41, 76.70),
