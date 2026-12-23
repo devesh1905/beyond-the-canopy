@@ -1,6 +1,6 @@
 # Beyond the Canopy: pitch (3 min)
 
-Team HackHere · Ooty Hacks 2026 · Mission 02
+Team Protectech (OTY006) · Ooty Hacks 2026 · Mission 02
 
 ## Pitch (3 minutes)
 

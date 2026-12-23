@@ -1,5 +1,5 @@
 # Beyond the Canopy — Master Plan
-Ooty Hacks 2026 · Mission 02 · Team HackHere · last updated 2026-12-19
+Ooty Hacks 2026 · Mission 02 · Team Protectech (OTY006) · last updated 2026-12-19
 Live status: [progress.html](progress.html) · Evidence: [research_report.md](research_report.md)
 
 ---

@@ -1,6 +1,6 @@
 # Beyond the Canopy
 
-Ooty Hacks 2026, Mission 02, team HackHere.
+Ooty Hacks 2026, Mission 02, team Protectech (OTY006).
 
 A multimodal biodiversity platform. It recognises known species from forest audio and camera-trap images and flags species it doesn't know. It rejects noise, says when it's unsure, explains its answers and ranks what scientists should check first.
 
